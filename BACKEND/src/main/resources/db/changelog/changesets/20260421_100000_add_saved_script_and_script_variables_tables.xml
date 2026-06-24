@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260421-100000-1-create-performance-saved-script" author="copilot">
+        <createTable tableName="performance_saved_script">
+            <column name="id" type="varchar(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="script_id" type="varchar(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="varchar(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_finalized" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="variables_json" type="text"/>
+            <column name="notes" type="text"/>
+            <column name="created_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="varchar(255)"/>
+        </createTable>
+
+        <createIndex indexName="idx_perf_saved_script_org" tableName="performance_saved_script">
+            <column name="organization_id"/>
+            <column name="created_at"/>
+        </createIndex>
+
+        <createIndex indexName="idx_perf_saved_script_script" tableName="performance_saved_script">
+            <column name="script_id"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+            baseTableName="performance_saved_script"
+            baseColumnNames="script_id"
+            referencedTableName="performance_script"
+            referencedColumnNames="id"
+            constraintName="fk_perf_saved_script_script"
+            onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="20260421-100000-2-create-performance-script-variable" author="copilot">
+        <createTable tableName="performance_script_variable">
+            <column name="id" type="varchar(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="script_id" type="varchar(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="varchar(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="variable_key" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="variable_value" type="text"/>
+            <column name="scope" type="varchar(50)"/>
+            <column name="created_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="created_by" type="varchar(255)"/>
+            <column name="updated_by" type="varchar(255)"/>
+        </createTable>
+
+        <createIndex indexName="idx_perf_script_var_script_org" tableName="performance_script_variable">
+            <column name="script_id"/>
+            <column name="organization_id"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+            baseTableName="performance_script_variable"
+            baseColumnNames="script_id"
+            referencedTableName="performance_script"
+            referencedColumnNames="id"
+            constraintName="fk_perf_script_var_script"
+            onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,21 @@
+# Normaliza todos los archivos de texto a LF en el repositorio y en checkout.
+# Evita que CRLF de Windows rompa scripts en contenedores Linux (Docker).
+
+* text=auto eol=lf
+
+# Binarios — sin conversión
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.zip  binary
+*.jar  binary
+*.war  binary
+*.class binary
+
+# Scripts Windows mantienen CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf

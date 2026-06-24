@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260430-001-assign-missing-permissions-to-admin-roles" author="system">
+        <comment>
+            Asigna a SUPER-ADMIN y ADMIN los permisos de exportación y auditoría que fueron
+            creados en changesets anteriores pero nunca asignados a roles.
+            Permisos: LOG_EXPORT_EXTERNAL_INTEGRATIONS (y variantes), EXPORT_EXTERNAL_INTEGRATIONS_INDEX,
+                      LOG_EXPORT_REFINEMENT_HU, AUDIT_INDEX.
+        </comment>
+
+        <!-- ================================================ -->
+        <!-- SUPER-ADMIN (a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11) -->
+        <!-- ================================================ -->
+        <sql>
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id
+            FROM permissions
+            WHERE code IN (
+                'LOG_EXPORT_EXTERNAL_INTEGRATIONS',
+                'LOG_EXPORT_EXTERNAL_INTEGRATIONS_AUDIT',
+                'LOG_EXPORT_EXTERNAL_INTEGRATIONS_HISTORY',
+                'LOG_EXPORT_EXTERNAL_INTEGRATIONS_RETRY',
+                'EXPORT_EXTERNAL_INTEGRATIONS_INDEX',
+                'LOG_EXPORT_REFINEMENT_HU',
+                'AUDIT_INDEX'
+            );
+        </sql>
+
+        <!-- ================================================ -->
+        <!-- ADMIN (a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12) -->
+        <!-- ================================================ -->
+        <sql>
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id
+            FROM permissions
+            WHERE code IN (
+                'LOG_EXPORT_EXTERNAL_INTEGRATIONS',
+                'LOG_EXPORT_EXTERNAL_INTEGRATIONS_AUDIT',
+                'LOG_EXPORT_EXTERNAL_INTEGRATIONS_HISTORY',
+                'LOG_EXPORT_EXTERNAL_INTEGRATIONS_RETRY',
+                'EXPORT_EXTERNAL_INTEGRATIONS_INDEX',
+                'LOG_EXPORT_REFINEMENT_HU',
+                'AUDIT_INDEX'
+            );
+        </sql>
+
+        <rollback>
+            <sql>
+                DELETE rp FROM role_permissions rp
+                INNER JOIN permissions p ON p.id = rp.permission_id
+                WHERE p.code IN (
+                    'LOG_EXPORT_EXTERNAL_INTEGRATIONS',
+                    'LOG_EXPORT_EXTERNAL_INTEGRATIONS_AUDIT',
+                    'LOG_EXPORT_EXTERNAL_INTEGRATIONS_HISTORY',
+                    'LOG_EXPORT_EXTERNAL_INTEGRATIONS_RETRY',
+                    'EXPORT_EXTERNAL_INTEGRATIONS_INDEX',
+                    'LOG_EXPORT_REFINEMENT_HU',
+                    'AUDIT_INDEX'
+                )
+                AND rp.role_id IN (
+                    'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+                    'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
+                );
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

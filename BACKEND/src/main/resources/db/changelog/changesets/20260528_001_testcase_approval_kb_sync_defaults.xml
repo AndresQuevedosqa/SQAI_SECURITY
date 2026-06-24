@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <changeSet id="20260528-001-kb-add-source-test-case-id" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="source_test_case_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="knowledge_base_records">
+            <column name="source_test_case_id" type="VARCHAR(100)"/>
+        </addColumn>
+        <createIndex tableName="knowledge_base_records" indexName="idx_kb_source_test_case_id">
+            <column name="source_test_case_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20260528-002-kb-backfill-is-synced-existing" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <columnExists tableName="knowledge_base_records" columnName="is_synced"/>
+            <columnExists tableName="knowledge_base_records" columnName="synced_at"/>
+            <columnExists tableName="knowledge_base_records" columnName="created_at"/>
+        </preConditions>
+        <comment>Registros existentes en knowledge_base_records se marcan como ya sincronizados.</comment>
+        <sql>
+            UPDATE knowledge_base_records
+            SET is_synced = TRUE,
+                synced_at = COALESCE(synced_at, created_at, NOW())
+            WHERE is_synced = FALSE;
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

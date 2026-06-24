@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  mysql:
+    platform: linux/amd64
+    image: mysql:8.0.36
+    container_name: mysql-sqai-dev
+    environment:
+      MYSQL_ROOT_PASSWORD: Colombia2025*
+      MYSQL_DATABASE: db_testing_kh
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: Colombia2025*
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./initdb.sql:/docker-entrypoint-initdb.d/initdb.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    image: sqai-backend:dev
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/db_testing_kh?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8mb4&useUnicode=true
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: Colombia2025*
+      SPRING_PROFILES_ACTIVE: prod
+      STRATEGY_ATTACHMENTS_STORAGE_PATH: /app/attachments
+      AI_BACKEND_ENDPOINT: https://workflows-dev.sqasa.co/webhook/api/test-cases/generate
+      STRATEGY_AI_BACKEND_ENDPOINT: https://workflows-dev.sqasa.co/webhook/dev/v1/
+      AI_BACKEND_API_KEY: 51652c7f392b3a8f1b45b7af13b4fe4f1a66dfeda2352bb1aa1b90e3c19fb472
+      AI_BACKEND_API_KEY_HEADER_NAME: X-API-KEY
+      AI_BACKEND_TIMEOUT_MS: 1500000
+      OPENAI_API_KEY: sk-proj-xxxxxxxxxxxxxxxxxxxx
+      OPENAI_ORGANIZATION_ID: org-xxxxxxxxxxxx
+      OPENAI_MODEL: gpt-4
+      INVEST_WEBHOOK_API_KEY: 51652c7f392b3a8f1b45b7af13b4fe4f1a66dfeda2352bb1aa1b90e3c19fb472
+      TEST_CASE_VECTOR_SYNC_ENDPOINT: https://workflows-dev.sqasa.co/webhook/api/sync-embeddings
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./logs:/app/logs
+      - ./attachments:/app/attachments
+
+volumes:
+  mysql_data:

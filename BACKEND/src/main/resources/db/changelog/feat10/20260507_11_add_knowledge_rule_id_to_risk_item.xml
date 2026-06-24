@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!--
+      Agrega knowledge_rule_id a risk_item para trazabilidad directa entre un riesgo
+      detectado y la regla de negocio que lo originó (evaluación explícita por N8N).
+      Columna nullable — cero impacto sobre risk_items existentes (quedan con NULL).
+    -->
+    <changeSet id="20260507-11-add-knowledge-rule-id-to-risk-item" author="dmont">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="risk_item" columnName="knowledge_rule_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="risk_item">
+            <column name="knowledge_rule_id" type="BIGINT">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+        <createIndex tableName="risk_item" indexName="idx_ri_knowledge_rule">
+            <column name="knowledge_rule_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

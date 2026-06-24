@@ -1,0 +1,137 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- Consolidated migration for test_cases reflecting all Laravel *_to_test_cases changes -->
+    <changeSet id="20250929-create-test-cases-migrated" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="test_cases"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="test_cases">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="random_id" type="VARCHAR(100)"/>
+
+            <!-- Final column name is attributes (JSON), after description->JSON and rename to attributes -->
+            <column name="attributes" type="JSON"/>
+
+            <column name="test_type_id" type="BIGINT"/>
+            <column name="test_standard_transversal_id" type="BIGINT"/>
+            <column name="business_sector_id" type="BIGINT"/>
+            <column name="service_id" type="BIGINT"/>
+
+            <column name="is_approved" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="approved_by" type="CHAR(36)"/>
+
+            <column name="is_synced" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="synced_at" type="TIMESTAMP"/>
+
+            <column name="created_by" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </createTable>
+
+        <!-- Foreign keys (nullable with ON DELETE SET NULL where applicable) -->
+        <addForeignKeyConstraint
+            baseTableName="test_cases"
+            baseColumnNames="test_type_id"
+            constraintName="fk_tc_test_type"
+            referencedTableName="test_types"
+            referencedColumnNames="id"
+            onDelete="SET NULL"
+            onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint
+            baseTableName="test_cases"
+            baseColumnNames="test_standard_transversal_id"
+            constraintName="fk_tc_test_standard_transversal"
+            referencedTableName="test_standard_transversals"
+            referencedColumnNames="id"
+            onDelete="SET NULL"
+            onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint
+            baseTableName="test_cases"
+            baseColumnNames="business_sector_id"
+            constraintName="fk_tc_business_sector"
+            referencedTableName="business_sectors"
+            referencedColumnNames="id"
+            onDelete="SET NULL"
+            onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint
+            baseTableName="test_cases"
+            baseColumnNames="service_id"
+            constraintName="fk_tc_service"
+            referencedTableName="services"
+            referencedColumnNames="id"
+            onDelete="SET NULL"
+            onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint
+            baseTableName="test_cases"
+            baseColumnNames="created_by"
+            constraintName="fk_tc_created_by_user"
+            referencedTableName="users"
+            referencedColumnNames="id"
+            onDelete="NO ACTION"
+            onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint
+            baseTableName="test_cases"
+            baseColumnNames="approved_by"
+            constraintName="fk_tc_approved_by_user"
+            referencedTableName="users"
+            referencedColumnNames="id"
+            onDelete="SET NULL"
+            onUpdate="NO ACTION"/>
+
+        <!-- Indexes for FK columns and soft delete -->
+        <createIndex tableName="test_cases" indexName="idx_tc_test_type">
+            <column name="test_type_id"/>
+        </createIndex>
+        <createIndex tableName="test_cases" indexName="idx_tc_tst">
+            <column name="test_standard_transversal_id"/>
+        </createIndex>
+        <createIndex tableName="test_cases" indexName="idx_tc_bs">
+            <column name="business_sector_id"/>
+        </createIndex>
+        <createIndex tableName="test_cases" indexName="idx_tc_service">
+            <column name="service_id"/>
+        </createIndex>
+        <createIndex tableName="test_cases" indexName="idx_tc_created_by">
+            <column name="created_by"/>
+        </createIndex>
+        <createIndex tableName="test_cases" indexName="idx_tc_approved_by">
+            <column name="approved_by"/>
+        </createIndex>
+        <createIndex tableName="test_cases" indexName="idx_tc_deleted_at">
+            <column name="deleted_at"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="test_cases"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
+

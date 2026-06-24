@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="seed-superadmin-default-org-if-missing" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <!-- Solo actúa cuando el usuario no tiene ninguna organización activa asociada. -->
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*)
+                FROM user_organizations uo
+                WHERE uo.user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12'
+                  AND uo.deleted_at IS NULL
+            </sqlCheck>
+        </preConditions>
+
+        <sql>
+            INSERT INTO organizations (id, name, description, slug, active, created_at, updated_at, deleted_at)
+            VALUES (
+                '54a218dd-3f14-438a-b52c-e8a9568d2b78',
+                'SQA',
+                NULL,
+                'sqa',
+                TRUE,
+                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP,
+                NULL
+            )
+            ON DUPLICATE KEY UPDATE
+                name = VALUES(name),
+                slug = VALUES(slug),
+                active = VALUES(active),
+                deleted_at = NULL,
+                updated_at = CURRENT_TIMESTAMP;
+        </sql>
+
+        <sql>
+            INSERT INTO user_organizations (id, user_id, organization_id, is_default, created_at, updated_at, deleted_at)
+            VALUES (
+                UUID(),
+                'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12',
+                '54a218dd-3f14-438a-b52c-e8a9568d2b78',
+                TRUE,
+                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP,
+                NULL
+            )
+            ON DUPLICATE KEY UPDATE
+                is_default = TRUE,
+                deleted_at = NULL,
+                updated_at = CURRENT_TIMESTAMP;
+        </sql>
+
+        <rollback>
+            <sql>
+                DELETE FROM user_organizations
+                WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12'
+                  AND organization_id = '54a218dd-3f14-438a-b52c-e8a9568d2b78';
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

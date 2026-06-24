@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="20260430-feat10-10-knowledge-org-mapping" author="feat10">
+        <validCheckSum>ANY</validCheckSum>
+        <comment>
+            Tabla de mapeo Kraken UUID → FEAT-10 Long orgId.
+            Permite que cada organización Kraken tenga un orgId numérico estable en knowledge_rules y risk_analysis.
+            SQA se siembra con id=1 para preservar datos existentes (reglas creadas con orgId=1 hardcodeado).
+        </comment>
+
+        <createTable tableName="knowledge_org_mapping">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="kraken_org_uuid" type="VARCHAR(36)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_knowledge_org_uuid"/>
+            </column>
+            <column name="created_at" type="DATETIME" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- Sembrar SQA con id=1 para preservar knowledge_rules existentes con org_id=1 -->
+        <sql splitStatements="false">
+            INSERT INTO knowledge_org_mapping (id, kraken_org_uuid)
+            VALUES (1, '54a218dd-3f14-438a-b52c-e8a9568d2b78')
+        </sql>
+        <!-- Forzar AUTO_INCREMENT a 2 para que las nuevas orgs no colisionen con la siembra -->
+        <sql splitStatements="false">
+            ALTER TABLE knowledge_org_mapping AUTO_INCREMENT = 2
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

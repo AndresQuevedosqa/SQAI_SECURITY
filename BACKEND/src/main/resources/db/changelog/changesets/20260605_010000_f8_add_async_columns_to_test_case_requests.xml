@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!--
+        F8 (2026-06) — Async pattern para /api/v1/ai/proxy.
+        Agrega 5 columnas NULLABLE a test_case_requests + 1 índice para
+        soportar el procesamiento asíncrono de jobs AI (BUG-04 SWA 45s timeout).
+
+        Q6=B: extender tabla existente, NO crear ai_jobs nueva.
+        Q7=A: Liquibase corre en startup vía Spring (default).
+
+        Filas legacy con status=NULL se interpretan como COMPLETED en la capa
+        de servicio (compatibilidad backward).
+
+        Doc: SQAi_AI/Docs/F8-1-3-DB-SCHEMA.md
+    -->
+
+    <changeSet id="f8-add-status-to-test-case-requests" author="system">
+        <preConditions onFail="CONTINUE">
+            <not>
+                <columnExists tableName="test_case_requests" columnName="status"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="test_case_requests">
+            <column name="status" type="VARCHAR(20)" remarks="F8 job status: PENDING, RUNNING, COMPLETED, FAILED, CANCELLED. NULL para registros legacy (interpretado como COMPLETED)."/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="test_case_requests" columnName="status"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="f8-add-started-at-to-test-case-requests" author="system">
+        <preConditions onFail="CONTINUE">
+            <not>
+                <columnExists tableName="test_case_requests" columnName="started_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="test_case_requests">
+            <column name="started_at" type="TIMESTAMP" remarks="F8: timestamp cuando el job pasó a status=RUNNING (cuando @Async task comenzó)."/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="test_case_requests" columnName="started_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="f8-add-completed-at-to-test-case-requests" author="system">
+        <preConditions onFail="CONTINUE">
+            <not>
+                <columnExists tableName="test_case_requests" columnName="completed_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="test_case_requests">
+            <column name="completed_at" type="TIMESTAMP" remarks="F8: timestamp cuando el job pasó a estado terminal (COMPLETED, FAILED o CANCELLED)."/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="test_case_requests" columnName="completed_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="f8-add-cancelled-at-to-test-case-requests" author="system">
+        <preConditions onFail="CONTINUE">
+            <not>
+                <columnExists tableName="test_case_requests" columnName="cancelled_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="test_case_requests">
+            <column name="cancelled_at" type="TIMESTAMP" remarks="F8 (Q5): timestamp cuando el user pidió cancel. Diferente de completed_at si n8n responde después; el output igual se persiste para auditoría pero status sigue CANCELLED."/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="test_case_requests" columnName="cancelled_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="f8-add-execution-time-ms-to-test-case-requests" author="system">
+        <preConditions onFail="CONTINUE">
+            <not>
+                <columnExists tableName="test_case_requests" columnName="execution_time_ms"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="test_case_requests">
+            <column name="execution_time_ms" type="BIGINT" remarks="F8: duración del job en ms = completed_at - started_at. Denormalizado para métricas de p95/p99."/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="test_case_requests" columnName="execution_time_ms"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="f8-add-index-status-created-on-test-case-requests" author="system">
+        <preConditions onFail="CONTINUE">
+            <not>
+                <indexExists tableName="test_case_requests" indexName="idx_test_case_requests_status_created"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="test_case_requests" indexName="idx_test_case_requests_status_created">
+            <column name="status"/>
+            <column name="created_at"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="test_case_requests" indexName="idx_test_case_requests_status_created"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

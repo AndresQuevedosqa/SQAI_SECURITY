@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20251212_124000_add_permissions_to_permissions_table" author="system">
+        <comment>Add new permissions to the permissions table</comment>
+
+        <!-- Insertar los nuevos permisos -->
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="CONFIGURATION_INDEX"/>
+            <column name="name" value="Permiso para configuración general"/>
+            <column name="module" value="Módulo de Configuración"/>
+            <column name="description" value="Acceso al módulo de configuración"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="FILTER_INDEX"/>
+            <column name="name" value="Permiso para filtros general"/>
+            <column name="module" value="Módulo de Filtros"/>
+            <column name="description" value="Acceso al módulo de filtros"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="REPORTS_INDEX"/>
+            <column name="name" value="Permiso para reportes general"/>
+            <column name="module" value="Módulo de Reportes"/>
+            <column name="description" value="Acceso al módulo de reportes"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="SECURITY_INDEX"/>
+            <column name="name" value="Permiso para seguridad general"/>
+            <column name="module" value="Módulo de Seguridad"/>
+            <column name="description" value="Acceso al módulo de seguridad"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="LANGUAGE_INDEX"/>
+            <column name="name" value="Permiso para idioma general"/>
+            <column name="module" value="Módulo de Idioma"/>
+            <column name="description" value="Acceso al módulo de idioma"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="EXTERNAL_INTEGRATIONS_INDEX"/>
+            <column name="name" value="Permiso para integraciones externas general"/>
+            <column name="module" value="Módulo de Integraciones Externas"/>
+            <column name="description" value="Acceso al módulo de integraciones externas"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="LIBRARY_INDEX"/>
+            <column name="name" value="Permiso para biblioteca general"/>
+            <column name="module" value="Módulo de Biblioteca"/>
+            <column name="description" value="Acceso al módulo de biblioteca"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <rollback>
+            <!-- Eliminar los permisos agregados -->
+            <delete tableName="permissions">
+                <where>code IN ('CONFIGURATION_INDEX', 'FILTER_INDEX', 'REPORTS_INDEX', 'SECURITY_INDEX', 'LANGUAGE_INDEX', 'EXTERNAL_INTEGRATIONS_INDEX', 'LIBRARY_INDEX')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

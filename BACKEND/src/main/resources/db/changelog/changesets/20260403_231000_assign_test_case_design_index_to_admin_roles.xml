@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260403-231000-assign-test-case-design-index-to-admin-roles" author="copilot">
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT role_ids.role_id, permissions.id
+            FROM permissions
+            JOIN (
+                SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11' AS role_id
+                UNION ALL
+                SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AS role_id
+            ) role_ids
+            WHERE permissions.code = 'TEST_CASE_DESIGN_INDEX'
+              AND NOT EXISTS (
+                SELECT 1
+                FROM role_permissions rp
+                WHERE rp.role_id = role_ids.role_id
+                  AND rp.permission_id = permissions.id
+            );
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

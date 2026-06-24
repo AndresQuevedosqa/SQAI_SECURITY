@@ -1,0 +1,290 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">       
+
+    <!-- Users Table -->
+    <changeSet id="create-users-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="users"/></not>
+        </preConditions>
+        <createTable tableName="users">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="username" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="email" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="password" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="account_verified" type="TINYINT(1)" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="active" type="TINYINT(1)" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_login" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted_at" type="TIMESTAMP">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+        <createIndex tableName="users" indexName="idx_users_email">
+            <column name="email"/>
+        </createIndex>
+        <createIndex tableName="users" indexName="idx_users_username">
+            <column name="username"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- User Profiles Table -->
+    <changeSet id="create-user-profiles-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="user_profiles"/></not>
+        </preConditions>
+        <createTable tableName="user_profiles">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="library_application_id" type="CHAR(36)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="first_name" type="VARCHAR(50)"/>
+            <column name="last_name" type="VARCHAR(50)"/>
+            <column name="profile_picture_url" type="TEXT"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="user_profiles" indexName="idx_user_profiles_user_id">
+            <column name="user_id"/>
+        </createIndex>
+        <addForeignKeyConstraint 
+            constraintName="fk_user_profile_app"
+            baseTableName="user_profiles"
+            baseColumnNames="library_application_id"
+            referencedTableName="library_applications"
+            referencedColumnNames="id"
+            onDelete="NO ACTION"
+            onUpdate="NO ACTION"/>
+        <createIndex indexName="fk_user_profile_app"
+            tableName="user_profiles">
+            <column name="library_application_id" />
+        </createIndex>
+    </changeSet>
+
+    <!-- Roles Table -->
+    <changeSet id="create-roles-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="roles"/></not>
+        </preConditions>
+        <createTable tableName="roles">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="description" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- Permissions Table -->
+    <changeSet id="create-permissions-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="permissions"/></not>
+        </preConditions>
+        <createTable tableName="permissions">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- User-Roles Join Table -->
+    <changeSet id="create-user-roles-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="user_roles"/></not>
+        </preConditions>
+        <createTable tableName="user_roles">
+            <column name="user_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="role_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="user_roles" indexName="idx_user_roles_user_id">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex tableName="user_roles" indexName="idx_user_roles_role_id">
+            <column name="role_id"/>
+        </createIndex>
+        <addPrimaryKey tableName="user_roles" columnNames="user_id, role_id" constraintName="pk_user_roles"/>
+    </changeSet>
+
+    <!-- Role-Permissions Join Table -->
+    <changeSet id="create-role-permissions-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="role_permissions"/></not>
+        </preConditions>
+        <createTable tableName="role_permissions">
+            <column name="role_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="permission_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="role_permissions" indexName="idx_role_permissions_role_id">
+            <column name="role_id"/>
+        </createIndex>
+        <createIndex tableName="role_permissions" indexName="idx_role_permissions_permission_id">
+            <column name="permission_id"/>
+        </createIndex>
+        <addPrimaryKey tableName="role_permissions" columnNames="role_id, permission_id" constraintName="pk_role_permissions"/>
+    </changeSet>
+
+    <!-- User Login History Table -->
+    <changeSet id="create-user-login-history-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="user_login_history"/></not>
+        </preConditions>
+        <createTable tableName="user_login_history">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="login_time" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ip_address" type="VARCHAR(45)"/>
+            <column name="user_agent" type="VARCHAR(255)"/>
+            <column name="success" type="TINYINT(1)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- Foreign Keys -->
+    <changeSet id="add-foreign-keys" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_user_profiles_user"/>
+                </not>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_user_roles_user"/>
+                </not>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_user_roles_role"/>
+                </not>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_role_permissions_role"/>
+                </not>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_role_permissions_permission"/>
+                </not>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_login_history_user"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint 
+            baseTableName="user_profiles"
+            baseColumnNames="user_id"
+            constraintName="fk_user_profiles_user"
+            referencedTableName="users"
+            referencedColumnNames="id"
+            onDelete="CASCADE"/>
+        <addForeignKeyConstraint 
+            baseTableName="user_roles"
+            baseColumnNames="user_id"
+            constraintName="fk_user_roles_user"
+            referencedTableName="users"
+            referencedColumnNames="id"
+            onDelete="CASCADE"/>
+        <addForeignKeyConstraint 
+            baseTableName="user_roles"
+            baseColumnNames="role_id"
+            constraintName="fk_user_roles_role"
+            referencedTableName="roles"
+            referencedColumnNames="id"
+            onDelete="CASCADE"/>
+        <addForeignKeyConstraint 
+            baseTableName="role_permissions"
+            baseColumnNames="role_id"
+            constraintName="fk_role_permissions_role"
+            referencedTableName="roles"
+            referencedColumnNames="id"
+            onDelete="CASCADE"/>
+        <addForeignKeyConstraint 
+            baseTableName="role_permissions"
+            baseColumnNames="permission_id"
+            constraintName="fk_role_permissions_permission"
+            referencedTableName="permissions"
+            referencedColumnNames="id"
+            onDelete="CASCADE"/>
+        <addForeignKeyConstraint 
+            baseTableName="user_login_history"
+            baseColumnNames="user_id"
+            constraintName="fk_login_history_user"
+            referencedTableName="users"
+            referencedColumnNames="id"/>
+    </changeSet>
+
+    <!-- Triggers for auto-updating timestamps -->
+    <!-- <changeSet id="create-timestamp-triggers" author="ender.mendez@sqasa.co" dbms="mysql">
+        <sql>
+            CREATE TRIGGER before_users_update
+            BEFORE UPDATE ON users
+            FOR EACH ROW
+            SET NEW.updated_at = CURRENT_TIMESTAMP;
+        </sql>
+        
+        <sql>
+            CREATE TRIGGER before_user_profiles_update
+            BEFORE UPDATE ON user_profiles
+            FOR EACH ROW
+            SET NEW.updated_at = CURRENT_TIMESTAMP;
+        </sql>
+    </changeSet> -->
+
+    <changeSet id="alter-tables-set-uuid-default" author="ender.mendez@sqasa.co" dbms="mysql">
+        <sql>
+            ALTER TABLE users MODIFY COLUMN id CHAR(36) DEFAULT (UUID());
+            ALTER TABLE user_profiles MODIFY COLUMN id CHAR(36) DEFAULT (UUID());
+            ALTER TABLE roles MODIFY COLUMN id CHAR(36) DEFAULT (UUID());
+            ALTER TABLE permissions MODIFY COLUMN id CHAR(36) DEFAULT (UUID());
+            ALTER TABLE user_login_history MODIFY COLUMN id CHAR(36) DEFAULT (UUID());
+        </sql>
+    </changeSet>
+</databaseChangeLog>

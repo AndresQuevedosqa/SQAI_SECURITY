@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260202_01_add_library_application_id_to_test_case_requests" author="system">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="test_case_requests"/>
+                <not><columnExists tableName="test_case_requests" columnName="library_application_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="test_case_requests">
+            <column name="library_application_id" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+        <addForeignKeyConstraint 
+            baseTableName="test_case_requests"
+            baseColumnNames="library_application_id"
+            constraintName="fk_test_case_requests_library_application"
+            referencedTableName="library_applications"
+            referencedColumnNames="id"
+            onDelete="SET NULL"
+            onUpdate="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,60 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="create-library-applications-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="library_applications"/>
+            </not>
+        </preConditions>
+        <createTable tableName="library_applications">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="active" type="TINYINT(1)" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted_at" type="TIMESTAMP">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint 
+            constraintName="fk_library_application_org"
+            baseTableName="library_applications"
+            baseColumnNames="organization_id"
+            referencedTableName="organizations"
+            referencedColumnNames="id"
+            onDelete="NO ACTION"
+            onUpdate="NO ACTION"/>
+
+        <createIndex indexName="fk_library_application_org"
+            tableName="library_applications">
+            <column name="organization_id" />
+        </createIndex>
+
+        <sql dbms="mysql">
+            ALTER TABLE library_applications MODIFY COLUMN id CHAR(36) DEFAULT (UUID());
+        </sql>
+
+        <rollback>
+            <dropTable tableName="library_applications"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

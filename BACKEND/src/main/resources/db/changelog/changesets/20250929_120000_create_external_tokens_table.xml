@@ -1,0 +1,44 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20250929-create-external-tokens-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="external_tokens"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="external_tokens">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="external_service" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="url" type="VARCHAR(255)"/>
+            <column name="username" type="VARCHAR(255)"/>
+            <column name="password" type="TEXT"/>
+            <column name="access_token" type="TEXT"/>
+            <column name="refresh_token" type="VARCHAR(255)"/>
+            <column name="expires_at" type="TIMESTAMP"/>
+            <column name="metadata" type="JSON"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint tableName="external_tokens" columnNames="external_service" constraintName="uk_external_tokens_service"/>
+
+        <rollback>
+            <dropTable tableName="external_tokens"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
+

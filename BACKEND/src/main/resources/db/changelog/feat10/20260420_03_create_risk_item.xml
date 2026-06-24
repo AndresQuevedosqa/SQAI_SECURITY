@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="20260420-03-risk-item" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="risk_item"/>
+            </not>
+        </preConditions>
+        <createTable tableName="risk_item">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="analysis_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="impact" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="missing_scenario" type="TEXT"/>
+            <column name="categories" type="JSON">
+                <constraints nullable="false"/>
+            </column>
+            <column name="level" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="PENDIENTE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="BIGINT"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+        <addUniqueConstraint tableName="risk_item" columnNames="id" constraintName="pk_risk_item"/>
+        <addForeignKeyConstraint baseTableName="risk_item" baseColumnNames="analysis_id" referencedTableName="risk_analysis" referencedColumnNames="id" constraintName="fk_risk_item_analysis"/>
+        <createIndex tableName="risk_item" indexName="idx_ri_analysis">
+            <column name="analysis_id"/>
+        </createIndex>
+        <createIndex tableName="risk_item" indexName="idx_ri_level">
+            <column name="level"/>
+            <column name="sort_order"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

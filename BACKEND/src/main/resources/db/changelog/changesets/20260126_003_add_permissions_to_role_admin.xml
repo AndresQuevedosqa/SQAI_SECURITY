@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+    <changeSet id="20260126_003_add_permissions_to_role_admin" author="system">
+        <!-- Adiciona los permisos al rol especificado, creando el permiso solo si no existe -->
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'REPORTS_INDEX', 'Ver reportes'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'REPORTS_INDEX');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'QUALITY_REPORTS_GENERATE', 'Generar reportes de calidad'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'QUALITY_REPORTS_GENERATE');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'EFFECTIVENESS_REPORTS_GENERATE', 'Generar reportes de efectividad'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'EFFECTIVENESS_REPORTS_GENERATE');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'EFFECTIVENESS_REPORTS_INDEX', 'Ver reportes de efectividad'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'EFFECTIVENESS_REPORTS_INDEX');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'QUALITY_REPORTS_INDEX', 'Ver reportes de calidad'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'QUALITY_REPORTS_INDEX');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'LOGS_INDEX', 'Ver logs del sistema'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'LOGS_INDEX');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'CONFIGURATION_INDEX', 'Ver configuración'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'CONFIGURATION_INDEX');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'ROLES_INDEX_PERMISSIONS', 'Ver permisos de roles'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'ROLES_INDEX_PERMISSIONS');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'ROLES_CREATE', 'Crear roles'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'ROLES_CREATE');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'ROLES_EDIT', 'Editar roles'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'ROLES_EDIT');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'ROLES_DELETE', 'Eliminar roles'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'ROLES_DELETE');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'USERS_INDEX', 'Ver usuarios'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'USERS_INDEX');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'USER_READ', 'Leer usuario'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'USER_READ');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'USERS_CREATE', 'Crear usuarios'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'USERS_CREATE');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'USERS_EDIT', 'Editar usuarios'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'USERS_EDIT');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'USERS_DELETE', 'Eliminar usuarios'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'USERS_DELETE');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'ORGANIZATIONS_INDEX', 'Ver organizaciones'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'ORGANIZATIONS_INDEX');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'AUTOMATIONS_INDEX', 'Ver automatizaciones'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'AUTOMATIONS_INDEX');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'AUTOMATIONS_VIEW', 'Ver detalles de automatizaciones'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'AUTOMATIONS_VIEW');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'AUTOMATIONS_HISTORY', 'Ver histórico de automatizaciones'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'AUTOMATIONS_HISTORY');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'AUTOMATIONS_DOWNLOAD', 'Descargar automatizaciones'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'AUTOMATIONS_DOWNLOAD');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'AUTOMATIONS_DOWNLOAD_ALL', 'Descargar todas las automatizaciones'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'AUTOMATIONS_DOWNLOAD_ALL');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'TEST_CASE_GENERATOR_PROCESS', 'Procesar casos de prueba'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'TEST_CASE_GENERATOR_PROCESS');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'TEST_CASES_RECOMMENDED_INDEX', 'Ver casos de prueba recomendados'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'TEST_CASES_RECOMMENDED_INDEX');
+        </sql>
+        <!-- Asignar todos los permisos al rol -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code IN (
+                'REPORTS_INDEX',
+                'QUALITY_REPORTS_GENERATE',
+                'EFFECTIVENESS_REPORTS_GENERATE',
+                'EFFECTIVENESS_REPORTS_INDEX',
+                'QUALITY_REPORTS_INDEX',
+                'LOGS_INDEX',
+                'CONFIGURATION_INDEX',
+                'ROLES_INDEX_PERMISSIONS',
+                'ROLES_CREATE',
+                'ROLES_EDIT',
+                'ROLES_DELETE',
+                'USERS_INDEX',
+                'USER_READ',
+                'USERS_CREATE',
+                'USERS_EDIT',
+                'USERS_DELETE',
+                'ORGANIZATIONS_INDEX',
+                'AUTOMATIONS_INDEX',
+                'AUTOMATIONS_VIEW',
+                'AUTOMATIONS_HISTORY',
+                'AUTOMATIONS_DOWNLOAD',
+                'AUTOMATIONS_DOWNLOAD_ALL',
+                'TEST_CASE_GENERATOR_PROCESS',
+                'TEST_CASES_RECOMMENDED_INDEX'
+            )
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND rp.permission_id = permissions.id
+            );
+        </sql>
+    </changeSet>
+    <!-- Agregar el permiso ROLES_INDEX al rol admin -->
+    <changeSet id="20260126_003_add_roles_index_permission_to_admin" author="copilot">
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'ROLES_INDEX', 'Ver roles'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'ROLES_INDEX');
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'ROLES_INDEX'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND rp.permission_id = permissions.id
+            );
+        </sql>
+    </changeSet>
+</databaseChangeLog>

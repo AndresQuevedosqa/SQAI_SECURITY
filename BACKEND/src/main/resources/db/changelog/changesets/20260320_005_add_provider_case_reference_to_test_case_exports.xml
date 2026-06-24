@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260320_005_add_provider_case_reference_to_test_case_exports" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="test_case_exports" columnName="provider_case_reference"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="test_case_exports">
+            <column name="provider_case_reference" type="VARCHAR(255)"/>
+        </addColumn>
+
+        <createIndex tableName="test_case_exports" indexName="idx_tce_provider_case_reference">
+            <column name="provider_case_reference"/>
+        </createIndex>
+
+        <rollback>
+            <dropIndex tableName="test_case_exports" indexName="idx_tce_provider_case_reference"/>
+            <dropColumn tableName="test_case_exports" columnName="provider_case_reference"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

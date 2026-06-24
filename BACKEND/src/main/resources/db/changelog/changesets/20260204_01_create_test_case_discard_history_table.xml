@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260204_01_create_test_case_discard_history_table" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="test_case_discard_history"/></not>
+        </preConditions>
+        <createTable tableName="test_case_discard_history">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="test_case_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="discarded_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="discarded_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reason" type="VARCHAR(500)"/>
+            <column name="organization_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="case_type" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="leader_action" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="leader_comments" type="VARCHAR(2000)"/>
+            <column name="reviewed_by" type="VARCHAR(255)"/>
+            <column name="reviewed_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

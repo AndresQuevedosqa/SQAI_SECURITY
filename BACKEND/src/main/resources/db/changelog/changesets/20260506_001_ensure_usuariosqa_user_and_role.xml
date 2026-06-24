@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!--
+        Objetivo: Garantizar que usuariosqa@sqasa.co exista con el rol mínimo
+        necesario para generar estrategias de prueba (ANALISTA = STRATEGY_GENERATE).
+
+        Todas las operaciones son idempotentes (WHERE NOT EXISTS / ON DUPLICATE KEY UPDATE).
+        Si el usuario ya existe en BD con otro rol, este changeset NO lo altera —
+        solo agrega el rol ANALISTA si aún no lo tiene.
+
+        Roles en BD:
+          ANALISTA          a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14
+          LIDER DE PRUEBAS  21ad90e1-b8dd-4b4a-86ea-d090efddc75f
+
+        Organización SQA: 54a218dd-3f14-438a-b52c-e8a9568d2b78
+        Aplicación SALLY ecommerce (SQA): d8ac50a8-c2c6-462a-b652-db785f873318
+
+        Contraseña inicial: Colombia2025*  (hash bcrypt $2b$10$...)
+        El usuario deberá cambiarla en su primer acceso.
+    -->
+
+    <!-- PASO 1: Crear el usuario si no existe -->
+    <changeSet id="20260506-01-create-usuariosqa-if-missing" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM users WHERE email = 'usuariosqa@sqasa.co'
+            </sqlCheck>
+        </preConditions>
+        <comment>Crea usuariosqa@sqasa.co con contraseña inicial si no existe</comment>
+        <sql><![CDATA[
+            INSERT INTO users (id, username, password, email, account_verified, active, created_at, updated_at)
+            VALUES (
+                UUID(),
+                'usuariosqa',
+                '$2b$10$2XJlawPup7QxNDzEVK/CUeIWp3oPhtLdhVfQLgM5EkiRJcrQPw.OW',
+                'usuariosqa@sqasa.co',
+                TRUE,
+                TRUE,
+                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP
+            );
+        ]]></sql>
+        <rollback>
+            <sql>DELETE FROM users WHERE email = 'usuariosqa@sqasa.co';</sql>
+        </rollback>
+    </changeSet>
+
+    <!-- PASO 2: Asignar rol ANALISTA si no lo tiene -->
+    <changeSet id="20260506-02-assign-analista-role-to-usuariosqa" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <sqlCheck expectedResult="1">
+                    SELECT COUNT(*) FROM users WHERE email = 'usuariosqa@sqasa.co'
+                </sqlCheck>
+                <sqlCheck expectedResult="0">
+                    SELECT COUNT(*)
+                    FROM user_roles ur
+                    JOIN users u ON u.id = ur.user_id
+                    WHERE u.email = 'usuariosqa@sqasa.co'
+                      AND ur.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'
+                      AND (ur.deleted_at IS NULL OR ur.deleted_at > CURRENT_TIMESTAMP)
+                </sqlCheck>
+            </and>
+        </preConditions>
+        <comment>Asigna rol ANALISTA a usuariosqa@sqasa.co — permiso mínimo para STRATEGY_GENERATE</comment>
+        <sql>
+            INSERT INTO user_roles (user_id, role_id, created_at)
+            SELECT
+                u.id,
+                'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14',
+                CURRENT_TIMESTAMP
+            FROM users u
+            WHERE u.email = 'usuariosqa@sqasa.co';
+        </sql>
+        <rollback>
+            <sql>
+                DELETE ur FROM user_roles ur
+                JOIN users u ON u.id = ur.user_id
+                WHERE u.email = 'usuariosqa@sqasa.co'
+                  AND ur.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14';
+            </sql>
+        </rollback>
+    </changeSet>
+
+    <!-- PASO 3: Vincular a organización SQA si no está vinculado -->
+    <changeSet id="20260506-03-link-usuariosqa-to-sqa-org" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <sqlCheck expectedResult="1">
+                    SELECT COUNT(*) FROM users WHERE email = 'usuariosqa@sqasa.co'
+                </sqlCheck>
+                <sqlCheck expectedResult="0">
+                    SELECT COUNT(*)
+                    FROM user_organizations uo
+                    JOIN users u ON u.id = uo.user_id
+                    WHERE u.email = 'usuariosqa@sqasa.co'
+                      AND uo.organization_id = '54a218dd-3f14-438a-b52c-e8a9568d2b78'
+                      AND uo.deleted_at IS NULL
+                </sqlCheck>
+            </and>
+        </preConditions>
+        <comment>Vincula usuariosqa@sqasa.co a la organización SQA como organización por defecto</comment>
+        <sql>
+            INSERT INTO user_organizations (id, user_id, organization_id, is_default, created_at, updated_at, deleted_at)
+            SELECT
+                UUID(),
+                u.id,
+                '54a218dd-3f14-438a-b52c-e8a9568d2b78',
+                TRUE,
+                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP,
+                NULL
+            FROM users u
+            WHERE u.email = 'usuariosqa@sqasa.co';
+        </sql>
+        <rollback>
+            <sql>
+                DELETE uo FROM user_organizations uo
+                JOIN users u ON u.id = uo.user_id
+                WHERE u.email = 'usuariosqa@sqasa.co'
+                  AND uo.organization_id = '54a218dd-3f14-438a-b52c-e8a9568d2b78';
+            </sql>
+        </rollback>
+    </changeSet>
+
+    <!-- PASO 4: Crear perfil con aplicación SALLY ecommerce si no tiene perfil -->
+    <changeSet id="20260506-04-set-usuariosqa-default-profile" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <sqlCheck expectedResult="1">
+                    SELECT COUNT(*) FROM users WHERE email = 'usuariosqa@sqasa.co'
+                </sqlCheck>
+                <sqlCheck expectedResult="0">
+                    SELECT COUNT(*)
+                    FROM user_profiles up
+                    JOIN users u ON u.id = up.user_id
+                    WHERE u.email = 'usuariosqa@sqasa.co'
+                </sqlCheck>
+            </and>
+        </preConditions>
+        <comment>Crea perfil de usuariosqa@sqasa.co con aplicación SALLY ecommerce (org SQA)</comment>
+        <sql>
+            INSERT INTO user_profiles (id, user_id, library_application_id, updated_at)
+            SELECT
+                UUID(),
+                u.id,
+                'd8ac50a8-c2c6-462a-b652-db785f873318',
+                CURRENT_TIMESTAMP
+            FROM users u
+            WHERE u.email = 'usuariosqa@sqasa.co';
+        </sql>
+        <rollback>
+            <sql>
+                DELETE up FROM user_profiles up
+                JOIN users u ON u.id = up.user_id
+                WHERE u.email = 'usuariosqa@sqasa.co';
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

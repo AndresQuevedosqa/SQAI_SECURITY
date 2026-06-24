@@ -1,0 +1,46 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20250929-seed-services" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="services"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM services WHERE slug IN (
+                    'cta-de-ahorros',
+                    'cta-corriente',
+                    'leasing'
+                )
+            </sqlCheck>
+        </preConditions>
+
+        <insert tableName="services">
+            <column name="slug" value="cta-de-ahorros"/>
+            <column name="name" value="Cta de ahorros"/>
+            <column name="business_sectors_id"
+                    valueComputed="(SELECT id FROM business_sectors WHERE slug = 'banca')"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="services">
+            <column name="slug" value="cta-corriente"/>
+            <column name="name" value="Cta corriente"/>
+            <column name="business_sectors_id"
+                    valueComputed="(SELECT id FROM business_sectors WHERE slug = 'banca')"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="services">
+            <column name="slug" value="leasing"/>
+            <column name="name" value="Leasing"/>
+            <column name="business_sectors_id"
+                    valueComputed="(SELECT id FROM business_sectors WHERE slug = 'banca')"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="services"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

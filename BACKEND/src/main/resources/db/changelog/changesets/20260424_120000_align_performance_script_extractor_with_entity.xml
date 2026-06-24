@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20260424-120000-1-extractor-add-script-id" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_extractor"/>
+            <not>
+                <columnExists tableName="performance_script_extractor" columnName="script_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_extractor">
+            <column name="script_id" type="CHAR(36)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260424-120000-2-extractor-add-name" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_extractor"/>
+            <not>
+                <columnExists tableName="performance_script_extractor" columnName="name"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_extractor">
+            <column name="name" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260424-120000-3-extractor-add-description" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_extractor"/>
+            <not>
+                <columnExists tableName="performance_script_extractor" columnName="description"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_extractor">
+            <column name="description" type="TEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260424-120000-4-extractor-add-source-step-id" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_extractor"/>
+            <not>
+                <columnExists tableName="performance_script_extractor" columnName="source_step_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_extractor">
+            <column name="source_step_id" type="CHAR(36)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260424-120000-5-extractor-add-expression" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_extractor"/>
+            <not>
+                <columnExists tableName="performance_script_extractor" columnName="expression"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_extractor">
+            <column name="expression" type="TEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260424-120000-6-extractor-add-target-variable-name" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_extractor"/>
+            <not>
+                <columnExists tableName="performance_script_extractor" columnName="target_variable_name"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_extractor">
+            <column name="target_variable_name" type="VARCHAR(150)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260424-120000-7-extractor-backfill-from-legacy" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_extractor"/>
+            <columnExists tableName="performance_script_extractor" columnName="step_id"/>
+            <columnExists tableName="performance_script_extractor" columnName="script_id"/>
+            <columnExists tableName="performance_script_extractor" columnName="name"/>
+            <columnExists tableName="performance_script_extractor" columnName="source_step_id"/>
+            <columnExists tableName="performance_script_extractor" columnName="expression"/>
+            <columnExists tableName="performance_script_extractor" columnName="target_variable_name"/>
+            <columnExists tableName="performance_script_extractor" columnName="variable_name"/>
+            <columnExists tableName="performance_script_extractor" columnName="source_path"/>
+            <tableExists tableName="performance_script_step"/>
+        </preConditions>
+        <sql>UPDATE performance_script_extractor e LEFT JOIN performance_script_step s ON s.id = e.step_id SET e.script_id = COALESCE(e.script_id, s.script_id);</sql>
+        <sql>UPDATE performance_script_extractor SET source_step_id = COALESCE(source_step_id, step_id);</sql>
+        <sql>UPDATE performance_script_extractor SET target_variable_name = COALESCE(target_variable_name, variable_name);</sql>
+        <sql>UPDATE performance_script_extractor SET expression = COALESCE(expression, source_path);</sql>
+        <sql>UPDATE performance_script_extractor SET name = COALESCE(name, variable_name, CONCAT('extractor-', SUBSTRING(id, 1, 8)));</sql>
+    </changeSet>
+
+</databaseChangeLog>

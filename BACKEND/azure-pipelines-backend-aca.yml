@@ -1,0 +1,136 @@
+# =============================================================================
+# Pipeline F4 — Backend SQAi build + deploy a ACA (ca-sqai-backend-dev)
+# =============================================================================
+# Trigger: cada push a branch migracionmayo
+# Flujo:   Build (az acr build) → Deploy (az containerapp update) → Verify (health probe)
+# Service Connection: sqai-aca-dev (Workload Identity Federation sobre id-sqai-backend-dev)
+# =============================================================================
+
+trigger:
+  branches:
+    include:
+      - migracionmayo
+  paths:
+    exclude:
+      - docs/*
+      - '*.md'
+      - k8s-sqai/*
+
+pr: none
+
+pool:
+  name: Default
+  demands:
+    - Agent.Name -equals sqai-agent-dev
+
+variables:
+  - group: sqai-aca-dev-pipeline
+  - name: IMAGE_TAG
+    value: 'v1.7-$(Build.BuildId)'
+  - name: IMAGE_FULL
+    value: '$(ACR_NAME).azurecr.io/$(IMAGE_NAME):$(IMAGE_TAG)'
+
+stages:
+# -----------------------------------------------------------------------------
+# Stage 1 — Build de la imagen Docker en ACR (remoto, sin Docker en el agent)
+# -----------------------------------------------------------------------------
+  - stage: Build
+    displayName: 'Build & push image to ACR'
+    jobs:
+      - job: AcrBuild
+        displayName: 'az acr build'
+        steps:
+          - task: AzureCLI@2
+            displayName: 'Build sqai-backend-dev:$(IMAGE_TAG)'
+            inputs:
+              azureSubscription: $(SERVICE_CONNECTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                echo "Building $(IMAGE_FULL) from Dockerfile.backend"
+                az acr build \
+                  --registry $(ACR_NAME) \
+                  --image $(IMAGE_NAME):$(IMAGE_TAG) \
+                  --image $(IMAGE_NAME):latest-migracionmayo \
+                  --file Dockerfile.backend \
+                  .
+                echo "Build OK: $(IMAGE_FULL)"
+
+# -----------------------------------------------------------------------------
+# Stage 2 — Deploy: update del ACA con la nueva imagen (crea nueva revision)
+# -----------------------------------------------------------------------------
+  - stage: Deploy
+    displayName: 'Deploy to ACA'
+    dependsOn: Build
+    condition: succeeded()
+    jobs:
+      - job: AcaUpdate
+        displayName: 'az containerapp update'
+        steps:
+          - task: AzureCLI@2
+            displayName: 'Update ACA image'
+            inputs:
+              azureSubscription: $(SERVICE_CONNECTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                echo "Updating $(ACA_NAME) → $(IMAGE_FULL)"
+                az containerapp update \
+                  --name $(ACA_NAME) \
+                  --resource-group $(RG_NAME) \
+                  --image $(IMAGE_FULL) \
+                  --output none
+                REV=$(az containerapp show -n $(ACA_NAME) -g $(RG_NAME) --query "properties.latestRevisionName" -o tsv)
+                echo "##vso[task.setvariable variable=NEW_REVISION;isOutput=true]$REV"
+                echo "Nueva revision: $REV"
+            name: deployStep
+
+# -----------------------------------------------------------------------------
+# Stage 3 — Verify: check that la nueva revisión llega a Healthy en ACA.
+# Usamos `az containerapp revision show --query healthState` en vez de curl
+# porque el ingress tiene Azure Easy Auth (devuelve 401 a llamadas externas
+# sin token federado) lo que rompía el curl /actuator/health histórico.
+# Verificar via ACA mgmt API es más robusto y autentica via service principal.
+# -----------------------------------------------------------------------------
+  - stage: Verify
+    displayName: 'Health verification'
+    dependsOn: Deploy
+    condition: succeeded()
+    jobs:
+      - job: HealthCheck
+        displayName: 'Poll revision healthState'
+        steps:
+          - task: AzureCLI@2
+            displayName: 'Poll revision healthState'
+            inputs:
+              azureSubscription: $(SERVICE_CONNECTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                REV=$(az containerapp show -n $(ACA_NAME) -g $(RG_NAME) --query "properties.latestRevisionName" -o tsv)
+                echo "Verificando revision: $REV"
+                for i in $(seq 1 30); do
+                  STATE=$(az containerapp revision show \
+                    -n $(ACA_NAME) -g $(RG_NAME) --revision "$REV" \
+                    --query "properties.healthState" -o tsv 2>/dev/null || echo "Unknown")
+                  PROV=$(az containerapp revision show \
+                    -n $(ACA_NAME) -g $(RG_NAME) --revision "$REV" \
+                    --query "properties.provisioningState" -o tsv 2>/dev/null || echo "Unknown")
+                  echo "[$(date +%H:%M:%S)] Attempt $i/30: healthState=$STATE provisioningState=$PROV"
+                  if [ "$STATE" = "Healthy" ] && [ "$PROV" = "Provisioned" ]; then
+                    echo "Revision Healthy ✅ ($REV)"
+                    exit 0
+                  fi
+                  if [ "$STATE" = "Unhealthy" ] || [ "$PROV" = "Failed" ]; then
+                    echo "Revision en estado fatal: healthState=$STATE provisioningState=$PROV"
+                    az containerapp logs show -n $(ACA_NAME) -g $(RG_NAME) --container backend --tail 50 || true
+                    exit 1
+                  fi
+                  sleep 10
+                done
+                echo "Revision NO llegó a Healthy en 5 min"
+                az containerapp logs show -n $(ACA_NAME) -g $(RG_NAME) --container backend --tail 50 || true
+                exit 1

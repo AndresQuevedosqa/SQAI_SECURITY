@@ -1,0 +1,770 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="complete-acl-system-setup" author="acl.system">
+        <!-- 1. Actualizar tabla permissions -->
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="permissions"/>
+                <not><columnExists tableName="permissions" columnName="module"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="permissions">
+            <column name="module" type="VARCHAR(50)"/>
+        </addColumn>
+
+        <modifyDataType tableName="permissions" columnName="code" newDataType="VARCHAR(100)"/>
+
+        <!-- 2. Crear tabla user_sessions -->
+        <createTable tableName="user_sessions">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="token_hash" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ip_address" type="VARCHAR(45)"/>
+            <column name="user_agent" type="VARCHAR(500)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_active" type="TINYINT(1)" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- 3. Crear tabla permission_audit -->
+        <createTable tableName="permission_audit">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="permission_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="resource_id" type="VARCHAR(100)"/>
+            <column name="action" type="VARCHAR(50)"/>
+            <column name="ip_address" type="VARCHAR(45)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- 4. Actualizar tablas existentes -->
+        <addColumn tableName="user_roles">
+            <column name="deleted_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </addColumn>
+
+        <addColumn tableName="role_permissions">
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </addColumn>
+
+        <!-- 5. Foreign Keys -->
+        <addForeignKeyConstraint
+            baseTableName="user_sessions"
+            baseColumnNames="user_id"
+            constraintName="fk_sessions_user"
+            referencedTableName="users"
+            referencedColumnNames="id"
+            onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint
+            baseTableName="permission_audit"
+            baseColumnNames="user_id"
+            constraintName="fk_audit_user"
+            referencedTableName="users"
+            referencedColumnNames="id"
+            onDelete="CASCADE"/>
+
+        <!-- 6. Índices -->
+        <createIndex tableName="user_sessions" indexName="idx_sessions_user_active">
+            <column name="user_id"/>
+            <column name="is_active"/>
+        </createIndex>
+        
+        <createIndex tableName="permission_audit" indexName="idx_audit_user_time">
+            <column name="user_id"/>
+            <column name="created_at"/>
+        </createIndex>
+
+        <createIndex tableName="permissions" indexName="idx_permissions_module">
+            <column name="module"/>
+        </createIndex>
+
+    </changeSet>
+
+    <!-- Insertar TODOS los permisos de la matriz con UUIDs -->
+    <changeSet id="insert-matrix-permissions-with-uuids" author="matrix.system">
+        
+        <!-- Limpiar datos existentes -->
+        <delete tableName="role_permissions"/>
+        <delete tableName="permissions"/>
+
+        <!-- CASOS DE PRUEBA RECOMENDADOS -->
+        <insert tableName="permissions">
+            <column name="id" value="a1b2c3d4-e5f6-7890-abcd-ef1234567890"/>
+            <column name="code" value="TEST_CASES_RECOMMENDED_INDEX"/>
+            <column name="name" value="Ver casos de prueba recomendados"/>
+            <column name="description" value="Permite acceder al índice de casos de prueba recomendados"/>
+            <column name="module" value="TEST_CASES_RECOMMENDED"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="b2c3d4e5-f6g7-8901-bcde-f23456789012"/>
+            <column name="code" value="TEST_CASES_RECOMMENDED_EDIT"/>
+            <column name="name" value="Editar casos de prueba recomendados"/>
+            <column name="description" value="Permite modificar casos de prueba recomendados"/>
+            <column name="module" value="TEST_CASES_RECOMMENDED"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="c3d4e5f6-g7h8-9012-cdef-345678901234"/>
+            <column name="code" value="TEST_CASES_RECOMMENDED_DELETE"/>
+            <column name="name" value="Eliminar casos de prueba recomendados"/>
+            <column name="description" value="Permite eliminar casos de prueba recomendados"/>
+            <column name="module" value="TEST_CASES_RECOMMENDED"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="d4e5f6g7-h8i9-0123-defg-456789012345"/>
+            <column name="code" value="TEST_CASES_RECOMMENDED_SYNC"/>
+            <column name="name" value="Sincronizar casos de prueba"/>
+            <column name="description" value="Permite sincronizar casos de prueba recomendados"/>
+            <column name="module" value="TEST_CASES_RECOMMENDED"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="e5f6g7h8-i9j0-1234-efgh-567890123456"/>
+            <column name="code" value="TEST_CASES_RECOMMENDED_APPROVE"/>
+            <column name="name" value="Aprobar casos de prueba recomendados"/>
+            <column name="description" value="Permite aprobar casos de prueba recomendados"/>
+            <column name="module" value="TEST_CASES_RECOMMENDED"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="f6g7h8i9-j0k1-2345-fghi-678901234567"/>
+            <column name="code" value="TEST_CASES_RECOMMENDED_AUDIT"/>
+            <column name="name" value="Auditoría de casos de prueba"/>
+            <column name="description" value="Permite acceder a la auditoría de casos de prueba"/>
+            <column name="module" value="TEST_CASES_RECOMMENDED"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="g7h8i9j0-k1l2-3456-ghij-789012345678"/>
+            <column name="code" value="TEST_CASES_RECOMMENDED_FILTER"/>
+            <column name="name" value="Filtrar casos de prueba recomendados"/>
+            <column name="description" value="Permite filtrar casos de prueba recomendados"/>
+            <column name="module" value="TEST_CASES_RECOMMENDED"/>
+        </insert>
+
+        <!-- GENERADOR CASOS DE PRUEBA -->
+        <insert tableName="permissions">
+            <column name="id" value="h8i9j0k1-l2m3-4567-hijk-890123456789"/>
+            <column name="code" value="TEST_CASE_GENERATOR_SUGGEST_PROMPT"/>
+            <column name="name" value="Sugerir prompt"/>
+            <column name="description" value="Permite sugerir prompts para generación de casos"/>
+            <column name="module" value="TEST_CASE_GENERATOR"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="i9j0k1l2-m3n4-5678-ijkl-901234567890"/>
+            <column name="code" value="TEST_CASE_GENERATOR_PROCESS"/>
+            <column name="name" value="Procesar casos de prueba"/>
+            <column name="description" value="Permite procesar casos de prueba"/>
+            <column name="module" value="TEST_CASE_GENERATOR"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="j0k1l2m3-n4o5-6789-jklm-012345678901"/>
+            <column name="code" value="TEST_CASE_GENERATOR_RECOMMEND"/>
+            <column name="name" value="Recomendar casos de prueba"/>
+            <column name="description" value="Permite recomendar casos de prueba"/>
+            <column name="module" value="TEST_CASE_GENERATOR"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="k1l2m3n4-o5p6-7890-klmn-123456789012"/>
+            <column name="code" value="TEST_CASE_GENERATOR_ACCEPT"/>
+            <column name="name" value="Aceptar casos de prueba"/>
+            <column name="description" value="Permite aceptar casos de prueba generados"/>
+            <column name="module" value="TEST_CASE_GENERATOR"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="l2m3n4o5-p6q7-8901-lmno-234567890123"/>
+            <column name="code" value="TEST_CASE_GENERATOR_EDIT"/>
+            <column name="name" value="Editar casos de prueba"/>
+            <column name="description" value="Permite editar casos de prueba generados"/>
+            <column name="module" value="TEST_CASE_GENERATOR"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="m3n4o5p6-q7r8-9012-mnop-345678901234"/>
+            <column name="code" value="TEST_CASE_GENERATOR_COPY"/>
+            <column name="name" value="Copiar casos de prueba"/>
+            <column name="description" value="Permite copiar casos de prueba"/>
+            <column name="module" value="TEST_CASE_GENERATOR"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="n4o5p6q7-r8s9-0123-nopq-456789012345"/>
+            <column name="code" value="TEST_CASE_GENERATOR_FINALIZE"/>
+            <column name="name" value="Finalizar casos de prueba"/>
+            <column name="description" value="Permite finalizar casos de prueba"/>
+            <column name="module" value="TEST_CASE_GENERATOR"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="o5p6q7r8-s9t0-1234-opqr-567890123456"/>
+            <column name="code" value="TEST_CASE_GENERATOR_DELETE"/>
+            <column name="name" value="Eliminar casos de prueba"/>
+            <column name="description" value="Permite eliminar casos de prueba generados"/>
+            <column name="module" value="TEST_CASE_GENERATOR"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="p6q7r8s9-t0u1-2345-pqrs-678901234567"/>
+            <column name="code" value="TEST_CASE_GENERATOR_AUDIT"/>
+            <column name="name" value="Auditoría de generación"/>
+            <column name="description" value="Permite acceder a la auditoría de generación"/>
+            <column name="module" value="TEST_CASE_GENERATOR"/>
+        </insert>
+
+        <!-- REPORTES CALIDAD -->
+        <insert tableName="permissions">
+            <column name="id" value="q7r8s9t0-u1v2-3456-qrst-789012345678"/>
+            <column name="code" value="QUALITY_REPORTS_GENERATE"/>
+            <column name="name" value="Generar reportes de calidad"/>
+            <column name="description" value="Permite generar reportes de calidad"/>
+            <column name="module" value="QUALITY_REPORTS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="r8s9t0u1-v2w3-4567-rstu-890123456789"/>
+            <column name="code" value="QUALITY_REPORTS_INDEX"/>
+            <column name="name" value="Ver reportes de calidad"/>
+            <column name="description" value="Permite ver índice de reportes de calidad"/>
+            <column name="module" value="QUALITY_REPORTS"/>
+        </insert>
+
+        <!-- REPORTES EFECTIVIDAD -->
+        <insert tableName="permissions">
+            <column name="id" value="s9t0u1v2-w3x4-5678-stuv-901234567890"/>
+            <column name="code" value="EFFECTIVENESS_REPORTS_GENERATE"/>
+            <column name="name" value="Generar reportes de efectividad"/>
+            <column name="description" value="Permite generar reportes de efectividad"/>
+            <column name="module" value="EFFECTIVENESS_REPORTS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="t0u1v2w3-x4y5-6789-tuvw-012345678901"/>
+            <column name="code" value="EFFECTIVENESS_REPORTS_INDEX"/>
+            <column name="name" value="Ver reportes de efectividad"/>
+            <column name="description" value="Permite ver índice de reportes de efectividad"/>
+            <column name="module" value="EFFECTIVENESS_REPORTS"/>
+        </insert>
+
+        <!-- PROMPTS -->
+        <insert tableName="permissions">
+            <column name="id" value="u1v2w3x4-y5z6-7890-uvwx-123456789012"/>
+            <column name="code" value="PROMPTS_INDEX"/>
+            <column name="name" value="Ver prompts"/>
+            <column name="description" value="Permite ver índice de prompts"/>
+            <column name="module" value="PROMPTS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="v2w3x4y5-z6a7-8901-vwxy-234567890123"/>
+            <column name="code" value="PROMPTS_CREATE"/>
+            <column name="name" value="Crear prompts"/>
+            <column name="description" value="Permite crear nuevos prompts"/>
+            <column name="module" value="PROMPTS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="w3x4y5z6-a7b8-9012-wxyz-345678901234"/>
+            <column name="code" value="PROMPTS_EDIT"/>
+            <column name="name" value="Editar prompts"/>
+            <column name="description" value="Permite editar prompts existentes"/>
+            <column name="module" value="PROMPTS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="x4y5z6a7-b8c9-0123-xyza-456789012345"/>
+            <column name="code" value="PROMPTS_DELETE"/>
+            <column name="name" value="Eliminar prompts"/>
+            <column name="description" value="Permite eliminar prompts"/>
+            <column name="module" value="PROMPTS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="y5z6a7b8-c9d0-1234-yzab-567890123456"/>
+            <column name="code" value="PROMPTS_SHARE"/>
+            <column name="name" value="Compartir prompts"/>
+            <column name="description" value="Permite compartir prompts"/>
+            <column name="module" value="PROMPTS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="z6a7b8c9-d0e1-2345-zabc-678901234567"/>
+            <column name="code" value="PROMPTS_APPROVE"/>
+            <column name="name" value="Aprobar prompts"/>
+            <column name="description" value="Permite aprobar prompts"/>
+            <column name="module" value="PROMPTS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="a7b8c9d0-e1f2-3456-abcd-789012345678"/>
+            <column name="code" value="PROMPTS_DISAPPROVE"/>
+            <column name="name" value="Desaprobar prompts"/>
+            <column name="description" value="Permite desaprobar prompts"/>
+            <column name="module" value="PROMPTS"/>
+        </insert>
+
+        <!-- ROLES Y PERMISOS -->
+        <insert tableName="permissions">
+            <column name="id" value="b8c9d0e1-f2g3-4567-bcde-890123456789"/>
+            <column name="code" value="ROLES_INDEX"/>
+            <column name="name" value="Ver roles"/>
+            <column name="description" value="Permite ver la lista de roles"/>
+            <column name="module" value="ROLES_PERMISSIONS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="c9d0e1f2-g3h4-5678-cdef-901234567890"/>
+            <column name="code" value="ROLES_CREATE"/>
+            <column name="name" value="Crear roles"/>
+            <column name="description" value="Permite crear nuevos roles"/>
+            <column name="module" value="ROLES_PERMISSIONS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="d0e1f2g3-h4i5-6789-defg-012345678901"/>
+            <column name="code" value="ROLES_EDIT"/>
+            <column name="name" value="Editar roles"/>
+            <column name="description" value="Permite modificar roles existentes"/>
+            <column name="module" value="ROLES_PERMISSIONS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="e1f2g3h4-i5j6-7890-efgh-123456789012"/>
+            <column name="code" value="ROLES_DELETE"/>
+            <column name="name" value="Eliminar roles"/>
+            <column name="description" value="Permite eliminar roles"/>
+            <column name="module" value="ROLES_PERMISSIONS"/>
+        </insert>
+
+        <!-- AI-PROVIDERS -->
+        <insert tableName="permissions">
+            <column name="id" value="f2g3h4i5-j6k7-8901-fghi-234567890123"/>
+            <column name="code" value="AI_PROVIDERS_INDEX"/>
+            <column name="name" value="Ver proveedores IA"/>
+            <column name="description" value="Permite ver índice de proveedores IA"/>
+            <column name="module" value="AI_PROVIDERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="g3h4i5j6-k7l8-9012-ghij-345678901234"/>
+            <column name="code" value="AI_PROVIDERS_VIEW"/>
+            <column name="name" value="Ver detalles de proveedores IA"/>
+            <column name="description" value="Permite ver detalles de proveedores IA"/>
+            <column name="module" value="AI_PROVIDERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="h4i5j6k7-l8m9-0123-hijk-456789012345"/>
+            <column name="code" value="AI_PROVIDERS_EDIT"/>
+            <column name="name" value="Editar proveedores IA"/>
+            <column name="description" value="Permite editar configuración de proveedores IA"/>
+            <column name="module" value="AI_PROVIDERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="i5j6k7l8-m9n0-1234-ijkl-567890123456"/>
+            <column name="code" value="AI_PROVIDERS_CREATE"/>
+            <column name="name" value="Crear proveedores IA"/>
+            <column name="description" value="Permite crear nuevos proveedores IA"/>
+            <column name="module" value="AI_PROVIDERS"/>
+        </insert>
+
+        <!-- USUARIOS -->
+        <insert tableName="permissions">
+            <column name="id" value="j6k7l8m9-n0o1-2345-jklm-678901234567"/>
+            <column name="code" value="USERS_INDEX"/>
+            <column name="name" value="Ver usuarios"/>
+            <column name="description" value="Permite ver lista de usuarios"/>
+            <column name="module" value="USERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="k7l8m9n0-o1p2-3456-klmn-789012345678"/>
+            <column name="code" value="USERS_CREATE"/>
+            <column name="name" value="Crear usuarios"/>
+            <column name="description" value="Permite crear nuevos usuarios"/>
+            <column name="module" value="USERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="l8m9n0o1-p2q3-4567-lmno-890123456789"/>
+            <column name="code" value="USERS_EDIT"/>
+            <column name="name" value="Editar usuarios"/>
+            <column name="description" value="Permite modificar usuarios existentes"/>
+            <column name="module" value="USERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="m9n0o1p2-q3r4-5678-mnop-901234567890"/>
+            <column name="code" value="USERS_DELETE"/>
+            <column name="name" value="Eliminar usuarios"/>
+            <column name="description" value="Permite eliminar usuarios"/>
+            <column name="module" value="USERS"/>
+        </insert>
+
+        <!-- ORGANIZACIONES -->
+        <insert tableName="permissions">
+            <column name="id" value="n0o1p2q3-r4s5-6789-nopq-012345678901"/>
+            <column name="code" value="ORGANIZATIONS_INDEX"/>
+            <column name="name" value="Ver organizaciones"/>
+            <column name="description" value="Permite ver lista de organizaciones"/>
+            <column name="module" value="ORGANIZATIONS"/>
+        </insert>
+
+        <!-- LOGS -->
+        <insert tableName="permissions">
+            <column name="id" value="o1p2q3r4-s5t6-7890-opqr-123456789012"/>
+            <column name="code" value="LOGS_INDEX"/>
+            <column name="name" value="Ver logs"/>
+            <column name="description" value="Permite ver logs del sistema"/>
+            <column name="module" value="LOGS"/>
+        </insert>
+
+        <!-- BIBLIOTECA OBJETOS -->
+        <insert tableName="permissions">
+            <column name="id" value="p2q3r4s5-t6u7-8901-pqrs-234567890123"/>
+            <column name="code" value="OBJECT_LIBRARY_INDEX"/>
+            <column name="name" value="Ver biblioteca de objetos"/>
+            <column name="description" value="Permite ver biblioteca de objetos"/>
+            <column name="module" value="OBJECT_LIBRARY"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="q3r4s5t6-u7v8-9012-qrst-345678901234"/>
+            <column name="code" value="OBJECT_LIBRARY_CREATE"/>
+            <column name="name" value="Crear objetos"/>
+            <column name="description" value="Permite crear objetos en la biblioteca"/>
+            <column name="module" value="OBJECT_LIBRARY"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="r4s5t6u7-v8w9-0123-rstu-456789012345"/>
+            <column name="code" value="OBJECT_LIBRARY_EDIT"/>
+            <column name="name" value="Editar objetos"/>
+            <column name="description" value="Permite editar objetos de la biblioteca"/>
+            <column name="module" value="OBJECT_LIBRARY"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="s5t6u7v8-w9x0-1234-stuv-567890123456"/>
+            <column name="code" value="OBJECT_LIBRARY_DELETE"/>
+            <column name="name" value="Eliminar objetos"/>
+            <column name="description" value="Permite eliminar objetos de la biblioteca"/>
+            <column name="module" value="OBJECT_LIBRARY"/>
+        </insert>
+
+        <!-- AUTOMATIZACIONES -->
+        <insert tableName="permissions">
+            <column name="id" value="t6u7v8w9-x0y1-2345-tuvw-678901234567"/>
+            <column name="code" value="AUTOMATIONS_INDEX"/>
+            <column name="name" value="Ver automatizaciones"/>
+            <column name="description" value="Permite ver índice de automatizaciones"/>
+            <column name="module" value="AUTOMATIONS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="u7v8w9x0-y1z2-3456-uvwx-789012345678"/>
+            <column name="code" value="AUTOMATIONS_CREATE"/>
+            <column name="name" value="Crear automatizaciones"/>
+            <column name="description" value="Permite crear nuevas automatizaciones"/>
+            <column name="module" value="AUTOMATIONS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="v8w9x0y1-z2a3-4567-vwxy-890123456789"/>
+            <column name="code" value="AUTOMATIONS_EDIT"/>
+            <column name="name" value="Editar automatizaciones"/>
+            <column name="description" value="Permite modificar automatizaciones"/>
+            <column name="module" value="AUTOMATIONS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="w9x0y1z2-a3b4-5678-wxyz-901234567890"/>
+            <column name="code" value="AUTOMATIONS_VIEW"/>
+            <column name="name" value="Ver automatizaciones"/>
+            <column name="description" value="Permite ver detalles de automatizaciones"/>
+            <column name="module" value="AUTOMATIONS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="x0y1z2a3-b4c5-6789-xyza-012345678901"/>
+            <column name="code" value="AUTOMATIONS_EXECUTE"/>
+            <column name="name" value="Ejecutar automatizaciones"/>
+            <column name="description" value="Permite ejecutar automatizaciones"/>
+            <column name="module" value="AUTOMATIONS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="y1z2a3b4-c5d6-7890-yzab-123456789012"/>
+            <column name="code" value="AUTOMATIONS_DELETE"/>
+            <column name="name" value="Eliminar automatizaciones"/>
+            <column name="description" value="Permite eliminar automatizaciones"/>
+            <column name="module" value="AUTOMATIONS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="z2a3b4c5-d6e7-8901-zabc-234567890123"/>
+            <column name="code" value="AUTOMATIONS_HISTORY"/>
+            <column name="name" value="Ver histórico de automatizaciones"/>
+            <column name="description" value="Permite ver histórico de ejecuciones"/>
+            <column name="module" value="AUTOMATIONS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="a3b4c5d6-e7f8-9012-abcd-345678901234"/>
+            <column name="code" value="AUTOMATIONS_DOWNLOAD"/>
+            <column name="name" value="Descargar automatizaciones"/>
+            <column name="description" value="Permite descargar automatizaciones"/>
+            <column name="module" value="AUTOMATIONS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="b4c5d6e7-f8g9-0123-bcde-456789012345"/>
+            <column name="code" value="AUTOMATIONS_DOWNLOAD_ALL"/>
+            <column name="name" value="Descargar todas las automatizaciones"/>
+            <column name="description" value="Permite descargar todas las automatizaciones"/>
+            <column name="module" value="AUTOMATIONS"/>
+        </insert>
+
+        <!-- FILTROS SECTOR ECONOMÍA -->
+        <insert tableName="permissions">
+            <column name="id" value="c5d6e7f8-g9h0-1234-cdef-567890123456"/>
+            <column name="code" value="ECONOMIC_SECTOR_FILTERS_INDEX"/>
+            <column name="name" value="Ver filtros sector economía"/>
+            <column name="description" value="Permite ver filtros por sector económico"/>
+            <column name="module" value="ECONOMIC_SECTOR_FILTERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="d6e7f8g9-h0i1-2345-defg-678901234567"/>
+            <column name="code" value="ECONOMIC_SECTOR_FILTERS_CREATE"/>
+            <column name="name" value="Crear filtros sector economía"/>
+            <column name="description" value="Permite crear filtros por sector económico"/>
+            <column name="module" value="ECONOMIC_SECTOR_FILTERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="e7f8g9h0-i1j2-3456-efgh-789012345678"/>
+            <column name="code" value="ECONOMIC_SECTOR_FILTERS_EDIT"/>
+            <column name="name" value="Editar filtros sector economía"/>
+            <column name="description" value="Permite editar filtros por sector económico"/>
+            <column name="module" value="ECONOMIC_SECTOR_FILTERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="f8g9h0i1-j2k3-4567-fghi-890123456789"/>
+            <column name="code" value="ECONOMIC_SECTOR_FILTERS_DELETE"/>
+            <column name="name" value="Eliminar filtros sector economía"/>
+            <column name="description" value="Permite eliminar filtros por sector económico"/>
+            <column name="module" value="ECONOMIC_SECTOR_FILTERS"/>
+        </insert>
+
+        <!-- FILTROS TIPOS PRUEBA -->
+        <insert tableName="permissions">
+            <column name="id" value="g9h0i1j2-k3l4-5678-ghij-901234567890"/>
+            <column name="code" value="TEST_TYPE_FILTERS_INDEX"/>
+            <column name="name" value="Ver filtros tipos prueba"/>
+            <column name="description" value="Permite ver filtros por tipos de prueba"/>
+            <column name="module" value="TEST_TYPE_FILTERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="h0i1j2k3-l4m5-6789-hijk-012345678901"/>
+            <column name="code" value="TEST_TYPE_FILTERS_CREATE"/>
+            <column name="name" value="Crear filtros tipos prueba"/>
+            <column name="description" value="Permite crear filtros por tipos de prueba"/>
+            <column name="module" value="TEST_TYPE_FILTERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="i1j2k3l4-m5n6-7890-ijkl-123456789012"/>
+            <column name="code" value="TEST_TYPE_FILTERS_EDIT"/>
+            <column name="name" value="Editar filtros tipos prueba"/>
+            <column name="description" value="Permite editar filtros por tipos de prueba"/>
+            <column name="module" value="TEST_TYPE_FILTERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="j2k3l4m5-n6o7-8901-jklm-234567890123"/>
+            <column name="code" value="TEST_TYPE_FILTERS_DELETE"/>
+            <column name="name" value="Eliminar filtros tipos prueba"/>
+            <column name="description" value="Permite eliminar filtros por tipos de prueba"/>
+            <column name="module" value="TEST_TYPE_FILTERS"/>
+        </insert>
+
+        <!-- FILTROS TEST ESTÁNDAR -->
+        <insert tableName="permissions">
+            <column name="id" value="k3l4m5n6-o7p8-9012-klmn-345678901234"/>
+            <column name="code" value="STANDARD_TEST_FILTERS_INDEX"/>
+            <column name="name" value="Ver filtros test estándar"/>
+            <column name="description" value="Permite ver filtros de test estándar"/>
+            <column name="module" value="STANDARD_TEST_FILTERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="l4m5n6o7-p8q9-0123-lmno-456789012345"/>
+            <column name="code" value="STANDARD_TEST_FILTERS_CREATE"/>
+            <column name="name" value="Crear filtros test estándar"/>
+            <column name="description" value="Permite crear filtros de test estándar"/>
+            <column name="module" value="STANDARD_TEST_FILTERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="m5n6o7p8-q9r0-1234-mnop-567890123456"/>
+            <column name="code" value="STANDARD_TEST_FILTERS_EDIT"/>
+            <column name="name" value="Editar filtros test estándar"/>
+            <column name="description" value="Permite editar filtros de test estándar"/>
+            <column name="module" value="STANDARD_TEST_FILTERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="n6o7p8q9-r0s1-2345-nopq-678901234567"/>
+            <column name="code" value="STANDARD_TEST_FILTERS_DELETE"/>
+            <column name="name" value="Eliminar filtros test estándar"/>
+            <column name="description" value="Permite eliminar filtros de test estándar"/>
+            <column name="module" value="STANDARD_TEST_FILTERS"/>
+        </insert>
+
+        <!-- FILTROS SERVICIOS -->
+        <insert tableName="permissions">
+            <column name="id" value="o7p8q9r0-s1t2-3456-opqr-789012345678"/>
+            <column name="code" value="SERVICE_FILTERS_INDEX"/>
+            <column name="name" value="Ver filtros servicios"/>
+            <column name="description" value="Permite ver filtros de servicios"/>
+            <column name="module" value="SERVICE_FILTERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="p8q9r0s1-t2u3-4567-pqrs-890123456789"/>
+            <column name="code" value="SERVICE_FILTERS_CREATE"/>
+            <column name="name" value="Crear filtros servicios"/>
+            <column name="description" value="Permite crear filtros de servicios"/>
+            <column name="module" value="SERVICE_FILTERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="q9r0s1t2-u3v4-5678-qrst-901234567890"/>
+            <column name="code" value="SERVICE_FILTERS_EDIT"/>
+            <column name="name" value="Editar filtros servicios"/>
+            <column name="description" value="Permite editar filtros de servicios"/>
+            <column name="module" value="SERVICE_FILTERS"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="r0s1t2u3-v4w5-6789-rstu-012345678901"/>
+            <column name="code" value="SERVICE_FILTERS_DELETE"/>
+            <column name="name" value="Eliminar filtros servicios"/>
+            <column name="description" value="Permite eliminar filtros de servicios"/>
+            <column name="module" value="SERVICE_FILTERS"/>
+        </insert>
+
+        <!-- BASE DE CONOCIMIENTO -->
+        <insert tableName="permissions">
+            <column name="id" value="s1t2u3v4-w5x6-7890-stuv-123456789012"/>
+            <column name="code" value="KNOWLEDGE_BASE_INDEX"/>
+            <column name="name" value="Ver base de conocimiento"/>
+            <column name="description" value="Permite ver índice de base de conocimiento"/>
+            <column name="module" value="KNOWLEDGE_BASE"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="t2u3v4w5-x6y7-8901-tuvw-234567890123"/>
+            <column name="code" value="KNOWLEDGE_BASE_VIEW"/>
+            <column name="name" value="Ver detalles base de conocimiento"/>
+            <column name="description" value="Permite ver detalles de la base de conocimiento"/>
+            <column name="module" value="KNOWLEDGE_BASE"/>
+        </insert>
+
+        <!-- DASHBOARDS - ACTUALIZADOS SEGÚN MATRIZ -->
+        <insert tableName="permissions">
+            <column name="id" value="u3v4w5x6-y7z8-9012-uvwx-345678901234"/>
+            <column name="code" value="DASHBOARD_LEADER_INDEX"/>
+            <column name="name" value="Ver dashboard líder"/>
+            <column name="description" value="Permite acceder al índice del dashboard de líder"/>
+            <column name="module" value="DASHBOARD"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="v4w5x6y7-z8a9-0123-vwxy-456789012345"/>
+            <column name="code" value="DASHBOARD_ANALYST_INDEX"/>
+            <column name="name" value="Ver dashboard analista"/>
+            <column name="description" value="Permite acceder al índice del dashboard de analista"/>
+            <column name="module" value="DASHBOARD"/>
+        </insert>
+
+        <!-- PERFIL - MI PERFIL - NUEVOS PERMISOS -->
+        <insert tableName="permissions">
+            <column name="id" value="w5x6y7z8-a9b0-1234-wxyz-567890123456"/>
+            <column name="code" value="PROFILE_VIEW"/>
+            <column name="name" value="Ver mi perfil"/>
+            <column name="description" value="Permite ver los datos del perfil personal"/>
+            <column name="module" value="PROFILE"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="x6y7z8a9-b0c1-2345-xyza-678901234567"/>
+            <column name="code" value="PROFILE_UPDATE"/>
+            <column name="name" value="Actualizar mi perfil"/>
+            <column name="description" value="Permite actualizar los datos del perfil personal"/>
+            <column name="module" value="PROFILE"/>
+        </insert>
+
+        <!-- PERFIL - CAMBIAR CONTRASEÑA - NUEVO PERMISO -->
+        <insert tableName="permissions">
+            <column name="id" value="y7z8a9b0-c1d2-3456-yzab-789012345678"/>
+            <column name="code" value="PROFILE_CHANGE_PASSWORD"/>
+            <column name="name" value="Cambiar contraseña"/>
+            <column name="description" value="Permite cambiar la contraseña personal"/>
+            <column name="module" value="PROFILE"/>
+        </insert>
+
+        <!-- PERFIL - ORGANIZACIÓN - NUEVOS PERMISOS -->
+        <insert tableName="permissions">
+            <column name="id" value="z8a9b0c1-d2e3-4567-zabc-890123456789"/>
+            <column name="code" value="PROFILE_ORGANIZATION_VIEW"/>
+            <column name="name" value="Ver organización en perfil"/>
+            <column name="description" value="Permite ver la información de la organización en el perfil"/>
+            <column name="module" value="PROFILE"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" value="a9b0c1d2-e3f4-5678-abcd-901234567890"/>
+            <column name="code" value="PROFILE_ORGANIZATION_UPDATE"/>
+            <column name="name" value="Actualizar organización en perfil"/>
+            <column name="description" value="Permite actualizar la información de la organización en el perfil"/>
+            <column name="module" value="PROFILE"/>
+        </insert>
+
+    </changeSet>
+
+</databaseChangeLog>

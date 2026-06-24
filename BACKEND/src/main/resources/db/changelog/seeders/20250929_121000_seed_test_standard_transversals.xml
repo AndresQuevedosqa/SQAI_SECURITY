@@ -1,0 +1,52 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20250929-seed-test-standard-transversals" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="test_standard_transversals"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM test_standard_transversals WHERE slug IN (
+                    'seguridad',
+                    'usabilidad',
+                    'consultas',
+                    'bases-de-datos',
+                    'interfaz-grafica',
+                    'mobile'
+                )
+            </sqlCheck>
+        </preConditions>
+
+        <insert tableName="test_standard_transversals">
+            <column name="slug" value="seguridad"/>
+            <column name="name" value="Seguridad"/>
+        </insert>
+        <insert tableName="test_standard_transversals">
+            <column name="slug" value="usabilidad"/>
+            <column name="name" value="Usabilidad"/>
+        </insert>
+        <insert tableName="test_standard_transversals">
+            <column name="slug" value="consultas"/>
+            <column name="name" value="Consultas"/>
+        </insert>
+        <insert tableName="test_standard_transversals">
+            <column name="slug" value="bases-de-datos"/>
+            <column name="name" value="Bases de datos"/>
+        </insert>
+        <insert tableName="test_standard_transversals">
+            <column name="slug" value="interfaz-grafica"/>
+            <column name="name" value="Interfaz Gráfica"/>
+        </insert>
+        <insert tableName="test_standard_transversals">
+            <column name="slug" value="mobile"/>
+            <column name="name" value="Mobile"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="test_standard_transversals"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

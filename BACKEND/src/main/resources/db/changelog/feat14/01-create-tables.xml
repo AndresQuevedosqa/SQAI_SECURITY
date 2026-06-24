@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- ================================================================
+         FEAT-14 — Asistente IA Kraken: 3 tablas nuevas
+         Adaptaciones aplicadas:
+           A-02: user_id         CHAR(36) — users.id es CHAR(36), no BIGINT
+           A-03: organization_id CHAR(36) — organizations.id es CHAR(36), no BIGINT
+           GOV-10: kraken_action_catalog sin organization_id (catálogo global compartido)
+           Sin FK en test_case_id (patrón FEAT-10: no FK explícita sobre tabla de casos)
+         ================================================================ -->
+
+    <!-- ================================================================
+         Changeset 1/3 — kraken_assistant_jobs
+         ================================================================ -->
+    <changeSet id="feat14-01-01-create-kraken-assistant-jobs" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="kraken_assistant_jobs"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="kraken_assistant_jobs">
+            <column name="job_id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <!-- A-02: CHAR(36) — users.id es UUID CHAR(36), no BIGINT -->
+            <column name="user_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+
+            <!-- A-03: CHAR(36) — organizations.id es UUID CHAR(36), no BIGINT -->
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+
+            <!-- BIGINT interno — el cliente envía UUID público (D-T-J); sin FK explícita -->
+            <column name="test_case_id" type="BIGINT">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="input_type" type="ENUM('GHERKIN','NARRATIVE')">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="input_text_masked" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="masking_applied" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="source" type="ENUM('KRAKEN_CHAT','CASE_PRIORITIZATION')">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="status" type="ENUM('IN_PROGRESS','COMPLETED','FAILED')">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="result" type="ENUM('SUCCESS','PARTIAL','ERROR')">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="result_json" type="LONGTEXT">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="error_code" type="VARCHAR(64)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="error_message" type="VARCHAR(512)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="audit_id" type="CHAR(36)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMP(6)" defaultValueComputed="CURRENT_TIMESTAMP(6)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="started_at" type="TIMESTAMP(6)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="completed_at" type="TIMESTAMP(6)">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+            baseTableName="kraken_assistant_jobs"
+            baseColumnNames="user_id"
+            referencedTableName="users"
+            referencedColumnNames="id"
+            constraintName="fk_kaj_user"
+            onDelete="RESTRICT"
+            onUpdate="RESTRICT"/>
+
+        <addForeignKeyConstraint
+            baseTableName="kraken_assistant_jobs"
+            baseColumnNames="organization_id"
+            referencedTableName="organizations"
+            referencedColumnNames="id"
+            constraintName="fk_kaj_org"
+            onDelete="RESTRICT"
+            onUpdate="RESTRICT"/>
+
+        <createIndex tableName="kraken_assistant_jobs" indexName="idx_kaj_user_org_status">
+            <column name="user_id"/>
+            <column name="organization_id"/>
+            <column name="status"/>
+        </createIndex>
+
+        <createIndex tableName="kraken_assistant_jobs" indexName="idx_kaj_status_started">
+            <column name="status"/>
+            <column name="started_at"/>
+        </createIndex>
+
+        <createIndex tableName="kraken_assistant_jobs" indexName="idx_kaj_created">
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ================================================================
+         Changeset 2/3 — kraken_assistant_audit
+         Nota: tabla de auditoría sin FK constraints — los registros de
+         auditoría deben persistir incluso si se elimina el usuario/org.
+         ================================================================ -->
+    <changeSet id="feat14-01-02-create-kraken-assistant-audit" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="kraken_assistant_audit"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="kraken_assistant_audit">
+            <column name="audit_id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <!-- A-02: CHAR(36) — sin FK (audit log inmutable) -->
+            <column name="user_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+
+            <!-- A-03: CHAR(36) — sin FK (audit log inmutable) -->
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+
+            <!-- BIGINT interno (D-T-J); sin FK explícita -->
+            <column name="test_case_id" type="BIGINT">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="prompt_masked" type="LONGTEXT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="ai_response_raw" type="LONGTEXT">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="result" type="ENUM('SUCCESS','PARTIAL','ERROR')">
+                <constraints nullable="false"/>
+            </column>
+
+            <!-- Valores válidos: ai_timeout, ai_invalid_response, no_catalog_match,
+                 masking_unprocessable, ai_integration_error, cross_org_attempt, internal_error -->
+            <column name="cause" type="VARCHAR(64)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="mapped_steps_count" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="ambiguous_steps_count" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="unmapped_steps_count" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="masking_applied" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="duration_ms" type="INT">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMP(6)" defaultValueComputed="CURRENT_TIMESTAMP(6)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="kraken_assistant_audit" indexName="idx_kaa_user_org_time">
+            <column name="user_id"/>
+            <column name="organization_id"/>
+            <column name="created_at"/>
+        </createIndex>
+
+        <createIndex tableName="kraken_assistant_audit" indexName="idx_kaa_org_result">
+            <column name="organization_id"/>
+            <column name="result"/>
+        </createIndex>
+
+        <createIndex tableName="kraken_assistant_audit" indexName="idx_kaa_test_case">
+            <column name="test_case_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ================================================================
+         Changeset 3/3 — kraken_action_catalog (GLOBAL)
+         GOV-10: única tabla operativa sin organization_id.
+         El catálogo de acciones Kraken es compartido por todas las orgs.
+         ================================================================ -->
+    <changeSet id="feat14-01-03-create-kraken-action-catalog" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="kraken_action_catalog"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="kraken_action_catalog">
+            <!-- Ej: "ACT-001" -->
+            <column name="action_id" type="VARCHAR(32)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="action_label" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+
+            <!-- Plantilla con placeholders {{nombre}} — D-T-P -->
+            <column name="action_pattern" type="VARCHAR(512)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="description" type="TEXT">
+                <constraints nullable="true"/>
+            </column>
+
+            <!-- JSON Schema Draft-07 — D-T-P -->
+            <column name="parameters_schema" type="JSON">
+                <constraints nullable="true"/>
+            </column>
+
+            <!-- CSV normalizado: minúsculas, sin tildes — D-T-P -->
+            <column name="semantic_keywords" type="VARCHAR(512)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+
+            <!-- A-02: CHAR(36) — referencia al usuario que creó la acción -->
+            <column name="created_by" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMP(6)" defaultValueComputed="CURRENT_TIMESTAMP(6)">
+                <constraints nullable="false"/>
+            </column>
+
+            <!-- A-02: CHAR(36) — referencia al usuario que modificó la acción -->
+            <column name="updated_by" type="CHAR(36)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="updated_at" type="TIMESTAMP(6)">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="kraken_action_catalog" indexName="idx_kac_active">
+            <column name="active"/>
+        </createIndex>
+
+        <createIndex tableName="kraken_action_catalog" indexName="idx_kac_label">
+            <column name="action_label"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

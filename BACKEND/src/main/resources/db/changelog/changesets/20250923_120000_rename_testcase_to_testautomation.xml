@@ -1,0 +1,46 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20250923-rename-testcase-to-testautomation-1" author="ender.mendez@sqasa.co">
+        <preConditions onFail="CONTINUE">
+            <tableExists tableName="test_cases"/>
+        </preConditions>
+        <!-- Rename main table -->
+        <renameTable oldTableName="test_cases" newTableName="test_automations"/>
+    </changeSet>
+
+    <changeSet id="20250923-rename-testcase-to-testautomation-2" author="ender.mendez@sqasa.co">
+        <preConditions onFail="CONTINUE">
+            <tableExists tableName="test_case_executions"/>
+        </preConditions>
+        <!-- Rename executions table -->
+        <renameTable oldTableName="test_case_executions" newTableName="test_automation_executions"/>
+    </changeSet>
+
+    <changeSet id="20250923-rename-testcase-to-testautomation-3" author="ender.mendez@sqasa.co">
+        <preConditions onFail="CONTINUE" onError="MARK_RAN">
+            <columnExists tableName="test_automation_executions" columnName="test_case_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="test_automation_executions" constraintName="fk_execution_test_case"/>
+        <renameColumn tableName="test_automation_executions" oldColumnName="test_case_id" newColumnName="test_automation_id" columnDataType="CHAR(36)"/>
+        <addForeignKeyConstraint 
+            baseTableName="test_automation_executions"
+            baseColumnNames="test_automation_id"
+            referencedTableName="test_automations"
+            referencedColumnNames="id"
+            constraintName="fk_execution_test_case"
+            onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="20250923-rename-testcase-to-testautomation-4" author="ender.mendez@sqasa.co">
+        <preConditions onFail="CONTINUE">
+            <columnExists tableName="notifications" columnName="test_case_id"/>
+        </preConditions>
+        <!-- Rename notifications link column -->
+        <renameColumn tableName="notifications" oldColumnName="test_case_id" newColumnName="test_automation_id" columnDataType="CHAR(36)"/>
+    </changeSet>
+
+</databaseChangeLog>

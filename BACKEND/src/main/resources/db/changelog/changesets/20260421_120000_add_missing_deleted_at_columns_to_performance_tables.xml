@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20260421-120000-1-add-deleted-at-performance-collection" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_collection"/>
+            <not>
+                <columnExists tableName="performance_collection" columnName="deleted_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_collection">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260421-120000-2-add-deleted-at-performance-environment" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_environment"/>
+            <not>
+                <columnExists tableName="performance_environment" columnName="deleted_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_environment">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260421-120000-3-add-deleted-at-performance-environment-variable" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_environment_variable"/>
+            <not>
+                <columnExists tableName="performance_environment_variable" columnName="deleted_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_environment_variable">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260421-120000-4-add-deleted-at-performance-script" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script"/>
+            <not>
+                <columnExists tableName="performance_script" columnName="deleted_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260421-120000-5-add-deleted-at-performance-script-step" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_step"/>
+            <not>
+                <columnExists tableName="performance_script_step" columnName="deleted_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_step">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260421-120000-6-add-deleted-at-performance-script-extractor" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_extractor"/>
+            <not>
+                <columnExists tableName="performance_script_extractor" columnName="deleted_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_extractor">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260421-120000-7-add-deleted-at-performance-script-assertion" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_assertion"/>
+            <not>
+                <columnExists tableName="performance_script_assertion" columnName="deleted_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_assertion">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260421-120000-8-add-deleted-at-performance-script-pre-script" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_pre_script"/>
+            <not>
+                <columnExists tableName="performance_script_pre_script" columnName="deleted_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_pre_script">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260421-120000-9-add-deleted-at-performance-script-post-script" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_post_script"/>
+            <not>
+                <columnExists tableName="performance_script_post_script" columnName="deleted_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_post_script">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260421-120000-10-add-deleted-at-performance-secret" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_secret"/>
+            <not>
+                <columnExists tableName="performance_secret" columnName="deleted_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_secret">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260421-120000-11-add-deleted-at-performance-execution" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_execution"/>
+            <not>
+                <columnExists tableName="performance_execution" columnName="deleted_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_execution">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

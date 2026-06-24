@@ -1,0 +1,13 @@
+target/**
+!target/kraken-hydra-*.jar
+.git/
+.gitignore
+.idea/
+.vscode/
+node_modules/
+logs/
+uploads/
+screenshots/
+attachments/
+*.log
+*.tmp

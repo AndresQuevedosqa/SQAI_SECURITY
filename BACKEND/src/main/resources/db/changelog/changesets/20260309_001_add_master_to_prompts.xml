@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260309_001_add_master_to_prompts" author="system">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="prompts"/>
+                <not><columnExists tableName="prompts" columnName="master"/></not>
+            </and>
+        </preConditions>
+        <comment>
+            Agrega campo 'master' a la tabla prompts para identificar el tipo de prompt.
+            Valores permitidos:
+            - 1: Gherkin
+            - 2: Traditional 
+            (por defecto será 0)
+        </comment>
+        <addColumn tableName="prompts">
+            <column name="master" type="INTEGER" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

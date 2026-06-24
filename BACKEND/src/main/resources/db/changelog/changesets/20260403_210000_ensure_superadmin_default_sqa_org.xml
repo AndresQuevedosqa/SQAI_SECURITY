@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260403_210000_ensure_superadmin_default_sqa_org" author="copilot">
+        <comment>Ensure superadmin@sqasa.co is linked to SQA and SQA is the default organization.</comment>
+
+        <sql>
+            INSERT INTO user_organizations (id, user_id, organization_id, is_default, created_at, updated_at, deleted_at)
+            SELECT
+                UUID(),
+                'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12',
+                '54a218dd-3f14-438a-b52c-e8a9568d2b78',
+                TRUE,
+                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP,
+                NULL
+            WHERE EXISTS (
+                SELECT 1 FROM users u WHERE u.id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12'
+            )
+              AND EXISTS (
+                SELECT 1 FROM organizations o WHERE o.id = '54a218dd-3f14-438a-b52c-e8a9568d2b78'
+            )
+              AND NOT EXISTS (
+                SELECT 1
+                FROM user_organizations uo
+                WHERE uo.user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12'
+                  AND uo.organization_id = '54a218dd-3f14-438a-b52c-e8a9568d2b78'
+            );
+        </sql>
+
+        <sql>
+            UPDATE user_organizations
+            SET is_default = FALSE,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12'
+              AND deleted_at IS NULL
+              AND organization_id &lt;&gt; '54a218dd-3f14-438a-b52c-e8a9568d2b78';
+        </sql>
+
+        <sql>
+            UPDATE user_organizations
+            SET is_default = TRUE,
+                deleted_at = NULL,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12'
+              AND organization_id = '54a218dd-3f14-438a-b52c-e8a9568d2b78';
+        </sql>
+
+        <rollback>
+            <sql>
+                UPDATE user_organizations
+                SET is_default = FALSE,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12'
+                  AND organization_id = '54a218dd-3f14-438a-b52c-e8a9568d2b78'
+                  AND deleted_at IS NULL;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

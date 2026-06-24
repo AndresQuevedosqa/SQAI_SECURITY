@@ -1,0 +1,48 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20250929-add-slug-to-test-types-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="test_types"/>
+                <not>
+                    <columnExists tableName="test_types" columnName="slug"/>
+                </not>
+            </and>
+        </preConditions>
+
+        <addColumn tableName="test_types">
+            <column name="slug" type="VARCHAR(100)"/>
+        </addColumn>
+
+        <!-- Backfill known slugs for existing records -->
+        <update tableName="test_types">
+            <column name="slug" value="funcionales"/>
+            <where>name = 'Funcionales'</where>
+        </update>
+        <update tableName="test_types">
+            <column name="slug" value="performance"/>
+            <where>name = 'Performance'</where>
+        </update>
+        <update tableName="test_types">
+            <column name="slug" value="seguridad"/>
+            <where>name = 'Seguridad'</where>
+        </update>
+        <update tableName="test_types">
+            <column name="slug" value="automatizacion"/>
+            <where>name = 'Automatización'</where>
+        </update>
+
+        <addNotNullConstraint tableName="test_types" columnName="slug" columnDataType="VARCHAR(100)"/>
+        <addUniqueConstraint tableName="test_types" columnNames="slug" constraintName="uk_test_types_slug"/>
+
+        <rollback>
+            <dropColumn tableName="test_types" columnName="slug"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
+

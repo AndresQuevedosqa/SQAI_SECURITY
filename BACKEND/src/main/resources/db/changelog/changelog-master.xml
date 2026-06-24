@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+    <include file="feat10/20260420_01_create_knowledge_rules.xml" relativeToChangelogFile="true"/>
+    <include file="feat10/20260420_02_create_risk_analysis.xml" relativeToChangelogFile="true"/>
+    <include file="feat10/20260420_03_create_risk_item.xml" relativeToChangelogFile="true"/>
+    <include file="feat10/20260420_04_create_suggested_case.xml" relativeToChangelogFile="true"/>
+    <include file="feat10/20260420_05_create_risk_audit_log.xml" relativeToChangelogFile="true"/>
+    <include file="feat10/20260428_01_risk_analysis_align_entity.xml" relativeToChangelogFile="true"/>
+    <include file="feat10/20260428_02_knowledge_rules_align_entity.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250510_160010_create_organizations_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250501_130010_create_library_applications_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250501_080001_create_user_management_tables.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250510_160010_create_user_organizations_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250501_130011_create_library_views_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250501_130012_create_library_objects_table.xml" relativeToChangelogFile="true"/>
+    <!-- <include file="changesets/20250501_110000_create_test_cases_table.xml" relativeToChangelogFile="true"/> -->
+    <include file="changesets/20250510_160010_create_notifications_table.xml" relativeToChangelogFile="true"/>
+    <!-- <include file="changesets/20250929_123000_create_test_cases_table_migrated.xml" relativeToChangelogFile="true"/> -->
+    <!-- <include file="changesets/20250510_160010_create_test_case_executions_table.xml" relativeToChangelogFile="true"/> -->
+    <!-- Garantiza que test_automation_executions exista antes de cualquier alteración -->
+    <include file="changesets/20260420_999_create_test_automation_executions_if_missing.xml" relativeToChangelogFile="true"/>
+
+    <!-- Fix FK and type for test_automation_id in test_automation_executions (debe ir antes del recreate) -->
+    <!-- <include file="changesets/20260422_000200_fix_fk_execution_test_automation_id.xml" relativeToChangelogFile="true"/> -->
+    <!-- Garantiza que las tablas referenciadas por FK en test_cases existan antes de crear test_cases -->
+    <include file="changesets/20250929_100000_create_test_types_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250929_120000_create_test_standard_transversals_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250929_110000_create_business_sectors_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250929_122000_create_services_table.xml" relativeToChangelogFile="true"/>
+    <!-- users ya se crea antes -->
+    <include file="changesets/20250929_123000_create_test_cases_table_migrated.xml" relativeToChangelogFile="true"/>
+    <!-- Eliminado: test_cases y test_automations son tablas independientes, no se renombra -->
+    <include file="changesets/20250923_130000_create_ai_providers_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250923_140000_create_ai_integrations_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250929_090000_add_timeout_to_ai_integrations.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250923_150000_create_prompts_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250923_150100_add_created_by_to_prompts.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250923_150200_add_approved_to_prompts.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250929_120000_create_external_tokens_table.xml" relativeToChangelogFile="true"/>
+    <!-- Movido arriba para garantizar orden correcto -->
+    <include file="changesets/20250510_160010_create_test_case_executions_table.xml" relativeToChangelogFile="true"/>
+    <!-- <include file="changesets/20250510_160010_create_test_case_executions_table.xml" relativeToChangelogFile="true"/> -->
+    <include file="changesets/20260120_01_add_user_block_fields.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20251005_100000_add_business_sector_fk_to_services.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20251005_110500_add_environment_test_to_test_automation_executions.xml" relativeToChangelogFile="true"/>
+    <!-- <include file="changesets/20250929_123000_create_test_cases_table_migrated.xml" relativeToChangelogFile="true"/> -->
+    <include file="changesets/20250929_130000_create_test_case_requests_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250929_131000_add_review_end_date_to_test_case_requests.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260415_120000_add_review_start_date_to_test_case_requests.xml" relativeToChangelogFile="true"/>
+    <include file="seeders/20250929_121000_seed_test_standard_transversals.xml" relativeToChangelogFile="true"/>
+    
+    <include file="changesets/20250929_101500_add_slug_to_test_types_table.xml" relativeToChangelogFile="true"/>
+    <include file="seeders/20250929_101000_seed_test_types.xml" relativeToChangelogFile="true"/>
+    <include file="seeders/20250929_111000_seed_business_sectors.xml" relativeToChangelogFile="true"/>
+    <include file="seeders/20250929_122500_seed_services.xml" relativeToChangelogFile="true"/>
+    <include file="seeders/20250923_131000_seed_ai_providers.xml" relativeToChangelogFile="true"/>
+    <include file="seeders/20250923_151000_seed_prompts.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20250501_130010_modify_user_profiles_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260423_120000_add_comment_status_to_test_automation_executions.xml" relativeToChangelogFile="true"/>
+    <include file="seeders/20250502_090003_set_management_user_data.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20251204_140000_complete_acl_system.xml" relativeToChangelogFile="true"/>
+    <!-- <include file="changesets/20251204_150000_role_permissions_assignment.xml" relativeToChangelogFile="true"/> -->
+
+    <!-- Permiso Risk Forecasting FEAT-10 -->
+    <include file="changesets/20260422_001_add_risk_forecasting_permission.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20251205_160000_role_permissions_assignment_fixed.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260109_add_library_application_id_to_prompts.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20251205_190000_add_updated_at_to_roles.xml" relativeToChangelogFile="true"/>
+    <!-- <include file="changesets/20241209_150000_add_index_test_automation_executions.xml" relativeToChangelogFile="true"/> -->
+    <include file="changesets/20251212_123000_add_library_application_id_to_test_cases.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20251212_124000_add_permissions_to_permissions_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260113_100000_add_new_permissions.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260114_100000_assign_new_permissions_to_roles.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260114_110000_add_automations_history_to_roles.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260114_120000_add_filter_permissions_to_roles.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260123_001_assign_test_case_generator_edit_permission.xml" relativeToChangelogFile="true"/>
+    <!-- <include file="changesets/20260126_003_add_permissions_to_role_admin.xml" relativeToChangelogFile="true"/> -->
+    <include file="changesets/20260126_001_assign_profile_and_user_org_permissions.xml" relativeToChangelogFile="true"/>
+    <!-- <include file="changesets/20260126_002_create_and_assign_permissions.xml" relativeToChangelogFile="true"/> -->
+    <include file="changesets/20260202_01_add_library_application_id_to_test_case_requests.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260204_01_create_test_case_discard_history_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260212_001_add_management_organizations_and_configuration_index_permissions.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260213_001_assign_configuration_index_to_roles.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260213_160000_add_validation_status_to_test_cases.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260218_001_add_active_to_organizations.xml" relativeToChangelogFile="true"/>
+    <!-- <include file="seeders/20260319_002_seed_superadmin_default_org_if_missing.xml" relativeToChangelogFile="true"/> -->
+    <include file="changesets/20260218_0004_create_object_update_audit_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260223_001_add_created_by_and_nullable_leader_action.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260227_001_add_new_permissions.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260309_0004_add_token_user.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260309_001_add_master_to_prompts.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260309_002_add_prompts_master_permission.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260313_001_add_invest_validate_permission.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260317_001_feat06_add_export_columns_to_test_cases.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260317_002_feat06_create_export_tables_and_lock_fields.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260318_100000_create_knowledge_base_records_table.xml" relativeToChangelogFile="true"/>
+    <include file="seeders/20260318_101000_seed_knowledge_base_records.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260319_001_feat06_add_history_user_index_to_test_case_exports.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260319_003_assign_external_integrations_permission_to_admin_roles.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260319_004_fix_superadmin_default_org_when_missing.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260320_005_add_provider_case_reference_to_test_case_exports.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260321_001_make_test_case_id_nullable_in_exports.xml" relativeToChangelogFile="true"/>
+    <!-- <include file="changesets/20260409_120000_restore_test_case_and_split_tables.xml" relativeToChangelogFile="true"/> -->
+        <!-- MOVIDO: self_healing_event requiere test_automations creada -->
+    <include file="changesets/20260330_120001_add_log_export_external_integrations_permissions.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260401_170000_create_strategy_generation_jobs_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260401_190000_create_strategy_tables.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260401_200000_strategy_permissions.xml" relativeToChangelogFile="true"/>
+    <include file="seeders/20260401_090000_load_users_from_file_mysql.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260403_210000_ensure_superadmin_default_sqa_org.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260403_220000_fix_superadmin_account_verified.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260403_230000_ensure_superadmin_default_application.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260403_231000_assign_test_case_design_index_to_admin_roles.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260403_240000_add_missing_columns_to_test_automations.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260407_235000_strategy_status_generated_only.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260408_001_create_self_healing_executions_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260408_080000_add_active_key_to_integration_connections.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260408_090000_create_export_audit_log_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260408_100000_fix_test_automation_executions_table_name.xml" relativeToChangelogFile="true"/>
+    <!-- <include file="changesets/20260409_120000_restore_test_case_and_split_tables.xml" relativeToChangelogFile="true"/> -->
+
+    <!-- Garantiza que test_automation_executions exista antes de cualquier alteración -->
+
+    <!-- Fix FK and type for test_automation_id in test_automation_executions -->
+    <include file="changesets/20260422_000200_fix_fk_execution_test_automation_id.xml" relativeToChangelogFile="true"/>
+    <!-- Fix id column type to CHAR(36) in test_automation_executions -->
+    <include file="changesets/20260422_001_fix_execution_id_type.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260409_130000_fix_self_healing_executions_fk.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260410_000100_recreate_test_automations_from_model.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260330_001_create_self_healing_event_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260410_000200_fix_she_event_fk_execution.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260413_000300_remove_fk_she_execution.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260413_150000_create_refinement_approved_cases_table.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260415_001_add_log_export_refinement_hu_permission.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260416_001_fix_test_case_discard_history_schema.xml" relativeToChangelogFile="true"/>
+    <include file="20260422_create_strategy_v2.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260423_01_modify_password_length.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260423_001_add_logs_column_to_test_automation_executions.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260423_002_add_report_column_to_test_automation_executions.xml" relativeToChangelogFile="true"/>
+    <!-- test_case_id column is still used by entity/repo; deferred removal -->
+    <!-- <include file="changesets/20260423_001_remove_test_case_id.xml" relativeToChangelogFile="true"/> -->
+    <!-- Restores test_case_id in case a prior run already dropped it -->
+    <include file="changesets/20260427_restore_test_case_id_in_exports.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260423_02_fix_superadmin_password.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260423_003_restore_test_automation_id_notifications.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260423_150000_add_test_automation_id_to_test_case.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260424_agg_executed_at_to_test_cases.xml" relativeToChangelogFile="true"/>
+    <!-- Add test_automation_id column to test_case_exports -->
+    <include file="changesets/20260423_compatibilidad_dual_testcaseid.xml" relativeToChangelogFile="true"/>
+    <!-- FEAT-10 B-33: TestCase ← SuggestedCase traceability -->
+    <include file="feat10/20260428_03_add_source_analysis_id_to_test_cases.xml" relativeToChangelogFile="true"/>
+    <include file="feat10/20260428_04_add_incorporated_tc_random_id_to_suggested_case.xml" relativeToChangelogFile="true"/>
+    <include file="feat10/20260428_05_knowledge_rules_add_title_updated_at.xml" relativeToChangelogFile="true"/>
+    <!-- FEAT-10 B-03: permisos operacionales + asignación SUPERADMIN -->
+    <include file="feat10/20260428_06_feat10_permissions.xml" relativeToChangelogFile="true"/>
+    <!-- FEAT-10 B-03 fix: garantiza RISK_FORECASTING_INDEX si el changeset original fue MARK_RAN'd -->
+    <include file="feat10/20260428_07_ensure_risk_forecasting_index_permission.xml" relativeToChangelogFile="true"/>
+    <!-- FEAT-10 bugfix: corrige UUID erróneo en 20260428-07; asigna todos los permisos FEAT-10 a SUPER-ADMIN y ADMIN por nombre de rol -->
+    <include file="feat10/20260429_08_fix_feat10_permissions_assignment.xml" relativeToChangelogFile="true"/>
+    <!-- FEAT-10 safety net: ensure risk_analysis columns are nullable/present regardless of migration history -->
+    <include file="feat10/20260429_09_ensure_risk_analysis_schema.xml" relativeToChangelogFile="true"/>
+    <!-- Amplía test_automation_id de CHAR(36) a VARCHAR(100) para soportar random_id con sufijos numéricos -->
+    <include file="changesets/20260429_01_widen_test_automation_id.xml" relativeToChangelogFile="true"/>
+    <!-- Asigna permisos de exportación y auditoría a SUPER-ADMIN y ADMIN (creados pero nunca asignados) -->
+    <include file="changesets/20260430_001_assign_missing_permissions_to_admin_roles.xml" relativeToChangelogFile="true"/>
+    <!-- Redirige fk_she_script de test_automations_legacy_20260410 a test_automations (tabla activa) -->
+    <include file="changesets/20260430_002_fix_fk_she_script_to_test_automations.xml" relativeToChangelogFile="true"/>
+    <!-- Vincula registros de self-healing a la ejecución concreta para evitar mezcla entre logs -->
+    <include file="changesets/20260505_001_add_execution_ref_to_self_healing_executions.xml" relativeToChangelogFile="true"/>
+    <!-- FEAT-10 bugfix: tabla de mapeo Kraken UUID → FEAT-10 Long orgId para aislamiento real entre organizaciones -->
+    <include file="feat10/20260430_10_knowledge_org_mapping.xml" relativeToChangelogFile="true"/>
+    <!-- ScriptPerformance: módulo de scripts de performance (JMeter) -->
+    <include file="changesets/20260420_100000_create_performance_module_tables.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260421_100000_add_saved_script_and_script_variables_tables.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260421_110000_add_missing_prefix_columns_to_performance_auth_tables.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260421_120000_add_missing_deleted_at_columns_to_performance_tables.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260422_090000_align_performance_schema_with_entities.sql.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260423_080000_add_step_id_to_performance_script_variables.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260424_100000_add_description_to_performance_script_step.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260424_110000_rename_http_method_to_method_in_performance_script_step.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260424_120000_align_performance_script_extractor_with_entity.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260424_130000_add_missing_columns_to_performance_execution.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260426_090000_align_performance_execution_jmeter_export_with_entity.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260427_100000_add_updated_at_to_performance_saved_script.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260428_100000_make_step_id_nullable_in_performance_script_extractor.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260428_110000_align_performance_execution_result_with_entity.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260504_180000_add_performance_scripts_permissions.xml" relativeToChangelogFile="true"/>
+    <include file="changesets/20260504_190000_align_performance_pre_post_script_columns.xml" relativeToChangelogFile="true"/>
+
+    <!-- FEAT-10 rule compliance: knowledge_rule_id en risk_item para trazabilidad regla → riesgo -->
+    <include file="feat10/20260507_11_add_knowledge_rule_id_to_risk_item.xml" relativeToChangelogFile="true"/>
+
+    <!-- FEAT-14: Asistente IA Kraken -->
+    <include file="feat14/01-create-tables.xml" relativeToChangelogFile="true"/>
+    <include file="feat14/02-seed-catalog.xml" relativeToChangelogFile="true"/>
+    <include file="feat14/03-create-permission.xml" relativeToChangelogFile="true"/>
+    <include file="feat14/04-test-cases-public-id.xml" relativeToChangelogFile="true"/>
+    <include file="feat14/05-add-enter-key-actions.xml" relativeToChangelogFile="true"/>
+    <include file="feat14/06-add-missing-actions.xml" relativeToChangelogFile="true"/>
+
+    <!-- Usuarios de sistema: garantiza existencia y roles mínimos -->
+    <include file="changesets/20260506_001_ensure_usuariosqa_user_and_role.xml" relativeToChangelogFile="true"/>
+
+    <!-- BUG-003: Auditoría de Organizaciones -->
+    <include file="changesets/20260507_100000_create_organization_audit_log_table.xml" relativeToChangelogFile="true"/>
+
+    <!-- HOTFIX: Knowledge Base encoding - Corrige caracteres mal codificados en registro de knowledge_base_records -->
+    <include file="changesets/20260505_100000_backfill_knowledge_base_records_encoding.xml" relativeToChangelogFile="true"/>
+
+    <!-- BUG-FIX: Permiso EXTERNAL_INTEGRATIONS_INDEX faltante en rol ANALISTA -->
+    <include file="changesets/20260508_001_assign_external_integrations_to_analista.xml" relativeToChangelogFile="true"/>
+
+    <!-- Safety net: agrega source_analysis_id a test_case si la migración FEAT-10 fue MARK_RAN'd -->
+    <include file="changesets/20260506_001_add_source_analysis_id_to_test_case.xml" relativeToChangelogFile="true"/>
+
+    <!-- Reporting Dashboard: permisos del módulo y asignación a roles -->
+    <include file="changesets/20260511_001_add_reporting_dashboard_permissions.xml" relativeToChangelogFile="true"/>
+
+    <!-- BUG-FIX: Expand variables_json column from TEXT to LONGTEXT to support larger JSON payloads -->
+    <include file="changesets/20260512_120000_expand_variables_json_column_to_longtext.xml" relativeToChangelogFile="true"/>
+
+    <!-- Knowledge Base Embedding Sync: agrega is_synced y synced_at a knowledge_base_records -->
+    <include file="changesets/20260512_200000_add_synced_fields_to_knowledge_base_records.xml" relativeToChangelogFile="true"/>
+
+    <!-- Knowledge Base Sync Extension: agrega aprobación y soft delete -->
+    <include file="changesets/20260513_210000_add_approval_and_soft_delete_to_knowledge_base_records.xml" relativeToChangelogFile="true"/>
+
+    <!-- Organization Audit Log: permiso ORGANIZATION_LOG para roles analista, lider, admin -->
+    <include file="changesets/20260513_220000_add_organization_log_permission.xml" relativeToChangelogFile="true"/>
+
+    <!-- Expand output and file_text columns to MEDIUMTEXT to support large AI responses -->
+    <include file="changesets/20260514_001_expand_output_and_file_text_to_mediumtext.xml" relativeToChangelogFile="true"/>
+
+    <!-- Safety net: asegura columnas core de knowledge_base_records en entornos con tabla preexistente -->
+    <include file="changesets/20260519_001_ensure_kb_core_columns.xml" relativeToChangelogFile="true"/>
+
+    <!-- Safety net: asegura columnas usadas por payload actual de performance (extractor/assertion) -->
+    <include file="changesets/20260519_002_ensure_performance_extractor_assertion_columns.xml" relativeToChangelogFile="true"/>
+
+    <!-- Performance scripts: persist resolved variables and extractor outputs in execution results -->
+    <include file="changesets/20260601_001_add_resolved_values_to_performance_execution_result.xml" relativeToChangelogFile="true"/>
+
+    <!-- Knowledge Base alignment: adapta schema al contrato refinement SQL y conserva aprobación -->
+    <include file="changesets/20260525_001_align_kb_records_with_refinement_sql.xml" relativeToChangelogFile="true"/>
+
+    <!-- Test case approval to Knowledge Base + backfill de sincronización existente -->
+    <include file="changesets/20260528_001_testcase_approval_kb_sync_defaults.xml" relativeToChangelogFile="true"/>
+
+    <!-- Knowledge Base sync permission + asignación a roles core -->
+    <include file="changesets/20260528_002_add_knowledge_base_sync_permission_and_assignments.xml" relativeToChangelogFile="true"/>
+
+    <!-- Knowledge Base backfill: marca como aprobados los registros existentes -->
+    <include file="changesets/20260602_001_backfill_knowledge_base_is_approve_true.xml" relativeToChangelogFile="true"/>
+
+    <!-- Knowledge Base sync: permisos granulares de update/delete y asignación solo a ADMIN/SUPER-ADMIN -->
+    <include file="changesets/20260604_001_add_knowledge_base_sync_update_delete_permissions.xml" relativeToChangelogFile="true"/>
+
+    <!-- F8 (2026-06): async pattern para /api/v1/ai/proxy. Doc en SQAi_AI/Docs/F8-1-3-DB-SCHEMA.md -->
+    <include file="changesets/20260605_010000_f8_add_async_columns_to_test_case_requests.xml" relativeToChangelogFile="true"/>
+    <!-- Tareas async genéricas para llamadas lentas a n8n (similitud/priorización) — BUG-04 SWA 45s -->
+    <include file="changesets/20260610_010000_create_async_task_table.xml" relativeToChangelogFile="true"/>
+
+    <!-- Índice request_id para acelerar accept/reject/modify (evita scan de filas-por-app) -->
+    <include file="changesets/20260618_001_add_index_request_id_to_test_case_requests.xml" relativeToChangelogFile="true"/>
+
+    <!-- Reporting Dashboard Fix A: índice (test_automation_id, created_at) para la query batch de ejecuciones -->
+    <include file="changesets/20260619_001_add_index_test_automation_executions_automation_created.xml" relativeToChangelogFile="true"/>
+
+</databaseChangeLog>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260318_120000_assign_invest_permission_to_leader_and_analyst" author="github.copilot">
+        <comment>Asigna USER_STORY_INVEST_VALIDATE a Test Leader y Test Analyst para validacion de estructura HU</comment>
+
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', p.id
+            FROM permissions p
+            WHERE p.code = 'USER_STORY_INVEST_VALIDATE'
+              AND NOT EXISTS (
+                SELECT 1
+                FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'
+                  AND rp.permission_id = p.id
+              );
+        </sql>
+
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', p.id
+            FROM permissions p
+            WHERE p.code = 'USER_STORY_INVEST_VALIDATE'
+              AND NOT EXISTS (
+                SELECT 1
+                FROM role_permissions rp
+                WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f'
+                  AND rp.permission_id = p.id
+              );
+        </sql>
+    </changeSet>
+</databaseChangeLog>

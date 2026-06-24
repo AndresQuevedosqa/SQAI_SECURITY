@@ -1,0 +1,58 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20251005-add-business-sector-fk-to-services" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="services"/>
+                <tableExists tableName="business_sectors"/>
+                <not><columnExists tableName="services" columnName="business_sectors_id"/></not>
+            </and>
+        </preConditions>
+
+        <addColumn tableName="services">
+            <column name="business_sectors_id" type="BIGINT"/>
+        </addColumn>
+
+        <addForeignKeyConstraint
+                baseTableName="services"
+                baseColumnNames="business_sectors_id"
+                constraintName="fk_services_business_sectors"
+                referencedTableName="business_sectors"
+                referencedColumnNames="id"/>
+
+        <update tableName="services">
+            <column name="business_sectors_id"
+                    valueComputed="(SELECT id FROM business_sectors WHERE slug = 'banca')"/>
+            <where>slug = 'cta-de-ahorros'</where>
+        </update>
+        <update tableName="services">
+            <column name="business_sectors_id"
+                    valueComputed="(SELECT id FROM business_sectors WHERE slug = 'banca')"/>
+            <where>slug = 'cta-corriente'</where>
+        </update>
+        <update tableName="services">
+            <column name="business_sectors_id"
+                    valueComputed="(SELECT id FROM business_sectors WHERE slug = 'banca')"/>
+            <where>slug = 'leasing'</where>
+        </update>
+
+        <addNotNullConstraint tableName="services"
+                              columnName="business_sectors_id"
+                              columnDataType="BIGINT"/>
+
+        <createIndex tableName="services" indexName="idx_services_business_sectors_id">
+            <column name="business_sectors_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="services"
+                                      constraintName="fk_services_business_sectors"/>
+            <dropColumn tableName="services" columnName="business_sectors_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

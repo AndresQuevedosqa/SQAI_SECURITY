@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260403_220000_fix_superadmin_account_verified" author="copilot">
+        <comment>Ensure superadmin@sqasa.co has account_verified=1 and active=1 so login returns accountVerify=true.</comment>
+
+        <sql>
+            UPDATE users
+            SET account_verified = TRUE,
+                active           = TRUE
+            WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12'
+              AND email = 'superadmin@sqasa.co';
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

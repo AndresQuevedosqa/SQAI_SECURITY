@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!--
+        FEAT-03: Strategy permissions.
+        Roles:
+          SUPER-ADMIN  a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11
+          ADMIN        a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12
+          ANALISTA     a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14
+          LIDER DE PRUEBAS  21ad90e1-b8dd-4b4a-86ea-d090efddc75f
+
+        Permission matrix (Functional Spec section 2):
+          STRATEGY_GENERATE  → ANALISTA, LIDER, ADMIN, SUPER-ADMIN
+          STRATEGY_READ      → ANALISTA, LIDER, ADMIN, SUPER-ADMIN
+          STRATEGY_EDIT      → ANALISTA, LIDER, ADMIN, SUPER-ADMIN
+          STRATEGY_APPROVE   → LIDER, ADMIN, SUPER-ADMIN  (self-approval blocked at service layer)
+          STRATEGY_COMMENT   → ANALISTA, LIDER, ADMIN, SUPER-ADMIN
+          STRATEGY_EXPORT    → ANALISTA, LIDER, ADMIN, SUPER-ADMIN
+    -->
+
+    <changeSet id="20260401-200000-add-strategy-permissions" author="copilot">
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="STRATEGY_GENERATE"/>
+            <column name="name" value="Generar estrategia de prueba"/>
+            <column name="module" value="STRATEGY"/>
+            <column name="description" value="Permite generar una nueva estrategia de prueba con IA"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="STRATEGY_READ"/>
+            <column name="name" value="Ver estrategia de prueba"/>
+            <column name="module" value="STRATEGY"/>
+            <column name="description" value="Permite listar y ver el detalle de estrategias"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="STRATEGY_EDIT"/>
+            <column name="name" value="Editar estrategia de prueba"/>
+            <column name="module" value="STRATEGY"/>
+            <column name="description" value="Permite editar el contenido de una estrategia (genera nueva versión)"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="STRATEGY_APPROVE"/>
+            <column name="name" value="Aprobar estrategia de prueba"/>
+            <column name="module" value="STRATEGY"/>
+            <column name="description" value="Permite aprobar o rechazar estrategias en revisión"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="STRATEGY_COMMENT"/>
+            <column name="name" value="Comentar estrategia de prueba"/>
+            <column name="module" value="STRATEGY"/>
+            <column name="description" value="Permite agregar comentarios a una estrategia"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="STRATEGY_EXPORT"/>
+            <column name="name" value="Exportar estrategia de prueba"/>
+            <column name="module" value="STRATEGY"/>
+            <column name="description" value="Permite exportar la estrategia en PDF, DOCX o Markdown"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <!-- Assign to SUPER-ADMIN (all) -->
+    <changeSet id="20260401-200001-assign-strategy-perms-superadmin" author="copilot">
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions
+            WHERE code IN ('STRATEGY_GENERATE','STRATEGY_READ','STRATEGY_EDIT','STRATEGY_APPROVE','STRATEGY_COMMENT','STRATEGY_EXPORT')
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11' AND rp.permission_id = permissions.id
+            );
+        </sql>
+    </changeSet>
+
+    <!-- Assign to ADMIN (all) -->
+    <changeSet id="20260401-200002-assign-strategy-perms-admin" author="copilot">
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions
+            WHERE code IN ('STRATEGY_GENERATE','STRATEGY_READ','STRATEGY_EDIT','STRATEGY_APPROVE','STRATEGY_COMMENT','STRATEGY_EXPORT')
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND rp.permission_id = permissions.id
+            );
+        </sql>
+    </changeSet>
+
+    <!-- Assign to LIDER DE PRUEBAS (all) -->
+    <changeSet id="20260401-200003-assign-strategy-perms-lider" author="copilot">
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions
+            WHERE code IN ('STRATEGY_GENERATE','STRATEGY_READ','STRATEGY_EDIT','STRATEGY_APPROVE','STRATEGY_COMMENT','STRATEGY_EXPORT')
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f' AND rp.permission_id = permissions.id
+            );
+        </sql>
+    </changeSet>
+
+    <!-- Assign to ANALISTA (generate, read, edit, comment, export — no approve) -->
+    <changeSet id="20260401-200004-assign-strategy-perms-analista" author="copilot">
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions
+            WHERE code IN ('STRATEGY_GENERATE','STRATEGY_READ','STRATEGY_EDIT','STRATEGY_COMMENT','STRATEGY_EXPORT')
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14' AND rp.permission_id = permissions.id
+            );
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

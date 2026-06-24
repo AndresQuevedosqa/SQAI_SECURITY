@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260223_001_add_created_by_and_nullable_leader_action" author="system">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="test_case_discard_history"/>
+                <not><columnExists tableName="test_case_discard_history" columnName="created_by"/></not>
+                <not><columnExists tableName="test_case_discard_history" columnName="expiration_date"/></not>
+            </and>
+        </preConditions>
+        <!-- Agregar columna created_by -->
+        <addColumn tableName="test_case_discard_history">
+            <column name="created_by" type="varchar(255)"/>
+            <column name="expiration_date" type="date"/>
+        </addColumn>
+        
+        <!-- Modificar leader_action para permitir NULL usando SQL nativo -->
+            <!-- <sql>
+                ALTER TABLE test_case_discard_history 
+                MODIFY COLUMN leader_action VARCHAR(255) NULL;
+            </sql> -->
+        
+        <!-- Modificar organization_id a CHAR(36) para UUID usando SQL nativo -->
+            <!-- <sql>
+                ALTER TABLE test_case_discard_history 
+                MODIFY COLUMN organization_id CHAR(36) NULL;
+            </sql> -->
+    </changeSet>
+
+</databaseChangeLog>

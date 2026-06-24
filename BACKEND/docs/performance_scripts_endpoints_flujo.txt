@@ -1,0 +1,435 @@
+PERFORMANCE SCRIPTS - ENDPOINTS CLAVE (BODY + RESPONSE)
+Fecha: 2026-04-23
+Base URL: http://localhost:8081/api/v1/performance
+Auth: Authorization: Bearer <jwt>
+
+Objetivo
+Este documento resume los endpoints principales del flujo de creacion de scripts,
+con ejemplos de body y response. Tambien incluye el endpoint para agregar extractor
+y la forma de anadir parametros.
+
+==================================================
+1) CREAR SCRIPT PADRE
+POST /api/v1/performance/scripts
+
+Body (CreateScriptDto):
+{
+  "name": "Script Login",
+  "description": "Script padre para pruebas de autenticacion",
+  "scriptType": "api",
+  "testMode": false
+}
+
+Response 201 (PerformanceScriptDto):
+{
+  "id": "script-uuid",
+  "name": "Script Login",
+  "description": "Script padre para pruebas de autenticacion",
+  "method": null,
+  "url": null,
+  "scriptType": "api",
+  "testMode": false,
+  "environmentId": null,
+  "collectionId": null,
+  "status": "DRAFT",
+  "version": 1,
+  "createdBy": "user-id",
+  "updatedBy": "user-id",
+  "createdAt": "2026-04-23T11:00:00",
+  "updatedAt": "2026-04-23T11:00:00",
+  "steps": null,
+  "variables": [],
+  "auth": null,
+  "proxy": null,
+  "httpConfig": null
+}
+
+==================================================
+2) IMPORTAR ARCHIVO FUENTE (PREVIEW)
+POST /api/v1/performance/scripts/import
+
+Body recomendado en Postman: form-data
+- file: archivo `.postman_collection.json`, `.json`, `.yaml` o `.yml`
+- format (opcional): POSTMAN | SWAGGER
+
+Body alterno JSON (compatibilidad):
+{
+  "format": "postman",
+  "content": "{ ...json de la coleccion... }"
+}
+
+Response 200 (ImportResultDto):
+{
+  "importedSteps": [
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/auth/login",
+      "headersJson": "{\"Content-Type\":\"application/json\"}",
+      "queryParamsJson": null,
+      "body": "{\"username\":\"admin\",\"password\":\"123\"}",
+      "bodyType": "raw",
+      "stepOrder": 1
+    }
+  ],
+  "warnings": [],
+  "omittedRequests": [],
+  "totalFound": 1,
+  "totalImported": 1,
+  "totalOmitted": 0
+}
+
+==================================================
+3) CREAR STEPS / REQUESTS MANUALMENTE (UNO A UNO)
+POST /api/v1/performance/scripts/{id}/steps
+
+Body (CreateStepDto):
+{
+  "stepOrder": 1,
+  "name": "Login",
+  "description": "Request de login",
+  "method": "POST",
+  "path": "/auth/login",
+  "headersJson": "{\"Content-Type\":\"application/json\"}",
+  "queryParamsJson": "{\"channel\":\"web\"}",
+  "bodyType": "raw",
+  "body": "{\"username\":\"admin\",\"password\":\"123\"}",
+  "enabled": true,
+  "preScript": "",
+  "postScript": ""
+}
+
+Response 201 (PerformanceScriptStep):
+{
+  "id": "step-uuid",
+  "scriptId": "script-uuid",
+  "organizationId": "org-uuid",
+  "stepOrder": 1,
+  "name": "Login",
+  "description": "Request de login",
+  "method": "POST",
+  "path": "/auth/login",
+  "headersJson": "{\"Content-Type\":\"application/json\"}",
+  "queryParamsJson": "{\"channel\":\"web\"}",
+  "bodyType": "raw",
+  "body": "{\"username\":\"admin\",\"password\":\"123\"}",
+  "enabled": true,
+  "createdAt": "2026-04-23T11:10:00",
+  "updatedAt": "2026-04-23T11:10:00"
+}
+
+Nota:
+Para agregar uno por uno los requests del script padre, repites este endpoint cambiando
+stepOrder, name, path, body y demas campos del request.
+
+==================================================
+4) AGREGAR EXTRACTOR
+POST /api/v1/performance/scripts/{id}/extractors
+
+Body (CreateExtractorDto):
+{
+  "name": "Extraer token",
+  "description": "Guardar token JWT",
+  "extractorType": "JSON_PATH",
+  "sourceStepId": "step-uuid",
+  "expression": "$.token",
+  "targetVariableName": "auth_token"
+}
+
+Response 201 (PerformanceScriptExtractor):
+{
+  "id": "extractor-uuid",
+  "scriptId": "script-uuid",
+  "organizationId": "org-uuid",
+  "name": "Extraer token",
+  "description": "Guardar token JWT",
+  "extractorType": "JSON_PATH",
+  "sourceStepId": "step-uuid",
+  "expression": "$.token",
+  "targetVariableName": "auth_token",
+  "createdAt": "2026-04-23T11:15:00",
+  "updatedAt": "2026-04-23T11:15:00"
+}
+
+==================================================
+5) ANADIR PARAM O PARAMETRO
+Opcion A: parametro de request (query param / header) dentro del step:
+- se define en CreateStepDto usando queryParamsJson y/o headersJson.
+
+Ejemplo de queryParamsJson en el body del step:
+"queryParamsJson": "{\"country\":\"co\",\"lang\":\"es\"}"
+
+Opcion B: parametro reutilizable como variable del script:
+POST /api/v1/performance/scripts/{id}/variables
+
+Body (CreateScriptVariableDto):
+{
+  "stepId": "step-uuid-opcional",
+  "key": "country",
+  "value": "co",
+  "scope": "GLOBAL"
+}
+
+Response 201 (ScriptVariableDto):
+{
+  "id": "var-uuid",
+  "scriptId": "script-uuid",
+  "stepId": "step-uuid-opcional",
+  "key": "country",
+  "value": "co",
+  "scope": "GLOBAL",
+  "createdAt": "2026-04-23T11:17:00",
+  "updatedAt": "2026-04-23T11:17:00"
+}
+
+==================================================
+6) GUARDAR SCRIPT COMO LISTO
+POST /api/v1/performance/scripts/{id}/save
+
+Body (SaveScriptRequestDto):
+{
+  "finalized": true,
+  "variables": {
+    "url_base": "https://api.demo.com",
+    "country": "co"
+  },
+  "notes": "Script listo para exportacion"
+}
+
+Response 201 (SavedScriptDto):
+{
+  "id": "saved-uuid",
+  "scriptId": "script-uuid",
+  "finalized": true,
+  "variablesJson": "{\"url_base\":\"https://api.demo.com\",\"country\":\"co\"}",
+  "notes": "Script listo para exportacion",
+  "createdAt": "2026-04-23T11:20:00",
+  "createdBy": "user-id"
+}
+
+==================================================
+7) EXPORTAR A JMX
+GET /api/v1/performance/scripts/{id}/export/jmx
+
+Body: (sin body)
+
+Response 200:
+- Content-Type: application/xml
+- Content-Disposition: attachment; filename="performance-script-{id}.jmx"
+- Body: bytes del archivo JMX
+
+==================================================
+8) CONSULTAR SCRIPTS DE LA ORGANIZACION (ASSETS)
+GET /api/v1/performance/organization/assets
+
+Body: (sin body)
+
+Response 200 (PerformanceOrganizationAssetsDto):
+{
+  "collections": [
+    {
+      "id": "collection-uuid",
+      "name": "Coleccion principal"
+    }
+  ],
+  "scripts": [
+    {
+      "id": "script-uuid",
+      "name": "Script Login",
+      "status": "DRAFT"
+    }
+  ]
+}
+
+==================================================
+9) LISTA DE SCRIPTS POR ORGANIZACION (PAGINADO)
+GET /api/v1/performance/scripts?page=0&size=20
+
+Body: (sin body)
+
+Response 200 (Page<PerformanceScriptDto>):
+{
+  "content": [
+    {
+      "id": "script-uuid",
+      "name": "Script Login",
+      "status": "DRAFT",
+      "scriptType": "api",
+      "createdAt": "2026-04-23T11:00:00"
+    }
+  ],
+  "number": 0,
+  "size": 20,
+  "totalElements": 1,
+  "totalPages": 1,
+  "first": true,
+  "last": true
+}
+
+==================================================
+10) VER DETALLE DEL SCRIPT (INCLUYE STEPS)
+GET /api/v1/performance/scripts/{id}
+
+Body: (sin body)
+
+Response 200 (PerformanceScriptDto):
+{
+  "id": "script-uuid",
+  "name": "Script Login",
+  "status": "DRAFT",
+  "steps": [
+    {
+      "id": "step-uuid",
+      "stepOrder": 1,
+      "name": "Login",
+      "method": "POST",
+      "url": "/auth/login",
+      "path": "/auth/login",
+      "headers": {"Content-Type": "application/json"},
+      "params": {"channel": "web"},
+      "queryParams": {"channel": "web"},
+      "bodyType": "raw",
+      "body": "{\"username\":\"admin\",\"password\":\"123\"}",
+      "enabled": true,
+      "assertions": [],
+      "extractors": [
+        {
+          "id": "extractor-uuid",
+          "name": "Extraer token",
+          "extractorType": "JSON_PATH",
+          "sourceStepId": "step-uuid",
+          "expression": "$.token",
+          "targetVariableName": "auth_token"
+        }
+      ],
+      "variables": [
+        {
+          "id": "var-uuid",
+          "scriptId": "script-uuid",
+          "stepId": null,
+          "key": "country",
+          "value": "co",
+          "scope": "GLOBAL"
+        }
+      ],
+      "stepAuth": null
+    }
+  ],
+  "variables": [
+    {
+      "id": "var-uuid",
+      "scriptId": "script-uuid",
+      "stepId": null,
+      "key": "country",
+      "value": "co",
+      "scope": "GLOBAL"
+    }
+  ],
+  "auth": null,
+  "proxy": null,
+  "httpConfig": null
+}
+
+==================================================
+11) VISTA FRONT DEL SCRIPT PADRE
+GET /api/v1/performance/scripts/{id}/parent-view
+
+Body: (sin body)
+
+Response 200 (PerformanceParentScriptViewDto):
+{
+  "id": "script-uuid",
+  "name": "PRUEBA3",
+  "description": null,
+  "client_id": null,
+  "client_name": null,
+  "user_id": "531c1f41-eceb-469d-acd2-9ee00fd8c3cd",
+  "script_model": {
+    "requests": [],
+    "variables": [],
+    "data_files": [],
+    "protocol": "http"
+  },
+  "script_type": "api",
+  "origin": "manual",
+  "created_at": "2026-04-24T20:29:59.112880",
+  "updated_at": "2026-04-24T20:29:59.112883"
+}
+
+Nota:
+- Si se usa import/import-and-attach y se cargan requests, `script_model.requests` se llena.
+- Si se detectan variables importadas, `origin` cambia a `imported`.
+
+==================================================
+FLUJO ACTUAL DE CREACION DE SCRIPTS (COMO QUEDO)
+
+Flujo recomendado (manual + import):
+1. Crear script padre:
+   POST /api/v1/performance/scripts
+
+2. Definir requests/steps:
+   2.1 Manual: POST /api/v1/performance/scripts/{id}/steps (uno por uno)
+     2.2 O por archivo: POST /api/v1/performance/scripts/import (preview)
+       acepta JSON o multipart/form-data con archivo
+       y luego persistir en script con:
+       POST /api/v1/performance/scripts/{id}/import-and-attach
+       acepta JSON o multipart/form-data con archivo
+
+3. Enriquecer steps:
+   - Extractores: POST /api/v1/performance/scripts/{id}/extractors
+   - (Opcional) Assertions: POST /api/v1/performance/scripts/{id}/assertions
+   - Parametros de request: queryParamsJson / headersJson en cada step
+   - Variables reutilizables: POST /api/v1/performance/scripts/{id}/variables
+
+4. Revisar detalle completo:
+   GET /api/v1/performance/scripts/{id}
+
+5. Guardar como listo:
+   POST /api/v1/performance/scripts/{id}/save
+
+6. Exportar a JMX:
+   GET /api/v1/performance/scripts/{id}/export/jmx
+
+7. Consultas de organizacion:
+   - GET /api/v1/performance/organization/assets
+   - GET /api/v1/performance/scripts?organizationId={orgId}&page=0&size=20
+
+Notas de implementacion importantes:
+- POST /scripts toma organization/user del JWT.
+- POST /scripts/{id}/save tambien toma organization/user del JWT.
+- POST /scripts/{id}/variables toma organization/user del JWT.
+- GET /scripts/{id}/export/jmx toma organization/user del JWT.
+- Los endpoints de scripts listados en este documento ya toman organización/usuario desde JWT.
+
+==================================================
+12) IMPORTAR Y ADJUNTAR DIRECTAMENTE A SCRIPT PADRE
+POST /api/v1/performance/scripts/{id}/import-and-attach
+
+Body recomendado en Postman: form-data
+- file: archivo `.postman_collection.json`, `.json`, `.yaml` o `.yml`
+- format (opcional): POSTMAN | SWAGGER
+
+Body alterno JSON (compatibilidad):
+{
+  "format": "postman",
+  "content": "{ ...json de la coleccion... }"
+}
+
+Response 200 (PerformanceScriptDto):
+{
+  "id": "script-uuid",
+  "name": "Script Login",
+  "steps": [
+    {
+      "id": "step-1",
+      "stepOrder": 1,
+      "name": "Login",
+      "method": "POST",
+      "path": "/auth/login",
+      "extractors": [],
+      "assertions": [],
+      "variables": []
+    }
+  ],
+  "variables": []
+}

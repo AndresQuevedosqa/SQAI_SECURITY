@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260505-001-add-execution-ref-to-self-healing-executions" author="system">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="self_healing_executions"/>
+            <tableExists tableName="test_automation_executions"/>
+            <not>
+                <columnExists tableName="self_healing_executions" columnName="test_automation_execution_id"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="self_healing_executions">
+            <column name="test_automation_execution_id" type="CHAR(36)"/>
+        </addColumn>
+
+        <createIndex tableName="self_healing_executions" indexName="idx_she_exec_test_automation_execution_id">
+            <column name="test_automation_execution_id"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+            baseTableName="self_healing_executions"
+            baseColumnNames="test_automation_execution_id"
+            constraintName="fk_she_exec_test_automation_execution"
+            referencedTableName="test_automation_executions"
+            referencedColumnNames="id"
+            onDelete="SET NULL"
+            onUpdate="NO ACTION"/>
+
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="self_healing_executions"
+                                      constraintName="fk_she_exec_test_automation_execution"/>
+            <dropIndex tableName="self_healing_executions" indexName="idx_she_exec_test_automation_execution_id"/>
+            <dropColumn tableName="self_healing_executions" columnName="test_automation_execution_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

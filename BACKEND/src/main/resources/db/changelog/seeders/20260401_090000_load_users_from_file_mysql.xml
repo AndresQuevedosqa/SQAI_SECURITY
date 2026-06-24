@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260401-090000-load-users-from-csv-mysql" author="copilot" dbms="mysql" context="seed,users-import">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="users"/>
+        </preConditions>
+
+        <comment>Load users from CSV file into MySQL using staging + idempotent upsert.</comment>
+
+        <sql>
+            CREATE TABLE IF NOT EXISTS users_migration_staging (
+                id CHAR(36) NOT NULL,
+                username VARCHAR(50) NOT NULL,
+                email VARCHAR(100) NOT NULL,
+                password VARCHAR(255) NOT NULL,
+                account_verified TINYINT(1) NOT NULL DEFAULT 0,
+                active TINYINT(1) NOT NULL DEFAULT 1,
+                token_version INT NOT NULL DEFAULT 0,
+                PRIMARY KEY (id)
+            );
+
+            TRUNCATE TABLE users_migration_staging;
+        </sql>
+
+        <loadData
+            file="db/changelog/seeders/data/users-migration.csv"
+            relativeToChangelogFile="false"
+            separator="," 
+            quotchar="&quot;"
+            tableName="users_migration_staging"
+            encoding="UTF-8">
+            <column name="id" type="STRING"/>
+            <column name="username" type="STRING"/>
+            <column name="email" type="STRING"/>
+            <column name="password" type="STRING"/>
+            <column name="account_verified" type="NUMERIC"/>
+            <column name="active" type="NUMERIC"/>
+            <column name="token_version" type="NUMERIC"/>
+        </loadData>
+
+        <sql>
+            INSERT INTO users (
+                id,
+                username,
+                email,
+                password,
+                account_verified,
+                active,
+                token_version,
+                created_at,
+                updated_at
+            )
+            SELECT
+                s.id,
+                s.username,
+                s.email,
+                s.password,
+                s.account_verified,
+                s.active,
+                s.token_version,
+                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP
+            FROM users_migration_staging s
+            ON DUPLICATE KEY UPDATE
+                username = VALUES(username),
+                password = VALUES(password),
+                account_verified = VALUES(account_verified),
+                active = VALUES(active),
+                token_version = VALUES(token_version),
+                updated_at = CURRENT_TIMESTAMP;
+        </sql>
+
+        <rollback>
+            <sql>
+                DELETE FROM users
+                WHERE id IN (
+                    'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12',
+                    '550e8400-e29b-41d4-a716-446655440003'
+                );
+                DROP TABLE IF EXISTS users_migration_staging;
+            </sql>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

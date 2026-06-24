@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!--
+        B-03 fix — Garantiza que RISK_FORECASTING_INDEX exista en permissions
+        independientemente de si el changeset original (20260422_001) fue MARK_RAN'd
+        por no encontrar el UUID del rol SUPERADMIN.
+    -->
+    <changeSet id="20260428-08-ensure-risk-forecasting-index" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="permissions"/>
+                <sqlCheck expectedResult="0">
+                    SELECT COUNT(*) FROM permissions WHERE code = 'RISK_FORECASTING_INDEX'
+                </sqlCheck>
+            </and>
+        </preConditions>
+        <sql>
+            INSERT INTO permissions (code, name, description, module)
+            VALUES ('RISK_FORECASTING_INDEX', 'Risk Forecasting', 'Acceso al módulo de Risk Forecasting', 'RISK_ANALYSIS');
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

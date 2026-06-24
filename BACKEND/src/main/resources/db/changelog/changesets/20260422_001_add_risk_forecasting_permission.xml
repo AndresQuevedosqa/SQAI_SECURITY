@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="20260422-001-add-risk-forecasting-permission" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM roles WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12'
+            </sqlCheck>
+        </preConditions>
+        <comment>Agrega permiso RISK_FORECASTING_INDEX y lo asigna a SUPERADMIN</comment>
+        <sql>
+            INSERT INTO permissions (code, name, description)
+            SELECT 'RISK_FORECASTING_INDEX', 'Risk Forecasting', 'Acceso al módulo de Risk Forecasting'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'RISK_FORECASTING_INDEX');
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12', id FROM permissions WHERE code = 'RISK_FORECASTING_INDEX'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12' AND rp.permission_id = permissions.id
+            );
+        </sql>
+    </changeSet>
+</databaseChangeLog>

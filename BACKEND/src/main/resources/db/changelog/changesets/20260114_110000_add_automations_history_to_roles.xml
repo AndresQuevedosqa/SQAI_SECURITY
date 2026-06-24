@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- ============= ASIGNAR PERMISOS ADICIONALES A ROLES ============= -->
+    <changeSet id="add-additional-permissions-to-roles" author="system">
+        <comment>Asignar permisos adicionales a Admin, Test Leader y Test Analyst</comment>
+        
+        <!-- Admin (a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12) -->
+        <!--
+        <sql dbms="mysql">
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'AI_PROVIDERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'SERVICE_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'TEST_TYPE_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'AUTOMATIONS_EXECUTE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'AUTOMATIONS_HISTORY';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'AUTOMATIONS_VIEW';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'AUTOMATIONS_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'AUTOMATIONS_EXECUTESTEPS';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'AUTOMATIONS_DELETE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'AUTOMATIONS_REPORT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'AUTOMATIONS_CREATE';
+        </sql>
+        -->
+
+        <!-- omitido en H2 para evitar error de sintaxis -->
+        
+        <!-- Test Leader (a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14) -->
+        <!--
+        <sql>
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'AI_PROVIDERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'SERVICE_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'TEST_TYPE_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'AUTOMATIONS_EXECUTE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'AUTOMATIONS_HISTORY';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'AUTOMATIONS_VIEW';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'AUTOMATIONS_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'AUTOMATIONS_EXECUTESTEPS';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'AUTOMATIONS_DELETE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'AUTOMATIONS_REPORT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'AUTOMATIONS_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'OBJECT_LIBRARY_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'OBJECT_LIBRARY_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'OBJECT_LIBRARY_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'OBJECT_LIBRARY_DELETE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'PROMPTS_INDEX';
+        </sql>
+        -->
+        
+        <!-- Test Analyst (21ad90e1-b8dd-4b4a-86ea-d090efddc75f) - Permisos comunes -->
+        <!--
+        <sql>
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'AI_PROVIDERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'SERVICE_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'TEST_TYPE_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'AUTOMATIONS_EXECUTE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'AUTOMATIONS_HISTORY';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'AUTOMATIONS_VIEW';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'AUTOMATIONS_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'AUTOMATIONS_EXECUTESTEPS';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'AUTOMATIONS_DELETE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'AUTOMATIONS_REPORT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'AUTOMATIONS_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'OBJECT_LIBRARY_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'OBJECT_LIBRARY_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'OBJECT_LIBRARY_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'OBJECT_LIBRARY_DELETE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'PROMPTS_INDEX';
+        </sql>
+        -->
+        
+        <!-- Test Analyst - Permisos adicionales de PROMPTS -->
+        <!--
+        <sql>
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'PROMPTS_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'PROMPTS_DELETE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'PROMPTS_APPROVE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'PROMPTS_DISAPPROVE';
+        </sql>
+        -->
+        
+        <rollback>
+            <sql>
+                DELETE FROM role_permissions 
+                WHERE role_id IN (
+                    'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12',
+                    'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14',
+                    '21ad90e1-b8dd-4b4a-86ea-d090efddc75f'
+                )
+                AND permission_id IN (
+                    SELECT id FROM permissions WHERE code IN (
+                        'ECONOMIC_SECTOR_FILTERS_INDEX',
+                        'AI_PROVIDERS_INDEX',
+                        'SERVICE_FILTERS_INDEX',
+                        'TEST_TYPE_FILTERS_INDEX',
+                        'STANDARD_TEST_FILTERS_INDEX',
+                        'AUTOMATIONS_EXECUTE',
+                        'AUTOMATIONS_HISTORY',
+                        'AUTOMATIONS_VIEW',
+                        'AUTOMATIONS_EDIT',
+                        'AUTOMATIONS_EXECUTESTEPS',
+                        'AUTOMATIONS_DELETE',
+                        'AUTOMATIONS_REPORT',
+                        'AUTOMATIONS_CREATE',
+                        'OBJECT_LIBRARY_INDEX',
+                        'OBJECT_LIBRARY_CREATE',
+                        'OBJECT_LIBRARY_EDIT',
+                        'OBJECT_LIBRARY_DELETE',
+                        'PROMPTS_INDEX',
+                        'PROMPTS_EDIT',
+                        'PROMPTS_DELETE',
+                        'PROMPTS_APPROVE',
+                        'PROMPTS_DISAPPROVE'
+                    )
+                );
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

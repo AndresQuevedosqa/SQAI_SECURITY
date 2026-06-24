@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260504-180000-add-performance-script-permissions" author="copilot">
+        <comment>Agrega permisos del modulo de scripts de performance si no existen</comment>
+        <sql>
+            INSERT INTO permissions (id, code, name, module, description, created_at)
+            SELECT UUID(), 'PERFORMANCE_SCRIPTS_INDEX', 'Ver scripts de performance', 'PERFORMANCE_SCRIPTS', 'Permite listar scripts de performance', NOW()
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'PERFORMANCE_SCRIPTS_INDEX');
+
+            INSERT INTO permissions (id, code, name, module, description, created_at)
+            SELECT UUID(), 'PERFORMANCE_SCRIPTS_CREATE', 'Crear scripts de performance', 'PERFORMANCE_SCRIPTS', 'Permite crear scripts de performance', NOW()
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'PERFORMANCE_SCRIPTS_CREATE');
+
+            INSERT INTO permissions (id, code, name, module, description, created_at)
+            SELECT UUID(), 'PERFORMANCE_SCRIPTS_EDIT', 'Editar scripts de performance', 'PERFORMANCE_SCRIPTS', 'Permite editar scripts de performance', NOW()
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'PERFORMANCE_SCRIPTS_EDIT');
+
+            INSERT INTO permissions (id, code, name, module, description, created_at)
+            SELECT UUID(), 'PERFORMANCE_SCRIPTS_VIEW', 'Ver detalle de scripts de performance', 'PERFORMANCE_SCRIPTS', 'Permite ver el detalle de scripts de performance', NOW()
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'PERFORMANCE_SCRIPTS_VIEW');
+
+            INSERT INTO permissions (id, code, name, module, description, created_at)
+            SELECT UUID(), 'PERFORMANCE_SCRIPTS_DELETE', 'Eliminar scripts de performance', 'PERFORMANCE_SCRIPTS', 'Permite eliminar scripts de performance', NOW()
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'PERFORMANCE_SCRIPTS_DELETE');
+
+            INSERT INTO permissions (id, code, name, module, description, created_at)
+            SELECT UUID(), 'PERFORMANCE_SCRIPTS_EXPORT', 'Exportar scripts de performance', 'PERFORMANCE_SCRIPTS', 'Permite exportar scripts de performance a JMX', NOW()
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'PERFORMANCE_SCRIPTS_EXPORT');
+
+            INSERT INTO permissions (id, code, name, module, description, created_at)
+            SELECT UUID(), 'PERFORMANCE_SCRIPTS_DUPLICATE', 'Duplicar scripts de performance', 'PERFORMANCE_SCRIPTS', 'Permite duplicar scripts de performance', NOW()
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'PERFORMANCE_SCRIPTS_DUPLICATE');
+
+            INSERT INTO permissions (id, code, name, module, description, created_at)
+            SELECT UUID(), 'PERFORMANCE_SCRIPTS_EXECUTE', 'Ejecutar scripts de performance', 'PERFORMANCE_SCRIPTS', 'Permite ejecutar scripts de performance', NOW()
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'PERFORMANCE_SCRIPTS_EXECUTE');
+        </sql>
+    </changeSet>
+
+    <changeSet id="20260504-180001-assign-performance-script-permissions" author="copilot">
+        <comment>Asigna permisos de scripts de performance a roles (todos menos DELETE para ANALISTA)</comment>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', p.id
+            FROM permissions p
+            WHERE p.code IN (
+                'PERFORMANCE_SCRIPTS_INDEX','PERFORMANCE_SCRIPTS_CREATE','PERFORMANCE_SCRIPTS_EDIT','PERFORMANCE_SCRIPTS_VIEW',
+                'PERFORMANCE_SCRIPTS_DELETE','PERFORMANCE_SCRIPTS_EXPORT','PERFORMANCE_SCRIPTS_DUPLICATE','PERFORMANCE_SCRIPTS_EXECUTE'
+            )
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11' AND rp.permission_id = p.id
+            );
+
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', p.id
+            FROM permissions p
+            WHERE p.code IN (
+                'PERFORMANCE_SCRIPTS_INDEX','PERFORMANCE_SCRIPTS_CREATE','PERFORMANCE_SCRIPTS_EDIT','PERFORMANCE_SCRIPTS_VIEW',
+                'PERFORMANCE_SCRIPTS_DELETE','PERFORMANCE_SCRIPTS_EXPORT','PERFORMANCE_SCRIPTS_DUPLICATE','PERFORMANCE_SCRIPTS_EXECUTE'
+            )
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND rp.permission_id = p.id
+            );
+
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', p.id
+            FROM permissions p
+            WHERE p.code IN (
+                'PERFORMANCE_SCRIPTS_INDEX','PERFORMANCE_SCRIPTS_CREATE','PERFORMANCE_SCRIPTS_EDIT','PERFORMANCE_SCRIPTS_VIEW',
+                'PERFORMANCE_SCRIPTS_DELETE','PERFORMANCE_SCRIPTS_EXPORT','PERFORMANCE_SCRIPTS_DUPLICATE','PERFORMANCE_SCRIPTS_EXECUTE'
+            )
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f' AND rp.permission_id = p.id
+            );
+
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', p.id
+            FROM permissions p
+            WHERE p.code IN (
+                'PERFORMANCE_SCRIPTS_INDEX','PERFORMANCE_SCRIPTS_CREATE','PERFORMANCE_SCRIPTS_EDIT','PERFORMANCE_SCRIPTS_VIEW',
+                'PERFORMANCE_SCRIPTS_EXPORT','PERFORMANCE_SCRIPTS_DUPLICATE','PERFORMANCE_SCRIPTS_EXECUTE'
+            )
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14' AND rp.permission_id = p.id
+            );
+        </sql>
+        <rollback>
+            <sql>
+                DELETE rp FROM role_permissions rp
+                INNER JOIN permissions p ON p.id = rp.permission_id
+                WHERE p.code IN (
+                    'PERFORMANCE_SCRIPTS_INDEX','PERFORMANCE_SCRIPTS_CREATE','PERFORMANCE_SCRIPTS_EDIT','PERFORMANCE_SCRIPTS_VIEW',
+                    'PERFORMANCE_SCRIPTS_DELETE','PERFORMANCE_SCRIPTS_EXPORT','PERFORMANCE_SCRIPTS_DUPLICATE','PERFORMANCE_SCRIPTS_EXECUTE'
+                )
+                AND rp.role_id IN (
+                    'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+                    'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12',
+                    '21ad90e1-b8dd-4b4a-86ea-d090efddc75f',
+                    'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'
+                );
+
+                DELETE FROM permissions
+                WHERE code IN (
+                    'PERFORMANCE_SCRIPTS_INDEX','PERFORMANCE_SCRIPTS_CREATE','PERFORMANCE_SCRIPTS_EDIT','PERFORMANCE_SCRIPTS_VIEW',
+                    'PERFORMANCE_SCRIPTS_DELETE','PERFORMANCE_SCRIPTS_EXPORT','PERFORMANCE_SCRIPTS_DUPLICATE','PERFORMANCE_SCRIPTS_EXECUTE'
+                );
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

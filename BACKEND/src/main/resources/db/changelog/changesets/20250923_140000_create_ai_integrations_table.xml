@@ -1,0 +1,51 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20250923-create-ai-integrations-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="ai_integrations"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="ai_integrations">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="ai_provider_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="api_key" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="model" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+            baseTableName="ai_integrations"
+            baseColumnNames="ai_provider_id"
+            referencedTableName="ai_providers"
+            referencedColumnNames="id"
+            constraintName="fk_ai_integrations_provider"
+            onDelete="CASCADE"
+            onUpdate="NO ACTION"/>
+
+        <createIndex tableName="ai_integrations" indexName="idx_ai_integrations_provider">
+            <column name="ai_provider_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="ai_integrations"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

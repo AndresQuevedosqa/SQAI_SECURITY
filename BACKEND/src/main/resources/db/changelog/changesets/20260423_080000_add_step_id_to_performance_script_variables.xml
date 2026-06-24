@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260423-080000-1-add-step-id-to-script-variable" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_variable"/>
+            <not>
+                <columnExists tableName="performance_script_variable" columnName="step_id"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="performance_script_variable">
+            <column name="step_id" type="CHAR(36)"/>
+        </addColumn>
+
+        <createIndex indexName="idx_perf_script_var_script_step_org" tableName="performance_script_variable">
+            <column name="script_id"/>
+            <column name="step_id"/>
+            <column name="organization_id"/>
+        </createIndex>
+
+        <addForeignKeyConstraint
+            baseTableName="performance_script_variable"
+            baseColumnNames="step_id"
+            referencedTableName="performance_script_step"
+            referencedColumnNames="id"
+            constraintName="fk_perf_script_var_step"
+            onDelete="SET NULL"/>
+    </changeSet>
+
+</databaseChangeLog>

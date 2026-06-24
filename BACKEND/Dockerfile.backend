@@ -1,0 +1,37 @@
+FROM acrsqaidev.azurecr.io/base/maven:3.9-eclipse-temurin-17 AS build
+WORKDIR /src
+
+COPY pom.xml .
+RUN mvn -q -DskipTests dependency:go-offline
+
+COPY . .
+RUN mvn -q -DskipTests package
+
+FROM acrsqaidev.azurecr.io/base/eclipse-temurin:17-jre-jammy
+
+ARG APP_UID=1000
+ARG APP_GID=1000
+
+RUN groupadd -g $APP_GID khgroup \
+    && useradd -m -u $APP_UID -g khgroup khuser
+
+WORKDIR /app
+
+COPY --from=build /src/target/*.jar /app/app.jar
+RUN mkdir -p /app/features /app/logs /app/screenshots \
+    && chown -R khuser:khgroup /app
+
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+RUN sed -i 's/\r//' /docker-entrypoint.sh && chmod +x /docker-entrypoint.sh
+
+USER khuser
+EXPOSE 8080
+
+# Variables para facilitar integración con Testcontainers/MySQL
+ENV JAVA_OPTS="-Xmx512m"
+ENV SPRING_DATASOURCE_URL=""
+ENV SPRING_DATASOURCE_USERNAME=""
+ENV SPRING_DATASOURCE_PASSWORD=""
+
+# Permite override de propiedades desde el host
+ENTRYPOINT ["/docker-entrypoint.sh"]

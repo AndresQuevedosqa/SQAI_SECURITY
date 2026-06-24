@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="feat06-b01-012-create-export-audit-log" author="feat06-team">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="export_audit_log"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="export_audit_log">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="timestamp" type="DATETIME(3)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="connection_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sprint_or_folder" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cases_count" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cases_success" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cases_failed" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="operation_status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="execution_batch_id" type="CHAR(36)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_eal_execution_batch_id"/>
+            </column>
+            <column name="error_code" type="VARCHAR(100)"/>
+            <column name="created_at" type="DATETIME(3)" defaultValueComputed="CURRENT_TIMESTAMP(3)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="export_audit_log" baseColumnNames="user_id"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_eal_user"/>
+        <addForeignKeyConstraint baseTableName="export_audit_log" baseColumnNames="organization_id"
+                                 referencedTableName="organizations" referencedColumnNames="id"
+                                 constraintName="fk_eal_org"/>
+        <addForeignKeyConstraint baseTableName="export_audit_log" baseColumnNames="connection_id"
+                                 referencedTableName="integration_connections" referencedColumnNames="id"
+                                 constraintName="fk_eal_conn"/>
+
+        <createIndex tableName="export_audit_log" indexName="idx_eal_org_timestamp">
+            <column name="organization_id"/>
+            <column name="timestamp"/>
+        </createIndex>
+        <createIndex tableName="export_audit_log" indexName="idx_eal_status_timestamp">
+            <column name="operation_status"/>
+            <column name="timestamp"/>
+        </createIndex>
+        <createIndex tableName="export_audit_log" indexName="idx_eal_conn_timestamp">
+            <column name="connection_id"/>
+            <column name="timestamp"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

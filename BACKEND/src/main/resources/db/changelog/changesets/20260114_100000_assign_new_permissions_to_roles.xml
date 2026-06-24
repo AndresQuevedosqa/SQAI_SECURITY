@@ -1,0 +1,453 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- ============= ASIGNAR PERMISOS DE NOTIFICACIONES A ROLES ============= -->
+    <changeSet id="assign-notification-permissions-to-roles" author="system">
+        <comment>Asignar permisos de NOTIFICATION a roles: Super Admin, Admin, Test Leader, Test Analyst</comment>
+        
+        <!-- Super Admin -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'NOTIFICATION_INDEX';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'NOTIFICATION_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'NOTIFICATION_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'NOTIFICATION_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'NOTIFICATION_DELETE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'NOTIFICATION_MARK_READ';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'NOTIFICATION_MARK_UNREAD';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'NOTIFICATION_MARK_ALL_READ';
+        </sql>
+        
+        <!-- Admin -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'NOTIFICATION_INDEX';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'NOTIFICATION_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'NOTIFICATION_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'NOTIFICATION_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'NOTIFICATION_DELETE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'NOTIFICATION_MARK_READ';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'NOTIFICATION_MARK_UNREAD';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'NOTIFICATION_MARK_ALL_READ';
+        </sql>
+        
+        <!-- Test Leader -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'NOTIFICATION_INDEX';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'NOTIFICATION_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'NOTIFICATION_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'NOTIFICATION_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'NOTIFICATION_DELETE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'NOTIFICATION_MARK_READ';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'NOTIFICATION_MARK_UNREAD';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'NOTIFICATION_MARK_ALL_READ';
+        </sql>
+        
+        <!-- Test Analyst -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'NOTIFICATION_INDEX';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'NOTIFICATION_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'NOTIFICATION_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'NOTIFICATION_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'NOTIFICATION_DELETE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'NOTIFICATION_MARK_READ';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'NOTIFICATION_MARK_UNREAD';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'NOTIFICATION_MARK_ALL_READ';
+        </sql>
+    </changeSet>
+
+    <!-- ============= ASIGNAR PERMISOS DE ORGANIZATIONS A ROLES ============= -->
+    <changeSet id="assign-organizations-permissions-to-roles" author="system">
+        <comment>Asignar permisos de ORGANIZATIONS a roles: Super Admin, Admin, Test Leader, Test Analyst</comment>
+        
+        <!-- Super Admin -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'ORGANIZATIONS_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'ORGANIZATIONS_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'ORGANIZATIONS_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'ORGANIZATIONS_DELETE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'ORGANIZATIONS_EDIT_SLUG';
+        </sql>
+        
+        <!-- Admin -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'ORGANIZATIONS_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'ORGANIZATIONS_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'ORGANIZATIONS_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'ORGANIZATIONS_DELETE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'ORGANIZATIONS_EDIT_SLUG';
+        </sql>
+        
+        <!-- Test Leader -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'ORGANIZATIONS_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'ORGANIZATIONS_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'ORGANIZATIONS_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'ORGANIZATIONS_DELETE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'ORGANIZATIONS_EDIT_SLUG';
+        </sql>
+        
+        <!-- Test Analyst -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'ORGANIZATIONS_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'ORGANIZATIONS_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'ORGANIZATIONS_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'ORGANIZATIONS_DELETE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'ORGANIZATIONS_EDIT_SLUG';
+        </sql>
+    </changeSet>
+
+    <!-- ============= ASIGNAR PERMISOS DE AUTOMATIONS A ROLES ============= -->
+    <changeSet id="assign-automations-permissions-to-roles" author="system">
+        <validCheckSum>8:3afae71b1be1d53f976aa35f221e6b9d</validCheckSum>
+        <comment>Asignar permisos adicionales de AUTOMATIONS a roles: Super Admin, Admin, Test Leader, Test Analyst</comment>
+        
+        <!-- Super Admin -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'AUTOMATIONS_REPORT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'AUTOMATIONS_SEARCH_BY_ID';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'AUTOMATIONS_EXECUTESTEPS';
+        </sql>
+        
+        <!-- Admin -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'AUTOMATIONS_REPORT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'AUTOMATIONS_SEARCH_BY_ID';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'AUTOMATIONS_EXECUTESTEPS';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'AUTOMATIONS_HISTORY';
+        </sql>
+        
+        <!-- Test Leader -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'AUTOMATIONS_REPORT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'AUTOMATIONS_SEARCH_BY_ID';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'AUTOMATIONS_EXECUTESTEPS';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'AUTOMATIONS_HISTORY';
+        </sql>
+        
+        <!-- Test Analyst -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'AUTOMATIONS_REPORT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'AUTOMATIONS_SEARCH_BY_ID';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'AUTOMATIONS_EXECUTESTEPS';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'AUTOMATIONS_HISTORY';
+        </sql>
+    </changeSet>
+
+    <!-- ============= ASIGNAR PERMISOS DE LIBRARY_VIEW A ROLES ============= -->
+    <changeSet id="assign-library-view-permissions-to-roles" author="system">
+        <comment>Asignar permisos de LIBRARY_VIEW a roles: Super Admin, Admin, Test Leader, Test Analyst</comment>
+        
+        <!-- Super Admin -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'LIBRARY_VIEW_INDEX';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'LIBRARY_VIEW_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'LIBRARY_VIEW_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'LIBRARY_VIEW_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'LIBRARY_VIEW_DELETE';
+        </sql>
+        
+        <!-- Admin -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'LIBRARY_VIEW_INDEX';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'LIBRARY_VIEW_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'LIBRARY_VIEW_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'LIBRARY_VIEW_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'LIBRARY_VIEW_DELETE';
+        </sql>
+        
+        <!-- Test Leader -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'LIBRARY_VIEW_INDEX';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'LIBRARY_VIEW_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'LIBRARY_VIEW_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'LIBRARY_VIEW_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'LIBRARY_VIEW_DELETE';
+        </sql>
+        
+        <!-- Test Analyst -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'LIBRARY_VIEW_INDEX';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'LIBRARY_VIEW_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'LIBRARY_VIEW_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'LIBRARY_VIEW_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'LIBRARY_VIEW_DELETE';
+        </sql>
+    </changeSet>
+
+    <!-- ============= ASIGNAR PERMISOS DE LIBRARY_APPLICATION A ROLES ============= -->
+    <changeSet id="assign-library-application-permissions-to-roles" author="system">
+        <comment>Asignar permisos de LIBRARY_APPLICATION a roles: Super Admin, Admin, Test Leader, Test Analyst</comment>
+        
+        <!-- Super Admin -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_INDEX';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_DELETE';
+        </sql>
+        
+        <!-- Admin -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_INDEX';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_DELETE';
+        </sql>
+        
+        <!-- Test Leader -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_INDEX';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_DELETE';
+        </sql>
+        
+        <!-- Test Analyst -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_INDEX';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_CREATE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'LIBRARY_APPLICATION_DELETE';
+        </sql>
+    </changeSet>
+
+    <!-- ============= ASIGNAR PERMISOS DE TEST_CASE_VECTOR_SYNC A ROLES ============= -->
+    <changeSet id="assign-test-case-vector-sync-permissions-to-roles" author="system">
+        <comment>Asignar permisos de TEST_CASE_VECTOR_SYNC solo a Test Analyst</comment>
+        
+        <!-- Test Analyst -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'TEST_CASE_VECTOR_SYNC_INDEX';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'TEST_CASE_VECTOR_SYNC_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'TEST_CASE_VECTOR_SYNC_EXECUTE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'TEST_CASE_VECTOR_SYNC_DELETE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'TEST_CASE_VECTOR_SYNC_DELETE_DISAPPROVED';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'TEST_CASE_VECTOR_SYNC_DESAPROVE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'TEST_CASE_VECTOR_SYNC_EDIT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'TEST_CASE_VECTOR_SYNC_APROVE';
+        </sql>
+    </changeSet>
+
+    <!-- ============= ASIGNAR PERMISOS DE USERS A ROLES ============= -->
+    <changeSet id="assign-users-permissions-to-roles" author="system">
+        <comment>Asignar permisos adicionales de USERS a roles: Super Admin, Admin</comment>
+        
+        <!-- Super Admin -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'USER_ORGANIZATION_ASSIGN';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'USER_ORGANIZATION_SYNC';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'USER_ORGANIZATION_DEFAULT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'USER_ORGANIZATION_DELETE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'USER_ORGANIZATION_GET';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'USER_APPLICATION_DEFAULT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'USER_ROLE_ASSIGN';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'USER_ROLE_REMOVE';
+        </sql>
+        
+        <!-- Admin -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'USER_ORGANIZATION_ASSIGN';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'USER_ORGANIZATION_SYNC';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'USER_ORGANIZATION_DEFAULT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'USER_ORGANIZATION_DELETE';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'USER_ORGANIZATION_GET';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'USER_APPLICATION_DEFAULT';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'USER_ROLE_ASSIGN';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'USER_ROLE_REMOVE';
+        </sql>
+    </changeSet>
+
+    <!-- ============= ASIGNAR PERMISOS DE PROFILE A ROLES ============= -->
+    <changeSet id="assign-profile-permissions-to-roles" author="system">
+        <comment>Asignar permisos de PROFILE a roles: Super Admin, Admin, Test Leader, Test Analyst</comment>      
+       
+        <!-- Admin -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'PROFILE_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'PROFILE_UPDATE';
+        </sql>
+        
+        <!-- Test Leader -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'PROFILE_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'PROFILE_UPDATE';
+        </sql>
+        
+        <!-- Test Analyst -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'PROFILE_VIEW';
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'PROFILE_UPDATE';
+        </sql>
+    </changeSet>
+
+    <!-- ============= ROLLBACK ============= -->
+    <changeSet id="rollback-new-permissions-assignment" author="system" runOnChange="false">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="role_permissions"/>
+        </preConditions>
+        <rollback>
+            <sql>
+                DELETE rp FROM role_permissions rp
+                INNER JOIN permissions p ON rp.permission_id = p.id
+                WHERE p.code IN (
+                    'NOTIFICATION_INDEX', 'NOTIFICATION_VIEW', 'NOTIFICATION_CREATE', 'NOTIFICATION_EDIT', 
+                    'NOTIFICATION_DELETE', 'NOTIFICATION_MARK_READ', 'NOTIFICATION_MARK_UNREAD', 'NOTIFICATION_MARK_ALL_READ',
+                    'ORGANIZATIONS_VIEW', 'ORGANIZATIONS_CREATE', 'ORGANIZATIONS_EDIT', 'ORGANIZATIONS_DELETE', 'ORGANIZATIONS_EDIT_SLUG',
+                    'AUTOMATIONS_REPORT', 'AUTOMATIONS_SEARCH_BY_ID', 'AUTOMATIONS_EXECUTESTEPS', 'AUTOMATIONS_HISTORY',
+                    'LIBRARY_VIEW_INDEX', 'LIBRARY_VIEW_VIEW', 'LIBRARY_VIEW_CREATE', 'LIBRARY_VIEW_EDIT', 'LIBRARY_VIEW_DELETE',
+                    'LIBRARY_APPLICATION_INDEX', 'LIBRARY_APPLICATION_VIEW', 'LIBRARY_APPLICATION_CREATE', 'LIBRARY_APPLICATION_EDIT', 'LIBRARY_APPLICATION_DELETE',
+                    'TEST_CASE_VECTOR_SYNC_INDEX', 'TEST_CASE_VECTOR_SYNC_VIEW', 'TEST_CASE_VECTOR_SYNC_EXECUTE', 'TEST_CASE_VECTOR_SYNC_DELETE',
+                    'TEST_CASE_VECTOR_SYNC_DELETE_DISAPPROVED', 'TEST_CASE_VECTOR_SYNC_DESAPROVE', 'TEST_CASE_VECTOR_SYNC_EDIT', 'TEST_CASE_VECTOR_SYNC_APROVE',
+                    'USER_ORGANIZATION_ASSIGN', 'USER_ORGANIZATION_SYNC', 'USER_ORGANIZATION_DEFAULT', 'USER_ORGANIZATION_DELETE',
+                    'USER_ORGANIZATION_GET', 'USER_APPLICATION_DEFAULT', 'USER_ROLE_ASSIGN', 'USER_ROLE_REMOVE',
+                    'PROFILE_VIEW', 'PROFILE_UPDATE'
+                );
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

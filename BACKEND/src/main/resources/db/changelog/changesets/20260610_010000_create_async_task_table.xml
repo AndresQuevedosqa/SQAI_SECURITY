@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!--
+        Tabla genérica de tareas asíncronas para llamadas lentas a n8n
+        (similitud, priorización) que exceden el timeout fijo de 45s del
+        Azure SWA Linked Backend (BUG-04). Mismo patrón submit+poll que F8,
+        pero genérico y reutilizable (task_type discrimina el tipo).
+    -->
+    <changeSet id="create-async-task-table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="async_task"/>
+            </not>
+        </preConditions>
+        <createTable tableName="async_task">
+            <column name="id" type="VARCHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="task_type" type="VARCHAR(40)" remarks="Tipo de tarea: SIMILITUDE, PRIORITIZE, ...">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" remarks="PENDING, RUNNING, COMPLETED, FAILED, CANCELLED">
+                <constraints nullable="false"/>
+            </column>
+            <column name="result" type="LONGTEXT" remarks="Resultado serializado (JSON) cuando status=COMPLETED."/>
+            <column name="error_message" type="VARCHAR(2000)" remarks="Detalle del error cuando status=FAILED."/>
+            <column name="created_by" type="VARCHAR(36)" remarks="Id del usuario que disparó la tarea (ownership en el polling)."/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="started_at" type="TIMESTAMP"/>
+            <column name="completed_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="async_task"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="create-async-task-index" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="async_task" indexName="idx_async_task_created_by_status"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="async_task" indexName="idx_async_task_created_by_status">
+            <column name="created_by"/>
+            <column name="status"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="async_task" indexName="idx_async_task_created_by_status"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

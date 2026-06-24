@@ -1,0 +1,80 @@
+## Ignorar todo el directorio target de Maven
+/target/
+**/target/
+
+## Archivos específicos de IDE
+### Eclipse
+.project
+.classpath
+.settings/
+bin/
+
+### IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+### VS Code
+.vscode/
+*.code-workspace
+
+## Archivos del sistema operativo
+### macOS
+.DS_Store
+._*
+
+### Windows
+Thumbs.db
+Desktop.ini
+
+## Archivos de logs
+*.log
+logs/
+
+features/
+
+## Archivos de entorno y configuración sensible
+*.properties
+docker-compose.dev.yml
+Dockerfile.dev
+!application.yml
+!application.properties
+!application-*.yml
+.env*
+*.key
+*.cert
+*.p12
+
+## Archivos generados por el build
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+
+## Reportes y salidas de pruebas
+**/surefire-reports/
+**/failsafe-reports/
+**/cucumber-reports/
+**/test-output/
+**/screenshots/
+**/uploads/*
+!**/uploads/.gitkeep
+# Build artifacts (JAR exploded / temp container)
+.tmp-container-app.jar
+BOOT-INF/
+
+# Artefactos de compilación local
+compile_output.txt
+javac.*.args
+
+## Archivos grandes (backups, imágenes Docker, dumps SQL)
+*.tar
+*.tar.gz
+backup*.sql
+reload_knowledge_base.sql
+mysql_root_b64.txt
+tmp.htpasswd
+single_test*.txt
+test_output.txt
+tmp/

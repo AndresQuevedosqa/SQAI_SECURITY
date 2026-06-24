@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- Restores test_case_id if it was dropped by a previous migration; no-op if column already exists -->
+    <changeSet id="20260427-restore-test-case-id-exports" author="migration-bot">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="test_case_exports" columnName="test_case_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="test_case_exports">
+            <column name="test_case_id" type="VARCHAR(100)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

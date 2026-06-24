@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20260428-110000-1-result-add-request-method" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_execution_result"/>
+            <not>
+                <columnExists tableName="performance_execution_result" columnName="request_method"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_execution_result">
+            <column name="request_method" type="VARCHAR(10)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260428-110000-2-result-add-request-url" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_execution_result"/>
+            <not>
+                <columnExists tableName="performance_execution_result" columnName="request_url"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_execution_result">
+            <column name="request_url" type="TEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260428-110000-3-result-add-response-status-code" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_execution_result"/>
+            <not>
+                <columnExists tableName="performance_execution_result" columnName="response_status_code"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_execution_result">
+            <column name="response_status_code" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260428-110000-4-result-add-step-order" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_execution_result"/>
+            <not>
+                <columnExists tableName="performance_execution_result" columnName="step_order"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_execution_result">
+            <column name="step_order" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260428-110000-5-result-add-is-success" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_execution_result"/>
+            <not>
+                <columnExists tableName="performance_execution_result" columnName="is_success"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_execution_result">
+            <column name="is_success" type="BOOLEAN"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260428-110000-6-result-backfill-legacy-columns" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_execution_result"/>
+            <columnExists tableName="performance_execution_result" columnName="request_method"/>
+            <columnExists tableName="performance_execution_result" columnName="http_method"/>
+            <columnExists tableName="performance_execution_result" columnName="response_status_code"/>
+            <columnExists tableName="performance_execution_result" columnName="status_code"/>
+            <columnExists tableName="performance_execution_result" columnName="step_order"/>
+            <columnExists tableName="performance_execution_result" columnName="request_index"/>
+            <columnExists tableName="performance_execution_result" columnName="is_success"/>
+            <columnExists tableName="performance_execution_result" columnName="success"/>
+        </preConditions>
+        <sql>UPDATE performance_execution_result SET request_method = COALESCE(request_method, http_method);</sql>
+        <sql>UPDATE performance_execution_result SET response_status_code = COALESCE(response_status_code, status_code);</sql>
+        <sql>UPDATE performance_execution_result SET step_order = COALESCE(step_order, request_index);</sql>
+        <sql>UPDATE performance_execution_result SET is_success = COALESCE(is_success, success);</sql>
+    </changeSet>
+
+</databaseChangeLog>

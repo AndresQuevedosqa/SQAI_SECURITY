@@ -1,0 +1,48 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="create-library-views-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="library_views"/>
+            </not>
+        </preConditions>
+        <createTable tableName="library_views">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="library_application_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <sql dbms="mysql">
+            ALTER TABLE library_views MODIFY COLUMN id CHAR(36) DEFAULT (UUID());
+        </sql>
+
+        <addForeignKeyConstraint 
+            constraintName="fk_library_views_app"
+            baseTableName="library_views"
+            baseColumnNames="library_application_id"
+            referencedTableName="library_applications"
+            referencedColumnNames="id"
+            onDelete="NO ACTION"
+            onUpdate="NO ACTION"/>
+
+        <createIndex indexName="fk_library_views_app"
+            tableName="library_views">
+            <column name="library_application_id" />
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="library_views"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

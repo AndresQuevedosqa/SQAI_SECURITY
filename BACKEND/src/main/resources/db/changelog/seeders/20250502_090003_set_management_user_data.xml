@@ -1,0 +1,307 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="insert-initial-data-test" author="ender.mendez@sqasa.co" runOnChange="true" runAlways="true" dbms="mysql" labels="seed">
+        <comment>Seed default admin user, roles, permissions, organizations, and library assets idempotently for MySQL.</comment>
+
+        <sql>
+            INSERT INTO users (id, username, password, email, account_verified, active)
+            VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12', 'admin', '$2b$10$2XJlawPup7QxNDzEVK/CUeIWp3oPhtLdhVfQLgM5EkiRJcrQPw.OW', 'superadmin@sqasa.co', TRUE, TRUE)
+            ON DUPLICATE KEY UPDATE
+                username = VALUES(username),
+                password = VALUES(password),
+                email = VALUES(email),
+                account_verified = VALUES(account_verified),
+                active = VALUES(active);
+        </sql>
+
+        <sql>
+            INSERT INTO roles (id, name, description)
+            VALUES
+                ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'SUPER-ADMIN', 'Super Administrator'),
+                ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'ADMIN', 'Administrator User'),
+                ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'GERENTE DE SERVICIO', 'Gerente de servicio'),
+                ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'ANALISTA', 'Analista de Prueba'),
+                ('21ad90e1-b8dd-4b4a-86ea-d090efddc75f', 'LIDER DE PRUEBAS', 'Líder de pruebas')
+            ON DUPLICATE KEY UPDATE
+                name = VALUES(name),
+                description = VALUES(description);
+        </sql>
+
+        <sql>
+            INSERT INTO permissions (id, code, name, description)
+            VALUES
+                ('c2eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'USER_READ', 'Read User', 'Permissions to view user information'),
+                ('d3eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'USER_WRITE', 'Write User', 'Permission to create/update user information')
+            ON DUPLICATE KEY UPDATE
+                name = VALUES(name),
+                description = VALUES(description);
+        </sql>
+
+            <!-- FEAT-10: Risk Forecasting Permissions -->
+            <sql>
+                INSERT INTO permissions (id, code, name, description)
+                VALUES
+                    ('f10a0001-0000-0000-0000-000000000001', 'RISK_FORECAST_READ', 'Leer pronóstico de riesgo', 'Permite visualizar el módulo de pronóstico de riesgo'),
+                    ('f10a0001-0000-0000-0000-000000000002', 'RISK_FORECAST_WRITE', 'Gestionar pronóstico de riesgo', 'Permite crear y editar registros en el módulo de pronóstico de riesgo'),
+                    ('f10a0001-0000-0000-0000-000000000003', 'RISK_FORECAST_ADMIN', 'Administrar pronóstico de riesgo', 'Permite administrar configuración avanzada del módulo de pronóstico de riesgo')
+                ON DUPLICATE KEY UPDATE
+                    name = VALUES(name),
+                    description = VALUES(description);
+            </sql>
+
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            VALUES
+                ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'c2eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'),
+                ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'd3eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'c2eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'),
+                ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'd3eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'c2eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'),
+                ('21ad90e1-b8dd-4b4a-86ea-d090efddc75f', 'c2eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'),
+                ('21ad90e1-b8dd-4b4a-86ea-d090efddc75f', 'd3eebc99-9c0b-4ef8-bb6d-6bb9bd380a14')
+            ON DUPLICATE KEY UPDATE
+                permission_id = VALUES(permission_id);
+        </sql>
+
+            <!-- FEAT-10: Asignación de permisos de pronóstico de riesgo a roles principales -->
+            <sql>
+                INSERT INTO role_permissions (role_id, permission_id)
+                VALUES
+                    -- SUPER-ADMIN (todos los permisos)
+                    ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'f10a0001-0000-0000-0000-000000000001'),
+                    ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'f10a0001-0000-0000-0000-000000000002'),
+                    ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'f10a0001-0000-0000-0000-000000000003'),
+                    -- ADMIN (lectura y escritura)
+                    ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f10a0001-0000-0000-0000-000000000001'),
+                    ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f10a0001-0000-0000-0000-000000000002'),
+                    -- ANALISTA (solo lectura)
+                    ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'f10a0001-0000-0000-0000-000000000001'),
+                    -- LIDER DE PRUEBAS (lectura y escritura)
+                    ('21ad90e1-b8dd-4b4a-86ea-d090efddc75f', 'f10a0001-0000-0000-0000-000000000001'),
+                    ('21ad90e1-b8dd-4b4a-86ea-d090efddc75f', 'f10a0001-0000-0000-0000-000000000002')
+                ON DUPLICATE KEY UPDATE
+                    permission_id = VALUES(permission_id);
+            </sql>
+
+        <sql>
+            INSERT INTO user_roles (user_id, role_id)
+            VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11')
+            ON DUPLICATE KEY UPDATE
+                role_id = VALUES(role_id);
+        </sql>
+
+        <sql>
+            INSERT INTO organizations (id, slug, name, description)
+            VALUES
+                ('8932717c-fbac-46a5-835b-507cfca24d1d', 'seguros-mundial', 'Seguros Mundial', 'Seed organization Seguros Mundial'),
+                ('89d15718-aea9-4d08-ae6f-e2c52b626dc9', 'sudameris', 'Sudameris', 'Seed organization Sudameris'),
+                ('49b17507-db82-4fb4-836e-9b6e4a846829', 'corredores-davivienda', 'Corredores Davivienda', 'Seed organization Corredores Davivienda'),
+                ('c8deb705-858e-409c-8949-f893df43de9b', 'colmena', 'Colmena', 'Seed organization Colmena'),
+                ('86319b8d-2011-4dd7-87fe-270546af88ad', 'porvenir', 'Porvenir', 'Seed organization Porvenir'),
+                ('dc2d55b2-7fe0-427a-a011-e1cfcab69b59', 'banco-popular', 'Banco Popular', 'Seed organization Banco Popular'),
+                ('e4c4d000-00f4-4d93-91fc-2f7802287064', 'seguros-alfa', 'Seguros Alfa', 'Seed organization Seguros Alfa'),
+                ('df0b10a0-9474-42c9-abc8-6f68e8983edd', 'coomeva', 'Coomeva', 'Seed organization Coomeva'),
+                ('54a218dd-3f14-438a-b52c-e8a9568d2b78', 'sqa', 'SQA', 'Seed organization SQA')
+            ON DUPLICATE KEY UPDATE
+                slug = VALUES(slug),
+                name = VALUES(name),
+                description = VALUES(description);
+        </sql>
+
+        <sql>
+            INSERT INTO library_applications (id, name, organization_id)
+            VALUES
+                ('aaf9dc19-0f20-4c9d-b2f7-db16f8a900c9', 'ERP Dynamics 365', '8932717c-fbac-46a5-835b-507cfca24d1d'),
+                ('5d33500b-a09e-4fed-bace-6b4c03209c93', 'Todas las de la organización', '8932717c-fbac-46a5-835b-507cfca24d1d'),
+                ('f9b8b6d5-df5e-44b1-b6f5-05d03014ce08', 'ERP Dynamics 365', '89d15718-aea9-4d08-ae6f-e2c52b626dc9'),
+                ('a7515e41-2bcb-4ef7-b54d-115d844ed3f6', 'Todas las de la organización', '89d15718-aea9-4d08-ae6f-e2c52b626dc9'),
+                ('0cfb1a87-7da5-41d3-b1a8-d0f79ed52b56', 'ERP Dynamics 365', '49b17507-db82-4fb4-836e-9b6e4a846829'),
+                ('9d2d80f0-a865-4708-a252-26dccf46db8a', 'Todas las de la organización', '49b17507-db82-4fb4-836e-9b6e4a846829'),
+                ('a31a313a-ff77-4b90-acd9-d38e0c639fc2', 'Odontológico', 'c8deb705-858e-409c-8949-f893df43de9b'),
+                ('03bf22b4-3adb-4d41-828b-0b1ad0d80c95', 'ERP Dynamics 365', 'c8deb705-858e-409c-8949-f893df43de9b'),
+                ('09a3cea3-6824-48a3-a9e7-015b901ea88a', 'Todas las de la organización', 'c8deb705-858e-409c-8949-f893df43de9b'),
+                ('e27f2a2b-fd00-49ca-8af8-72a64fb15bd4', 'SALLY ecommerce', 'df0b10a0-9474-42c9-abc8-6f68e8983edd'),
+                ('15672423-cab3-4737-be31-515ac16451de', 'Todas las de la organización', 'df0b10a0-9474-42c9-abc8-6f68e8983edd'),
+                ('11934b7a-045d-4d6d-90e8-5482b8650f87', 'Odontológico', 'dc2d55b2-7fe0-427a-a011-e1cfcab69b59'),
+                ('7edceb04-5547-4e26-b4b1-2b1072afd009', 'Todas las de la organización', 'dc2d55b2-7fe0-427a-a011-e1cfcab69b59'),
+                ('55ac4160-b43f-4e7f-a2f2-9fc369d0f453', 'Odontológico', 'e4c4d000-00f4-4d93-91fc-2f7802287064'),
+                ('2a0c62e9-8f54-42a8-b271-11cb20fb5637', 'Todas las de la organización', 'e4c4d000-00f4-4d93-91fc-2f7802287064'),
+                ('914cfaa4-ec5b-41ce-92db-af5128326bad', 'Odontológico', '86319b8d-2011-4dd7-87fe-270546af88ad'),
+                ('9a9bdb7f-9528-4cf6-b1f6-d2248fddcf71', 'Todas las de la organización', '86319b8d-2011-4dd7-87fe-270546af88ad'),
+                ('d8ac50a8-c2c6-462a-b652-db785f873318', 'SALLY ecommerce', '54a218dd-3f14-438a-b52c-e8a9568d2b78')
+            ON DUPLICATE KEY UPDATE
+                name = VALUES(name),
+                organization_id = VALUES(organization_id);
+        </sql>
+
+        <sql>
+            INSERT INTO library_views (id, name, library_application_id)
+            VALUES
+                ('5c74a06c-9f77-4213-8883-424b257b0132', 'Login', 'aaf9dc19-0f20-4c9d-b2f7-db16f8a900c9'),
+                ('505faa0e-f395-4056-bdd6-6a1febcb132c', 'Home', 'aaf9dc19-0f20-4c9d-b2f7-db16f8a900c9'),
+                ('924df698-8159-4962-97c3-3b811b1a4735', 'PageOperación 1', 'aaf9dc19-0f20-4c9d-b2f7-db16f8a900c9'),
+                ('a3120b4b-5774-4a1c-8bee-ba81510247d6', 'PageOperación 2', 'aaf9dc19-0f20-4c9d-b2f7-db16f8a900c9'),
+                ('e3cfcbc1-e315-4fa2-b9d8-abb803ffa128', 'Login', '5d33500b-a09e-4fed-bace-6b4c03209c93'),
+                ('e5958c16-bae2-4217-a376-33a05e5ebd50', 'Home', '5d33500b-a09e-4fed-bace-6b4c03209c93'),
+                ('3a83e170-7e8f-4d2d-8d5d-90fcceb16322', 'PageOperación 1', '5d33500b-a09e-4fed-bace-6b4c03209c93'),
+                ('886dbaf6-d70f-4c36-b2b1-418d6c0d3dfe', 'PageOperación 2', '5d33500b-a09e-4fed-bace-6b4c03209c93'),
+                ('ab0e9f55-b2d8-4459-b993-4e83a3b4c8f0', 'Login', 'f9b8b6d5-df5e-44b1-b6f5-05d03014ce08'),
+                ('80d4b70e-55ef-4e83-a3cf-262674b38f42', 'Home', 'f9b8b6d5-df5e-44b1-b6f5-05d03014ce08'),
+                ('0c0a1575-2d44-4768-b5d1-f926a908dec8', 'PageOperación 1', 'f9b8b6d5-df5e-44b1-b6f5-05d03014ce08'),
+                ('c3783d5e-95b7-4b9d-b7ee-cdaf06b37057', 'PageOperación 2', 'f9b8b6d5-df5e-44b1-b6f5-05d03014ce08'),
+                ('408d7ec4-e0ff-431e-8a25-87287fc1f48b', 'Login', 'a7515e41-2bcb-4ef7-b54d-115d844ed3f6'),
+                ('740f33b7-5ba2-4eac-84c2-c9e70baae84c', 'Home', 'a7515e41-2bcb-4ef7-b54d-115d844ed3f6'),
+                ('f90bd987-a67e-483b-966d-cf95602c5a2a', 'PageOperación 1', 'a7515e41-2bcb-4ef7-b54d-115d844ed3f6'),
+                ('d50171f7-0453-47b0-b066-ce518f400c58', 'PageOperación 2', 'a7515e41-2bcb-4ef7-b54d-115d844ed3f6'),
+                ('c2e9e301-46a9-4a53-a7c1-3c4bfb892995', 'Login', '0cfb1a87-7da5-41d3-b1a8-d0f79ed52b56'),
+                ('dd4d8a8c-a31d-45e2-8e77-e9df69ab55f5', 'Home', '0cfb1a87-7da5-41d3-b1a8-d0f79ed52b56'),
+                ('13c64136-fdab-4ea3-9f47-a2ca801cf657', 'PageOperación 1', '0cfb1a87-7da5-41d3-b1a8-d0f79ed52b56'),
+                ('22d2fa04-10bf-454d-9e21-5c1106a92d3d', 'PageOperación 2', '0cfb1a87-7da5-41d3-b1a8-d0f79ed52b56'),
+                ('152046be-c321-4b00-a6b6-495b06f76682', 'Login', '9d2d80f0-a865-4708-a252-26dccf46db8a'),
+                ('b2bbe79b-2524-46c7-971f-05ca1c83e4c9', 'Home', '9d2d80f0-a865-4708-a252-26dccf46db8a'),
+                ('6fdaf11e-01ff-468e-b567-9af6827abd8f', 'PageOperación 1', '9d2d80f0-a865-4708-a252-26dccf46db8a'),
+                ('fb7e52ec-302a-43c3-a1fa-5055e9c12eaf', 'PageOperación 2', '9d2d80f0-a865-4708-a252-26dccf46db8a'),
+                ('f2ef58a8-7b12-4778-9f21-c9b24d3e9690', 'Login', 'a31a313a-ff77-4b90-acd9-d38e0c639fc2'),
+                ('ea4e4747-736c-4e05-be3d-c50056eccc4e', 'Home', 'a31a313a-ff77-4b90-acd9-d38e0c639fc2'),
+                ('3fe6996c-33c6-4364-ba88-b97a9f21ea9d', 'PageOperación 1', 'a31a313a-ff77-4b90-acd9-d38e0c639fc2'),
+                ('9d3e6e12-d9be-40d1-a16b-24fc99953964', 'PageOperación 2', 'a31a313a-ff77-4b90-acd9-d38e0c639fc2'),
+                ('dabc22ec-e372-4c7c-92e0-0eaf23297882', 'Login', '03bf22b4-3adb-4d41-828b-0b1ad0d80c95'),
+                ('a00b7563-adc2-43c0-9958-0a3d739a2c3d', 'Home', '03bf22b4-3adb-4d41-828b-0b1ad0d80c95'),
+                ('86b40bf4-a056-483f-916f-7af501a39b8e', 'PageOperación 1', '03bf22b4-3adb-4d41-828b-0b1ad0d80c95'),
+                ('d63f94ea-c643-489c-9cb8-f449c8064715', 'PageOperación 2', '03bf22b4-3adb-4d41-828b-0b1ad0d80c95'),
+                ('9e2c4ae0-cc72-4d90-a252-60cb644ab185', 'Login', '09a3cea3-6824-48a3-a9e7-015b901ea88a'),
+                ('d6f8399d-c4f8-4a27-9026-e1efa18cc400', 'Home', '09a3cea3-6824-48a3-a9e7-015b901ea88a'),
+                ('c574e8cf-dd96-4c77-a216-963242ceaee1', 'PageOperación 1', '09a3cea3-6824-48a3-a9e7-015b901ea88a'),
+                ('984c21f4-3de8-4ba3-af8f-aa5e38c6726f', 'PageOperación 2', '09a3cea3-6824-48a3-a9e7-015b901ea88a'),
+                ('1e8dc6b8-3017-475d-aa22-a6862a22205d', 'Login', 'e27f2a2b-fd00-49ca-8af8-72a64fb15bd4'),
+                ('2e307d62-6282-4e31-83b0-81e3cf5ff612', 'Home', 'e27f2a2b-fd00-49ca-8af8-72a64fb15bd4'),
+                ('88c4b41d-b29b-434c-8e59-e458c77db5be', 'PageOperación 1', 'e27f2a2b-fd00-49ca-8af8-72a64fb15bd4'),
+                ('9b6a304c-a4ee-47d7-baba-deabf5f5d159', 'PageOperación 2', 'e27f2a2b-fd00-49ca-8af8-72a64fb15bd4'),
+                ('24e2f621-82f2-47ee-a34c-f1774e03ce50', 'Login', '15672423-cab3-4737-be31-515ac16451de'),
+                ('ba0cef3e-7bb9-4a1d-b2f3-5fbd34013eab', 'Home', '15672423-cab3-4737-be31-515ac16451de'),
+                ('0ab855cc-94fa-4130-85fa-562807639e11', 'PageOperación 1', '15672423-cab3-4737-be31-515ac16451de'),
+                ('c0ccd73d-951e-4e37-9efa-70cf3ee39b0c', 'PageOperación 2', '15672423-cab3-4737-be31-515ac16451de'),
+                ('a8dc066c-adfc-484b-a9ae-3da46f992c04', 'Login', '11934b7a-045d-4d6d-90e8-5482b8650f87'),
+                ('ad6f28a2-1497-416d-9932-f91d9076a046', 'Home', '11934b7a-045d-4d6d-90e8-5482b8650f87'),
+                ('c14e9ca6-58f9-47e9-b276-05ae5d7c83d9', 'PageOperación 1', '11934b7a-045d-4d6d-90e8-5482b8650f87'),
+                ('a4db0379-964c-443b-8ffd-be76eadcf50b', 'PageOperación 2', '11934b7a-045d-4d6d-90e8-5482b8650f87'),
+                ('c2512215-b678-4bd7-b595-14038800e573', 'Login', '7edceb04-5547-4e26-b4b1-2b1072afd009'),
+                ('5bf4e294-f1e0-4b25-ae41-2eda1c607468', 'Home', '7edceb04-5547-4e26-b4b1-2b1072afd009'),
+                ('9ad5c320-47c5-40b1-a940-ccac28a3867b', 'PageOperación 1', '7edceb04-5547-4e26-b4b1-2b1072afd009'),
+                ('d951dfb7-51cb-4227-b84f-14b4812a47f7', 'PageOperación 2', '7edceb04-5547-4e26-b4b1-2b1072afd009'),
+                ('7883ed9d-e0a9-4256-9896-35ed14fd041e', 'Login', '55ac4160-b43f-4e7f-a2f2-9fc369d0f453'),
+                ('a000dc11-7f5d-4387-b973-5f66b13090bd', 'Home', '55ac4160-b43f-4e7f-a2f2-9fc369d0f453'),
+                ('6fe19fa2-d52d-4492-ba38-95c6f3a8cc8e', 'PageOperación 1', '55ac4160-b43f-4e7f-a2f2-9fc369d0f453'),
+                ('1ae4375a-b614-481a-bedb-98e0976838a4', 'PageOperación 2', '55ac4160-b43f-4e7f-a2f2-9fc369d0f453'),
+                ('3c01f92b-2a22-4500-ab81-5e6b5e5b784d', 'Login', '2a0c62e9-8f54-42a8-b271-11cb20fb5637'),
+                ('3c99d404-61b8-4d3f-a937-e14453d51025', 'Home', '2a0c62e9-8f54-42a8-b271-11cb20fb5637'),
+                ('24c80dc4-6fb4-4114-8481-8797c8bdb9aa', 'PageOperación 1', '2a0c62e9-8f54-42a8-b271-11cb20fb5637'),
+                ('21459a62-b84b-4042-b44c-8276e09cacd5', 'PageOperación 2', '2a0c62e9-8f54-42a8-b271-11cb20fb5637'),
+                ('062f875e-c5a2-4df3-b3eb-9a9c168b529d', 'Login', '914cfaa4-ec5b-41ce-92db-af5128326bad'),
+                ('ffb213cb-457b-4938-b507-a3b4a4f12ba0', 'Home', '914cfaa4-ec5b-41ce-92db-af5128326bad'),
+                ('374876c4-932c-43ad-9be1-a822b61056a9', 'PageOperación 1', '914cfaa4-ec5b-41ce-92db-af5128326bad'),
+                ('5336d364-154f-45a9-8c36-1826ddd8ffe2', 'PageOperación 2', '914cfaa4-ec5b-41ce-92db-af5128326bad'),
+                ('cb6e215e-be6d-4b3d-913e-a424f095ee93', 'Login', '9a9bdb7f-9528-4cf6-b1f6-d2248fddcf71'),
+                ('034ffdcc-f997-421f-aabd-48dc4e5eee23', 'Home', '9a9bdb7f-9528-4cf6-b1f6-d2248fddcf71'),
+                ('d418d409-8e75-4a4f-aa5e-79904b63ebbb', 'PageOperación 1', '9a9bdb7f-9528-4cf6-b1f6-d2248fddcf71'),
+                ('51d0279f-66e8-43ef-8dcf-90037f1238cb', 'PageOperación 2', '9a9bdb7f-9528-4cf6-b1f6-d2248fddcf71'),
+                ('a99af6f8-9213-4fdb-8b8d-e65694d9dcc6', 'Login', 'd8ac50a8-c2c6-462a-b652-db785f873318'),
+                ('a12035c5-433d-47fe-8ca1-062d3e830298', 'Home', 'd8ac50a8-c2c6-462a-b652-db785f873318'),
+                ('d88668f3-7f72-48f0-b9b5-804f29267498', 'PageOperación 1', 'd8ac50a8-c2c6-462a-b652-db785f873318'),
+                ('92d3e0b2-baac-4ab6-b0d9-b76bb12a30fe', 'PageOperación 2', 'd8ac50a8-c2c6-462a-b652-db785f873318')
+            ON DUPLICATE KEY UPDATE
+                name = VALUES(name),
+                library_application_id = VALUES(library_application_id);
+        </sql>
+
+        <sql>
+            INSERT INTO users (id, username, password, email)
+            VALUES
+                ('aa3ed15b-1643-492e-9c70-8026031bb8ab', 'fausto.lopez', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'fausto.lopez@demo.sqai.co'),
+                ('b53bb6de-83d0-4fc7-b96e-85a5a383dc70', 'laura.delaossa', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'laura.delaossa@demo.sqai.co'),
+                ('c596e2cf-364a-49c6-8e89-0b5d4a190b7f', 'andres.castillo', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'andres.castillo@demo.sqai.co'),
+                ('043ad2b8-6458-4a6b-8cb7-078e24fd8017', 'edison.villegas', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'edison.villegas@demo.sqai.co'),
+                ('51459de6-eba4-4eba-bce0-fb38729e4dcd', 'oscar.lopez', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'oscar.lopez@demo.sqai.co'),
+                ('75d30d58-c4e9-4108-8e36-91af3ac54562', 'diego.martinez', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'diego.martinez@demo.sqai.co'),
+                ('abdc0688-da44-4e6f-97b3-658e4747f47b', 'juan.agudelo', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'juan.agudelo@demo.sqai.co'),
+                ('f53c05a8-1625-4bd4-a313-4204aba4779a', 'lina.capera', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'lina.capera@demo.sqai.co'),
+                ('79bc0dd6-73ec-4d24-bfe6-6060ce1819cd', 'gladys.villamizar', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'gladys.villamizar@demo.sqai.co'),
+                ('23c24119-48c3-4375-9036-8c008a423797', 'angie.corredor', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'angie.corredor@demo.sqai.co'),
+                ('da382f28-7f67-4661-8269-c071059672c2', 'daniela.moreno', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'daniela.moreno@demo.sqai.co'),
+                ('2118fb1b-e8fc-4b49-8049-3668b1093c24', 'orlando.romero', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'orlando.romero@demo.sqai.co'),
+                ('561ed6a6-18d7-4200-8494-016674eceabf', 'william.mejia', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'william.mejia@demo.sqai.co'),
+                ('97a5fbc2-a2dc-47ce-9c07-cf7b824493f6', 'sergio.giraldo', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'sergio.giraldo@demo.sqai.co'),
+                ('bba64c87-c2a7-491b-a70b-0b323beac9f0', 'andres.altamiranda', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'andres.altamiranda@demo.sqai.co'),
+                ('6ec5ae95-b923-472f-b44b-b7a3cc5cb582', 'celeny.oquendo', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'celeny.oquendo@demo.sqai.co'),
+                ('badcddf3-4aef-4b76-9f2f-6fc0d251ffc9', 'carlos.jimenez', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'carlos.jimenez@demo.sqai.co'),
+                ('1f28451d-ef87-4cd0-b5a5-53a3e8881b75', 'mayra.arias', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'mayra.arias@demo.sqai.co'),
+                ('aa2c544b-fa2c-4195-9703-1a92c8cec9d3', 'lorena.garibello', '$2y$10$38T7/WL.2aBAZ4elMtN31uwW.6SWdBKCBTXNSSwbwmv1.vOvcUvo2', 'lorena.garibello@demo.sqai.co')
+            ON DUPLICATE KEY UPDATE
+                username = VALUES(username),
+                password = VALUES(password),
+                email = VALUES(email);
+        </sql>
+
+        <sql>
+            INSERT INTO user_roles (user_id, role_id)
+            VALUES
+                ('aa3ed15b-1643-492e-9c70-8026031bb8ab', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('b53bb6de-83d0-4fc7-b96e-85a5a383dc70', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('c596e2cf-364a-49c6-8e89-0b5d4a190b7f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('043ad2b8-6458-4a6b-8cb7-078e24fd8017', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('51459de6-eba4-4eba-bce0-fb38729e4dcd', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('75d30d58-c4e9-4108-8e36-91af3ac54562', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('abdc0688-da44-4e6f-97b3-658e4747f47b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('f53c05a8-1625-4bd4-a313-4204aba4779a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('79bc0dd6-73ec-4d24-bfe6-6060ce1819cd', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('23c24119-48c3-4375-9036-8c008a423797', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('da382f28-7f67-4661-8269-c071059672c2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('2118fb1b-e8fc-4b49-8049-3668b1093c24', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('561ed6a6-18d7-4200-8494-016674eceabf', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('97a5fbc2-a2dc-47ce-9c07-cf7b824493f6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('bba64c87-c2a7-491b-a70b-0b323beac9f0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+                ('6ec5ae95-b923-472f-b44b-b7a3cc5cb582', '21ad90e1-b8dd-4b4a-86ea-d090efddc75f'),
+                ('badcddf3-4aef-4b76-9f2f-6fc0d251ffc9', '21ad90e1-b8dd-4b4a-86ea-d090efddc75f'),
+                ('1f28451d-ef87-4cd0-b5a5-53a3e8881b75', '21ad90e1-b8dd-4b4a-86ea-d090efddc75f'),
+                ('aa2c544b-fa2c-4195-9703-1a92c8cec9d3', '21ad90e1-b8dd-4b4a-86ea-d090efddc75f')
+            ON DUPLICATE KEY UPDATE
+                role_id = VALUES(role_id);
+        </sql>
+
+        <sql>
+            INSERT INTO user_organizations (id, user_id, organization_id, is_default, created_at, updated_at)
+            VALUES
+                ('cd361b92-9f7b-43b4-aac9-5a25e3a661a0', 'aa3ed15b-1643-492e-9c70-8026031bb8ab', '8932717c-fbac-46a5-835b-507cfca24d1d', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('1ee16849-349b-424f-9f5e-7a9fc225aa1f', 'b53bb6de-83d0-4fc7-b96e-85a5a383dc70', '8932717c-fbac-46a5-835b-507cfca24d1d', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('4e748ca9-e2f6-4b01-8679-fa7b0974f92a', 'c596e2cf-364a-49c6-8e89-0b5d4a190b7f', '8932717c-fbac-46a5-835b-507cfca24d1d', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('27fe3ed2-4c33-4970-998f-48fa57c2dd46', '043ad2b8-6458-4a6b-8cb7-078e24fd8017', '8932717c-fbac-46a5-835b-507cfca24d1d', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('8cfe9d5e-28fa-4982-a192-30f0055b24d3', '51459de6-eba4-4eba-bce0-fb38729e4dcd', '89d15718-aea9-4d08-ae6f-e2c52b626dc9', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('e3580e09-f90c-47b4-aa0f-f691c62cb96d', '75d30d58-c4e9-4108-8e36-91af3ac54562', '49b17507-db82-4fb4-836e-9b6e4a846829', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('7c690fe8-5e15-40a7-878f-5a4481416f92', 'abdc0688-da44-4e6f-97b3-658e4747f47b', 'c8deb705-858e-409c-8949-f893df43de9b', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('688fe6c0-1374-426f-a93d-3ec976d694cd', 'f53c05a8-1625-4bd4-a313-4204aba4779a', 'c8deb705-858e-409c-8949-f893df43de9b', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('5a3f68ac-125f-475e-af57-409eac5f2842', '79bc0dd6-73ec-4d24-bfe6-6060ce1819cd', '86319b8d-2011-4dd7-87fe-270546af88ad', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('e6ed63f0-0c78-4db9-9a22-17f1e22010b3', '23c24119-48c3-4375-9036-8c008a423797', 'dc2d55b2-7fe0-427a-a011-e1cfcab69b59', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('80374741-dc55-4a49-94ef-8bf1f56daf86', 'da382f28-7f67-4661-8269-c071059672c2', 'e4c4d000-00f4-4d93-91fc-2f7802287064', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('04640312-dae7-43f0-985f-0d9ef4392f2a', '2118fb1b-e8fc-4b49-8049-3668b1093c24', 'e4c4d000-00f4-4d93-91fc-2f7802287064', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('3efdb6c8-4884-4ec5-81d8-77b94ea4ffb5', '561ed6a6-18d7-4200-8494-016674eceabf', 'e4c4d000-00f4-4d93-91fc-2f7802287064', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b12f85ed-af24-47b1-95d6-d30bdde95fa3', '97a5fbc2-a2dc-47ce-9c07-cf7b824493f6', 'df0b10a0-9474-42c9-abc8-6f68e8983edd', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('10040ebf-e4d4-467f-baa0-6f688983df60', 'bba64c87-c2a7-491b-a70b-0b323beac9f0', '54a218dd-3f14-438a-b52c-e8a9568d2b78', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('1808214e-a47f-4e71-82ef-f990c5abe2c9', '6ec5ae95-b923-472f-b44b-b7a3cc5cb582', '8932717c-fbac-46a5-835b-507cfca24d1d', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('09abe476-9e90-4a81-a105-92380003d44f', '6ec5ae95-b923-472f-b44b-b7a3cc5cb582', '89d15718-aea9-4d08-ae6f-e2c52b626dc9', FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('1558f14a-c09d-4006-b136-f0dea531ed3e', 'badcddf3-4aef-4b76-9f2f-6fc0d251ffc9', 'c8deb705-858e-409c-8949-f893df43de9b', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('4e575769-68d4-4b19-8d3a-da2a5d0c8ccf', '1f28451d-ef87-4cd0-b5a5-53a3e8881b75', 'dc2d55b2-7fe0-427a-a011-e1cfcab69b59', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('b01a8832-b841-432b-aa97-9a7667f969a2', '1f28451d-ef87-4cd0-b5a5-53a3e8881b75', 'df0b10a0-9474-42c9-abc8-6f68e8983edd', FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('6a1784fe-bb03-4468-9dcc-f4b1ac693e76', '1f28451d-ef87-4cd0-b5a5-53a3e8881b75', 'e4c4d000-00f4-4d93-91fc-2f7802287064', FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('fd13dd24-e97c-4cc2-a829-d7156b83a521', 'aa2c544b-fa2c-4195-9703-1a92c8cec9d3', '49b17507-db82-4fb4-836e-9b6e4a846829', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                ('dfa676ae-450a-4659-aec0-3daebb4db164', 'aa2c544b-fa2c-4195-9703-1a92c8cec9d3', '86319b8d-2011-4dd7-87fe-270546af88ad', FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON DUPLICATE KEY UPDATE
+                is_default = VALUES(is_default),
+                deleted_at = NULL,
+                updated_at = CURRENT_TIMESTAMP;
+        </sql>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    
+    <changeSet id="add-filter-permissions-to-roles" author="system">
+        <comment>Asignar permisos de BusinessSector, TestStandardTransversal, TestType, Service y FILTER_INDEX a Super Admin, Test Leader y Test Analyst</comment>
+        
+        
+        <sql dbms="mysql">
+            
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_DELETE';
+            
+            
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_DELETE';
+            
+            
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'TEST_TYPE_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'TEST_TYPE_FILTERS_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'TEST_TYPE_FILTERS_EDIT';
+        </sql>
+        
+        
+        
+        <sql>
+            
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_DELETE';
+            
+            
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_DELETE';
+            
+            
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'TEST_TYPE_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'TEST_TYPE_FILTERS_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'TEST_TYPE_FILTERS_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'TEST_TYPE_FILTERS_DELETE';
+            
+            
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'SERVICE_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'SERVICE_FILTERS_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'SERVICE_FILTERS_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'SERVICE_FILTERS_DELETE';
+            
+            
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'FILTER_INDEX';
+        </sql>
+        
+        
+        
+        <sql>
+            
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'ECONOMIC_SECTOR_FILTERS_DELETE';
+            
+            
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'STANDARD_TEST_FILTERS_DELETE';
+            
+            
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'TEST_TYPE_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'TEST_TYPE_FILTERS_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'TEST_TYPE_FILTERS_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'TEST_TYPE_FILTERS_DELETE';
+            
+            
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'SERVICE_FILTERS_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'SERVICE_FILTERS_CREATE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'SERVICE_FILTERS_EDIT';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'SERVICE_FILTERS_DELETE';
+            
+            
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'FILTER_INDEX';
+        </sql>
+        
+        
+        <rollback>
+            <sql>
+                DELETE FROM role_permissions 
+                WHERE role_id IN (
+                    'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+                    'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14',
+                    '21ad90e1-b8dd-4b4a-86ea-d090efddc75f'
+                )
+                AND permission_id IN (
+                    SELECT id FROM permissions WHERE code IN (
+                        'ECONOMIC_SECTOR_FILTERS_INDEX',
+                        'ECONOMIC_SECTOR_FILTERS_CREATE',
+                        'ECONOMIC_SECTOR_FILTERS_EDIT',
+                        'ECONOMIC_SECTOR_FILTERS_DELETE',
+                        'STANDARD_TEST_FILTERS_INDEX',
+                        'STANDARD_TEST_FILTERS_CREATE',
+                        'STANDARD_TEST_FILTERS_EDIT',
+                        'STANDARD_TEST_FILTERS_DELETE',
+                        'TEST_TYPE_FILTERS_INDEX',
+                        'TEST_TYPE_FILTERS_CREATE',
+                        'TEST_TYPE_FILTERS_EDIT',
+                        'TEST_TYPE_FILTERS_DELETE',
+                        'SERVICE_FILTERS_INDEX',
+                        'SERVICE_FILTERS_CREATE',
+                        'SERVICE_FILTERS_EDIT',
+                        'SERVICE_FILTERS_DELETE',
+                        'FILTER_INDEX'
+                    )
+                );
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

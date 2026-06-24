@@ -1,0 +1,667 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260420-100000-create-performance-module-tables" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="performance_script"/>
+            </not>
+        </preConditions>
+
+        <!-- Collections -->
+        <createTable tableName="performance_collection">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="sort_order" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(30)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <!-- Environments -->
+        <createTable tableName="performance_environment">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="is_default" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <createTable tableName="performance_environment_variable">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="environment_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="variable_key" type="VARCHAR(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="variable_value" type="TEXT"/>
+            <column name="variable_type" type="VARCHAR(30)" defaultValue="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_secret" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <!-- Scripts -->
+        <createTable tableName="performance_script">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="collection_id" type="CHAR(36)"/>
+            <column name="environment_id" type="CHAR(36)"/>
+            <column name="name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="script_type" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="http_method" type="VARCHAR(10)"/>
+            <column name="base_url" type="VARCHAR(1024)"/>
+            <column name="status" type="VARCHAR(30)" defaultValue="DRAFT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="test_mode" type="VARCHAR(30)"/>
+            <column name="version" type="INT" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+            <column name="archived" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <createTable tableName="performance_script_auth">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="script_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="auth_type" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="header_name" type="VARCHAR(100)"/>
+            <column name="auth_value_encrypted" type="LONGTEXT"/>
+            <column name="metadata_json" type="JSON"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <createTable tableName="performance_script_proxy">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="script_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="enabled" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="protocol" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="host" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="port" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="username" type="VARCHAR(255)"/>
+            <column name="password_encrypted" type="LONGTEXT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <createTable tableName="performance_script_http_config">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="script_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="timeout_ms" type="INT" defaultValueNumeric="30000">
+                <constraints nullable="false"/>
+            </column>
+            <column name="follow_redirects" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ssl_verify" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="keep_alive" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <createTable tableName="performance_script_step">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="script_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="step_order" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="http_method" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="path" type="VARCHAR(1024)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="headers_json" type="JSON"/>
+            <column name="query_params_json" type="JSON"/>
+            <column name="path_params_json" type="JSON"/>
+            <column name="body_type" type="VARCHAR(30)"/>
+            <column name="body" type="LONGTEXT"/>
+            <column name="pre_script" type="LONGTEXT"/>
+            <column name="post_script" type="LONGTEXT"/>
+            <column name="enabled" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <createTable tableName="performance_script_step_auth">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="step_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="auth_type" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="header_name" type="VARCHAR(100)"/>
+            <column name="auth_value_encrypted" type="LONGTEXT"/>
+            <column name="metadata_json" type="JSON"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <createTable tableName="performance_script_extractor">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="step_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="extractor_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="variable_name" type="VARCHAR(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_path" type="VARCHAR(512)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_global" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <createTable tableName="performance_script_assertion">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="step_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="assertion_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target_path" type="VARCHAR(512)"/>
+            <column name="comparator" type="VARCHAR(30)"/>
+            <column name="expected_value" type="VARCHAR(512)"/>
+            <column name="enabled" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <createTable tableName="performance_script_pre_script">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="script_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="language" type="VARCHAR(20)" defaultValue="javascript">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="LONGTEXT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <createTable tableName="performance_script_post_script">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="script_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="language" type="VARCHAR(20)" defaultValue="javascript">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="LONGTEXT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <!-- Secrets and executions -->
+        <createTable tableName="performance_secret">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="alias" type="VARCHAR(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(255)"/>
+            <column name="secret_type" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="secret_value_encrypted" type="LONGTEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP"/>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <createTable tableName="performance_execution">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="script_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="environment_id" type="CHAR(36)"/>
+            <column name="status" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="execution_mode" type="VARCHAR(30)"/>
+            <column name="label" type="VARCHAR(255)"/>
+            <column name="started_at" type="TIMESTAMP"/>
+            <column name="ended_at" type="TIMESTAMP"/>
+            <column name="total_requests" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_errors" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="avg_response_time_ms" type="BIGINT"/>
+            <column name="p95_response_time_ms" type="BIGINT"/>
+            <column name="p99_response_time_ms" type="BIGINT"/>
+            <column name="is_saved" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="updated_by" type="CHAR(36)"/>
+        </createTable>
+
+        <createTable tableName="performance_execution_result">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="execution_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="step_id" type="CHAR(36)"/>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="request_index" type="INT"/>
+            <column name="request_name" type="VARCHAR(255)"/>
+            <column name="http_method" type="VARCHAR(10)"/>
+            <column name="status_code" type="INT"/>
+            <column name="response_time_ms" type="BIGINT"/>
+            <column name="success" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="error_type" type="VARCHAR(50)"/>
+            <column name="error_message" type="TEXT"/>
+            <column name="response_headers_json" type="JSON"/>
+            <column name="response_body" type="LONGTEXT"/>
+            <column name="assertion_results_json" type="JSON"/>
+            <column name="started_at" type="TIMESTAMP"/>
+            <column name="ended_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="performance_execution_jmeter_export">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="execution_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="jmx_content" type="LONGTEXT"/>
+            <column name="jmx_file_path" type="VARCHAR(1024)"/>
+            <column name="exported_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)"/>
+        </createTable>
+
+        <!-- Unique constraints -->
+        <addUniqueConstraint tableName="performance_collection" columnNames="organization_id,name" constraintName="uq_perf_collection_org_name"/>
+        <addUniqueConstraint tableName="performance_environment" columnNames="organization_id,name" constraintName="uq_perf_environment_org_name"/>
+        <addUniqueConstraint tableName="performance_environment_variable" columnNames="environment_id,variable_key" constraintName="uq_perf_env_var_env_key"/>
+        <addUniqueConstraint tableName="performance_script_auth" columnNames="script_id" constraintName="uq_perf_script_auth_script"/>
+        <addUniqueConstraint tableName="performance_script_proxy" columnNames="script_id" constraintName="uq_perf_script_proxy_script"/>
+        <addUniqueConstraint tableName="performance_script_http_config" columnNames="script_id" constraintName="uq_perf_script_httpcfg_script"/>
+        <addUniqueConstraint tableName="performance_script_step_auth" columnNames="step_id" constraintName="uq_perf_step_auth_step"/>
+        <addUniqueConstraint tableName="performance_secret" columnNames="organization_id,alias" constraintName="uq_perf_secret_org_alias"/>
+
+        <!-- Foreign keys -->
+        <addForeignKeyConstraint constraintName="fk_perf_collection_org" baseTableName="performance_collection" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_environment_org" baseTableName="performance_environment" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_env_var_env" baseTableName="performance_environment_variable" baseColumnNames="environment_id" referencedTableName="performance_environment" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_env_var_org" baseTableName="performance_environment_variable" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint constraintName="fk_perf_script_org" baseTableName="performance_script" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_script_collection" baseTableName="performance_script" baseColumnNames="collection_id" referencedTableName="performance_collection" referencedColumnNames="id" onDelete="SET NULL" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_script_env" baseTableName="performance_script" baseColumnNames="environment_id" referencedTableName="performance_environment" referencedColumnNames="id" onDelete="SET NULL" onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint constraintName="fk_perf_script_auth_script" baseTableName="performance_script_auth" baseColumnNames="script_id" referencedTableName="performance_script" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_script_auth_org" baseTableName="performance_script_auth" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint constraintName="fk_perf_script_proxy_script" baseTableName="performance_script_proxy" baseColumnNames="script_id" referencedTableName="performance_script" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_script_proxy_org" baseTableName="performance_script_proxy" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint constraintName="fk_perf_script_httpcfg_script" baseTableName="performance_script_http_config" baseColumnNames="script_id" referencedTableName="performance_script" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_script_httpcfg_org" baseTableName="performance_script_http_config" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint constraintName="fk_perf_step_script" baseTableName="performance_script_step" baseColumnNames="script_id" referencedTableName="performance_script" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_step_org" baseTableName="performance_script_step" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint constraintName="fk_perf_step_auth_step" baseTableName="performance_script_step_auth" baseColumnNames="step_id" referencedTableName="performance_script_step" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_step_auth_org" baseTableName="performance_script_step_auth" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint constraintName="fk_perf_extractor_step" baseTableName="performance_script_extractor" baseColumnNames="step_id" referencedTableName="performance_script_step" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_extractor_org" baseTableName="performance_script_extractor" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint constraintName="fk_perf_assertion_step" baseTableName="performance_script_assertion" baseColumnNames="step_id" referencedTableName="performance_script_step" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_assertion_org" baseTableName="performance_script_assertion" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint constraintName="fk_perf_pre_script_script" baseTableName="performance_script_pre_script" baseColumnNames="script_id" referencedTableName="performance_script" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_pre_script_org" baseTableName="performance_script_pre_script" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint constraintName="fk_perf_post_script_script" baseTableName="performance_script_post_script" baseColumnNames="script_id" referencedTableName="performance_script" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_post_script_org" baseTableName="performance_script_post_script" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint constraintName="fk_perf_secret_org" baseTableName="performance_secret" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint constraintName="fk_perf_execution_script" baseTableName="performance_execution" baseColumnNames="script_id" referencedTableName="performance_script" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_execution_org" baseTableName="performance_execution" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_execution_env" baseTableName="performance_execution" baseColumnNames="environment_id" referencedTableName="performance_environment" referencedColumnNames="id" onDelete="SET NULL" onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint constraintName="fk_perf_exec_result_exec" baseTableName="performance_execution_result" baseColumnNames="execution_id" referencedTableName="performance_execution" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_exec_result_step" baseTableName="performance_execution_result" baseColumnNames="step_id" referencedTableName="performance_script_step" referencedColumnNames="id" onDelete="SET NULL" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_exec_result_org" baseTableName="performance_execution_result" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint constraintName="fk_perf_jmeter_export_exec" baseTableName="performance_execution_jmeter_export" baseColumnNames="execution_id" referencedTableName="performance_execution" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint constraintName="fk_perf_jmeter_export_org" baseTableName="performance_execution_jmeter_export" baseColumnNames="organization_id" referencedTableName="organizations" referencedColumnNames="id" onDelete="CASCADE" onUpdate="NO ACTION"/>
+
+        <!-- Indexes -->
+        <createIndex tableName="performance_collection" indexName="idx_perf_collection_org">
+            <column name="organization_id"/>
+        </createIndex>
+
+        <createIndex tableName="performance_environment" indexName="idx_perf_environment_org">
+            <column name="organization_id"/>
+        </createIndex>
+
+        <createIndex tableName="performance_environment_variable" indexName="idx_perf_env_var_env">
+            <column name="environment_id"/>
+        </createIndex>
+
+        <createIndex tableName="performance_script" indexName="idx_perf_script_org">
+            <column name="organization_id"/>
+        </createIndex>
+        <createIndex tableName="performance_script" indexName="idx_perf_script_collection">
+            <column name="collection_id"/>
+        </createIndex>
+        <createIndex tableName="performance_script" indexName="idx_perf_script_status">
+            <column name="status"/>
+        </createIndex>
+
+        <createIndex tableName="performance_script_step" indexName="idx_perf_step_script">
+            <column name="script_id"/>
+        </createIndex>
+        <createIndex tableName="performance_script_step" indexName="idx_perf_step_script_order">
+            <column name="script_id"/>
+            <column name="step_order"/>
+        </createIndex>
+
+        <createIndex tableName="performance_execution" indexName="idx_perf_execution_script">
+            <column name="script_id"/>
+        </createIndex>
+        <createIndex tableName="performance_execution" indexName="idx_perf_execution_status">
+            <column name="status"/>
+        </createIndex>
+        <createIndex tableName="performance_execution" indexName="idx_perf_execution_saved">
+            <column name="is_saved"/>
+        </createIndex>
+
+        <createIndex tableName="performance_execution_result" indexName="idx_perf_exec_result_exec">
+            <column name="execution_id"/>
+        </createIndex>
+        <createIndex tableName="performance_execution_result" indexName="idx_perf_exec_result_step">
+            <column name="step_id"/>
+        </createIndex>
+
+        <createIndex tableName="performance_execution_jmeter_export" indexName="idx_perf_jmeter_export_exec">
+            <column name="execution_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="performance_execution_jmeter_export"/>
+            <dropTable tableName="performance_execution_result"/>
+            <dropTable tableName="performance_execution"/>
+            <dropTable tableName="performance_secret"/>
+            <dropTable tableName="performance_script_post_script"/>
+            <dropTable tableName="performance_script_pre_script"/>
+            <dropTable tableName="performance_script_assertion"/>
+            <dropTable tableName="performance_script_extractor"/>
+            <dropTable tableName="performance_script_step_auth"/>
+            <dropTable tableName="performance_script_step"/>
+            <dropTable tableName="performance_script_http_config"/>
+            <dropTable tableName="performance_script_proxy"/>
+            <dropTable tableName="performance_script_auth"/>
+            <dropTable tableName="performance_script"/>
+            <dropTable tableName="performance_environment_variable"/>
+            <dropTable tableName="performance_environment"/>
+            <dropTable tableName="performance_collection"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

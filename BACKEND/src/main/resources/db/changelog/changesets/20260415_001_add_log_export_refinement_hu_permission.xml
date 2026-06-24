@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260415-001-add-log-export-refinement-hu-permission" author="system">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM permissions WHERE code = 'LOG_EXPORT_REFINEMENT_HU'
+            </sqlCheck>
+        </preConditions>
+        <comment>Agrega permiso para exportación de logs de refinamiento HU</comment>
+        <insert tableName="permissions">
+            <column name="code" value="LOG_EXPORT_REFINEMENT_HU"/>
+            <column name="name" value="Exportar Logs de Refinamiento HU"/>
+            <column name="description" value="Permiso para exportar logs de refinamiento de historias de usuario"/>
+            <column name="module" value="Logs"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,81 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="create-test-case-executions-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="test_case_executions"/>
+            </not>
+        </preConditions>
+        
+        <createTable tableName="test_case_executions">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            
+            <column name="comment" type="VARCHAR(200)">
+                <constraints nullable="true"/>
+            </column>
+            
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            
+            <column name="created_by" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            
+            <column name="test_case_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            
+            <column name="logs" type="LONGTEXT">
+                <constraints nullable="true"/>
+            </column>
+            
+            <column name="report" type="LONGTEXT">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint 
+            baseTableName="test_case_executions"
+            baseColumnNames="test_case_id"
+            referencedTableName="test_cases"
+            referencedColumnNames="id"
+            constraintName="fk_execution_test_case"
+            onDelete="CASCADE"/>
+            
+        <addForeignKeyConstraint 
+            baseTableName="test_case_executions"
+            baseColumnNames="created_by"
+            referencedTableName="users"
+            referencedColumnNames="id"
+            constraintName="fk_execution_created_by"
+            onDelete="NO ACTION"
+            onUpdate="NO ACTION"/>
+
+        <createIndex tableName="test_case_executions" indexName="idx_execution_test_case">
+            <column name="test_case_id"/>
+        </createIndex>
+        
+        <createIndex tableName="test_case_executions" indexName="idx_execution_status">
+            <column name="status"/>
+        </createIndex>
+
+        <sql dbms="mysql">
+            ALTER TABLE test_case_executions MODIFY COLUMN id CHAR(36) DEFAULT (UUID());
+        </sql>
+
+        <rollback>
+            <dropTable tableName="test_case_executions"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

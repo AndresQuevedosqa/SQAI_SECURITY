@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <changeSet id="20260512_120000_expand_variables_json_column" author="system">
+        <validCheckSum>bca74bd46bf75c8fe8da4bb2f1d9e0a1</validCheckSum>
+        <comment>Expand variables_json column from TEXT to LONGTEXT in performance_saved_script table to support larger JSON payloads</comment>
+        
+        <modifyDataType 
+            tableName="performance_saved_script" 
+            columnName="variables_json" 
+            newDataType="LONGTEXT"/>
+        
+        <rollback>
+            <modifyDataType 
+                tableName="performance_saved_script" 
+                columnName="variables_json" 
+                newDataType="TEXT"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

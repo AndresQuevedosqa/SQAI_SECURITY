@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  mysql-kh:
+    image: mysql:8.0
+    restart: unless-stopped
+    container_name: mysql-kh-val02
+    environment:
+      MYSQL_ROOT_PASSWORD: "Colombia2025.*"
+      MYSQL_DATABASE: db_testing_kh
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: Colombia2025*
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data_val02:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - kh-net
+
+  backend:
+    container_name: kraken-hydra-backend-val02
+    build:
+      context: ../
+      dockerfile: ./docker/Dockerfile.local
+    ports:
+      - "8081:8080"
+    depends_on:
+      mysql-kh:
+        condition: service_healthy
+    volumes:
+      - ../logs:/app/logs
+      - ../screenshots:/app/screenshots
+      - ../uploads:/app/uploads
+      - ../attachments:/app/attachments
+    environment:
+      - SERVER_PORT=8080
+      - SERVER_ADDRESS=0.0.0.0
+      - FILE_UPLOAD_DIR=/app/uploads
+      - STRATEGY_ATTACHMENTS_STORAGE_PATH=/app/attachments
+      # Database
+      - SPRING_JPA_SHOW_SQL=false
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-kh:3306/db_testing_kh?serverTimezone=America/Bogota
+      - SPRING_DATASOURCE_SCHEMA=db_testing_kh
+      - SPRING_MYSQL_ROOT_PASSWORD=Colombia2025.*
+      - SPRING_DATASOURCE_USERNAME=admin
+      - SPRING_DATASOURCE_PASSWORD=Colombia2025*
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=validate
+      # OpenAI (stub/test mode)
+      - OPENAI_API_KEY=sk-proj-test-key-12345
+      - OPENAI_ORGANIZATION_ID=org-test
+      - OPENAI_MODEL=gpt-4
+      # Webhooks (can be stubs for VAL-02)
+      - INVEST_WEBHOOK_API_KEY=test-key-val02
+      - INVEST_WEBHOOK_API_KEY_HEADER_NAME=X-API-KEY
+      - INVEST_WEBHOOK_DEV=http://localhost:9999/mock/webhook
+      - AI_BACKEND_ENDPOINT=http://localhost:9999/mock/ai
+      - AI_BACKEND_API_KEY=test-key-val02
+      - AI_BACKEND_API_KEY_HEADER_NAME=X-API-KEY
+      - AI_BACKEND_TIMEOUT_MS=1500000
+    networks:
+      - kh-net
+
+networks:
+  kh-net:
+    driver: bridge
+
+volumes:
+  mysql_data_val02:

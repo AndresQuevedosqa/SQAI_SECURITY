@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20260422-090000-1a-script-add-method" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script"/>
+            <not>
+                <columnExists tableName="performance_script" columnName="method"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script">
+            <column name="method" type="VARCHAR(10)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260422-090000-1b-script-add-url" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script"/>
+            <not>
+                <columnExists tableName="performance_script" columnName="url"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script">
+            <column name="url" type="TEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260422-090000-1c-script-backfill-method-url" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script"/>
+            <columnExists tableName="performance_script" columnName="method"/>
+            <columnExists tableName="performance_script" columnName="url"/>
+            <columnExists tableName="performance_script" columnName="http_method"/>
+            <columnExists tableName="performance_script" columnName="base_url"/>
+        </preConditions>
+        <sql>UPDATE performance_script SET method = COALESCE(method, http_method);</sql>
+        <sql>UPDATE performance_script SET url = COALESCE(url, base_url);</sql>
+    </changeSet>
+
+    <changeSet id="20260422-090000-2a-proxy-add-host" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_proxy"/>
+            <not>
+                <columnExists tableName="performance_script_proxy" columnName="proxy_host"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_proxy">
+            <column name="proxy_host" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260422-090000-2b-proxy-add-port" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_proxy"/>
+            <not>
+                <columnExists tableName="performance_script_proxy" columnName="proxy_port"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_proxy">
+            <column name="proxy_port" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260422-090000-2c-proxy-backfill-host-port" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_proxy"/>
+            <columnExists tableName="performance_script_proxy" columnName="proxy_host"/>
+            <columnExists tableName="performance_script_proxy" columnName="proxy_port"/>
+            <columnExists tableName="performance_script_proxy" columnName="host"/>
+            <columnExists tableName="performance_script_proxy" columnName="port"/>
+        </preConditions>
+        <sql>UPDATE performance_script_proxy SET proxy_host = COALESCE(proxy_host, host);</sql>
+        <sql>UPDATE performance_script_proxy SET proxy_port = COALESCE(proxy_port, port);</sql>
+    </changeSet>
+
+    <changeSet id="20260422-090000-3a-assertion-add-script-id" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_assertion"/>
+            <not>
+                <columnExists tableName="performance_script_assertion" columnName="script_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_assertion">
+            <column name="script_id" type="CHAR(36)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260422-090000-3b-assertion-add-name" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_assertion"/>
+            <not>
+                <columnExists tableName="performance_script_assertion" columnName="name"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_assertion">
+            <column name="name" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260422-090000-3c-assertion-add-description" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_assertion"/>
+            <not>
+                <columnExists tableName="performance_script_assertion" columnName="description"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_assertion">
+            <column name="description" type="TEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260422-090000-3d-assertion-add-source-step-id" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_assertion"/>
+            <not>
+                <columnExists tableName="performance_script_assertion" columnName="source_step_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_assertion">
+            <column name="source_step_id" type="CHAR(36)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260422-090000-3e-assertion-add-expression" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_assertion"/>
+            <not>
+                <columnExists tableName="performance_script_assertion" columnName="expression"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_assertion">
+            <column name="expression" type="TEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260422-090000-3f-assertion-add-deleted-at" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_assertion"/>
+            <not>
+                <columnExists tableName="performance_script_assertion" columnName="deleted_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_script_assertion">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260422-090000-3g-assertion-backfill" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_assertion"/>
+            <columnExists tableName="performance_script_assertion" columnName="source_step_id"/>
+            <columnExists tableName="performance_script_assertion" columnName="script_id"/>
+            <columnExists tableName="performance_script_assertion" columnName="name"/>
+            <columnExists tableName="performance_script_assertion" columnName="expression"/>
+            <columnExists tableName="performance_script_assertion" columnName="step_id"/>
+            <columnExists tableName="performance_script_assertion" columnName="target_path"/>
+            <tableExists tableName="performance_script_step"/>
+        </preConditions>
+        <sql>UPDATE performance_script_assertion SET source_step_id = COALESCE(source_step_id, step_id);</sql>
+        <sql>UPDATE performance_script_assertion a LEFT JOIN performance_script_step s ON s.id = a.step_id SET a.script_id = COALESCE(a.script_id, s.script_id);</sql>
+        <sql>UPDATE performance_script_assertion SET name = COALESCE(name, CONCAT('assertion-', SUBSTRING(id, 1, 8)));</sql>
+        <sql>UPDATE performance_script_assertion SET expression = COALESCE(expression, target_path);</sql>
+    </changeSet>
+
+</databaseChangeLog>

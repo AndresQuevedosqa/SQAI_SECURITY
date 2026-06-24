@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260408_001_create_self_healing_executions_table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="self_healing_executions"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="self_healing_executions">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="executed_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="report" type="LONGTEXT"/>
+            <column name="locators_old" type="JSON"/>
+            <column name="locators_new" type="JSON"/>
+            <column name="execution_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+            constraintName="fk_she_exec_test_automation_execution"
+            baseTableName="self_healing_executions"
+            baseColumnNames="execution_id"
+            referencedTableName="test_automation_executions"
+            referencedColumnNames="id"
+            onDelete="CASCADE"
+            onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint
+            constraintName="fk_she_exec_user"
+            baseTableName="self_healing_executions"
+            baseColumnNames="user_id"
+            referencedTableName="users"
+            referencedColumnNames="id"
+            onDelete="NO ACTION"
+            onUpdate="NO ACTION"/>
+
+        <createIndex indexName="idx_she_exec_execution_id" tableName="self_healing_executions">
+            <column name="execution_id"/>
+        </createIndex>
+
+        <createIndex indexName="idx_she_exec_user_id" tableName="self_healing_executions">
+            <column name="user_id"/>
+        </createIndex>
+
+        <createIndex indexName="idx_she_exec_status" tableName="self_healing_executions">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

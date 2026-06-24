@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="20260420-04-suggested-case" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="suggested_case"/>
+            </not>
+        </preConditions>
+        <createTable tableName="suggested_case">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="analysis_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="risk_item_id" type="BIGINT"/>
+            <column name="title" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="has_rnc_prefix" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="origin" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="knowledge_rule_id" type="BIGINT"/>
+            <column name="knowledge_chunk_id" type="VARCHAR(100)"/>
+            <column name="inconsistent_source" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="PENDIENTE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="approved_by" type="BIGINT"/>
+            <column name="approved_at" type="TIMESTAMP"/>
+            <column name="incorporated_tc_id" type="BIGINT"/>
+        </createTable>
+        <addUniqueConstraint tableName="suggested_case" columnNames="id" constraintName="pk_suggested_case"/>
+        <addForeignKeyConstraint baseTableName="suggested_case" baseColumnNames="analysis_id" referencedTableName="risk_analysis" referencedColumnNames="id" constraintName="fk_suggested_case_analysis"/>
+        <addForeignKeyConstraint baseTableName="suggested_case" baseColumnNames="risk_item_id" referencedTableName="risk_item" referencedColumnNames="id" constraintName="fk_suggested_case_risk_item"/>
+        <addForeignKeyConstraint baseTableName="suggested_case" baseColumnNames="knowledge_rule_id" referencedTableName="knowledge_rules" referencedColumnNames="id" constraintName="fk_suggested_case_knowledge_rule"/>
+        <createIndex tableName="suggested_case" indexName="idx_sc_analysis">
+            <column name="analysis_id"/>
+        </createIndex>
+        <createIndex tableName="suggested_case" indexName="idx_sc_status">
+            <column name="status"/>
+        </createIndex>
+        <createIndex tableName="suggested_case" indexName="idx_sc_rnc">
+            <column name="has_rnc_prefix"/>
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

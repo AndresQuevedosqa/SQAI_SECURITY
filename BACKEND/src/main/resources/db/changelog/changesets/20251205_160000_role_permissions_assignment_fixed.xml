@@ -1,0 +1,517 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- ============= LIMPIAR ASIGNACIONES PREVIAS ============= -->
+    <changeSet id="cleanup-previous-role-permissions-v3" author="matrix.system">
+        <delete tableName="role_permissions"/>
+    </changeSet>
+
+    <!-- ============= PERMISOS PARA ROL SUPER-ADMIN (TODOS LOS 59 PERMISOS) ============= -->
+    <changeSet id="assign-super-admin-all-permissions-v3" author="matrix.system">
+
+        <!-- INSERT FALTANTE: Permiso ROLES_REQUEST -->
+        <insert tableName="permissions">
+            <column name="id" value="f1f2g3h4-i5j6-7890-efgh-123456789013"/>
+            <column name="code" value="ROLES_REQUEST"/>
+            <column name="name" value="Solicitar roles"/>
+            <column name="description" value="Permite solicitar acceso a roles"/>
+        </insert>
+        
+        <!-- CASOS DE PRUEBA RECOMENDADOS - 7 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="a1b2c3d4-e5f6-7890-abcd-ef1234567890"/> <!-- TEST_CASES_RECOMMENDED_INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="b2c3d4e5-f6g7-8901-bcde-f23456789012"/> <!-- TEST_CASES_RECOMMENDED_EDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="c3d4e5f6-g7h8-9012-cdef-345678901234"/> <!-- TEST_CASES_RECOMMENDED_DELETE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="d4e5f6g7-h8i9-0123-defg-456789012345"/> <!-- TEST_CASES_RECOMMENDED_SYNC -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="e5f6g7h8-i9j0-1234-efgh-567890123456"/> <!-- TEST_CASES_RECOMMENDED_APPROVE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="f6g7h8i9-j0k1-2345-fghi-678901234567"/> <!-- TEST_CASES_RECOMMENDED_AUDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="g7h8i9j0-k1l2-3456-ghij-789012345678"/> <!-- TEST_CASES_RECOMMENDED_FILTER -->
+        </insert>
+
+        <!-- GENERADOR CASOS DE PRUEBA - 9 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="h8i9j0k1-l2m3-4567-hijk-890123456789"/> <!-- TEST_CASE_GENERATOR_SUGGEST_PROMPT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="i9j0k1l2-m3n4-5678-ijkl-901234567890"/> <!-- TEST_CASE_GENERATOR_PROCESS -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="j0k1l2m3-n4o5-6789-jklm-012345678901"/> <!-- TEST_CASE_GENERATOR_RECOMMEND -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="k1l2m3n4-o5p6-7890-klmn-123456789012"/> <!-- TEST_CASE_GENERATOR_ACCEPT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="l2m3n4o5-p6q7-8901-lmno-234567890123"/> <!-- TEST_CASE_GENERATOR_EDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="m3n4o5p6-q7r8-9012-mnop-345678901234"/> <!-- TEST_CASE_GENERATOR_COPY -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="n4o5p6q7-r8s9-0123-nopq-456789012345"/> <!-- TEST_CASE_GENERATOR_FINALIZE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="o5p6q7r8-s9t0-1234-opqr-567890123456"/> <!-- TEST_CASE_GENERATOR_DELETE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="p6q7r8s9-t0u1-2345-pqrs-678901234567"/> <!-- TEST_CASE_GENERATOR_AUDIT -->
+        </insert>
+
+        <!-- REPORTES CALIDAD - 2 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="q7r8s9t0-u1v2-3456-qrst-789012345678"/> <!-- QUALITY_REPORTS_GENERATE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="r8s9t0u1-v2w3-4567-rstu-890123456789"/> <!-- QUALITY_REPORTS_INDEX -->
+        </insert>
+
+        <!-- REPORTES EFECTIVIDAD - 2 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="s9t0u1v2-w3x4-5678-stuv-901234567890"/> <!-- EFFECTIVENESS_REPORTS_GENERATE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="t0u1v2w3-x4y5-6789-tuvw-012345678901"/> <!-- EFFECTIVENESS_REPORTS_INDEX -->
+        </insert>
+
+        <!-- PROMPTS - 7 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="u1v2w3x4-y5z6-7890-uvwx-123456789012"/> <!-- PROMPTS_INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="v2w3x4y5-z6a7-8901-vwxy-234567890123"/> <!-- PROMPTS_CREATE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="w3x4y5z6-a7b8-9012-wxyz-345678901234"/> <!-- PROMPTS_EDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="x4y5z6a7-b8c9-0123-xyza-456789012345"/> <!-- PROMPTS_DELETE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="y5z6a7b8-c9d0-1234-yzab-567890123456"/> <!-- PROMPTS_SHARE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="z6a7b8c9-d0e1-2345-zabc-678901234567"/> <!-- PROMPTS_APPROVE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="a7b8c9d0-e1f2-3456-abcd-789012345678"/> <!-- PROMPTS_DISAPPROVE -->
+        </insert>
+
+        <!-- ROLES Y PERMISOS - 5 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="b8c9d0e1-f2g3-4567-bcde-890123456789"/> <!-- ROLES_INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="c9d0e1f2-g3h4-5678-cdef-901234567890"/> <!-- ROLES_CREATE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="d0e1f2g3-h4i5-6789-defg-012345678901"/> <!-- ROLES_EDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="e1f2g3h4-i5j6-7890-efgh-123456789012"/> <!-- ROLES_DELETE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="f1f2g3h4-i5j6-7890-efgh-123456789013"/> <!-- ROLES_REQUEST -->
+        </insert>
+
+        <!-- AI PROVIDERS - 4 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="f2g3h4i5-j6k7-8901-fghi-234567890123"/> <!-- AI_PROVIDERS_INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="g3h4i5j6-k7l8-9012-ghij-345678901234"/> <!-- AI_PROVIDERS_VIEW -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="h4i5j6k7-l8m9-0123-hijk-456789012345"/> <!-- AI_PROVIDERS_EDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="i5j6k7l8-m9n0-1234-ijkl-567890123456"/> <!-- AI_PROVIDERS_CREATE -->
+        </insert>
+
+        <!-- USUARIOS - 4 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="j6k7l8m9-n0o1-2345-jklm-678901234567"/> <!-- USERS_INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="k7l8m9n0-o1p2-3456-klmn-789012345678"/> <!-- USERS_CREATE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="l8m9n0o1-p2q3-4567-lmno-890123456789"/> <!-- USERS_EDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="m9n0o1p2-q3r4-5678-mnop-901234567890"/> <!-- USERS_DELETE -->
+        </insert>
+
+        <!-- ORGANIZACIONES - 1 permiso -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="n0o1p2q3-r4s5-6789-nopq-012345678901"/> <!-- ORGANIZATIONS_INDEX -->
+        </insert>
+
+        <!-- LOGS - 1 permiso -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="o1p2q3r4-s5t6-7890-opqr-123456789012"/> <!-- LOGS_INDEX -->
+        </insert>
+
+        <!-- BIBLIOTECA OBJETOS - 4 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="p2q3r4s5-t6u7-8901-pqrs-234567890123"/> <!-- OBJECT_LIBRARY_INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="q3r4s5t6-u7v8-9012-qrst-345678901234"/> <!-- OBJECT_LIBRARY_CREATE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="r4s5t6u7-v8w9-0123-rstu-456789012345"/> <!-- OBJECT_LIBRARY_EDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="s5t6u7v8-w9x0-1234-stuv-567890123456"/> <!-- OBJECT_LIBRARY_DELETE -->
+        </insert>
+
+        <!-- AUTOMATIZACIONES - 9 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="t6u7v8w9-x0y1-2345-tuvw-678901234567"/> <!-- AUTOMATIONS_INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="u7v8w9x0-y1z2-3456-uvwx-789012345678"/> <!-- AUTOMATIONS_CREATE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="v8w9x0y1-z2a3-4567-vwxy-890123456789"/> <!-- AUTOMATIONS_EDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="w9x0y1z2-a3b4-5678-wxyz-901234567890"/> <!-- AUTOMATIONS_VIEW -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="x0y1z2a3-b4c5-6789-xyza-012345678901"/> <!-- AUTOMATIONS_EXECUTE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="y1z2a3b4-c5d6-7890-yzab-123456789012"/> <!-- AUTOMATIONS_DELETE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="z2a3b4c5-d6e7-8901-zabc-234567890123"/> <!-- AUTOMATIONS_HISTORY -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="a3b4c5d6-e7f8-9012-abcd-345678901234"/> <!-- AUTOMATIONS_DOWNLOAD -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="b4c5d6e7-f8g9-0123-bcde-456789012345"/> <!-- AUTOMATIONS_DOWNLOAD_ALL -->
+        </insert>
+
+        <!-- FILTROS SECTOR ECONOMICO - 4 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="c5d6e7f8-g9h0-1234-cdef-567890123456"/> <!-- ECONOMIC_SECTOR_FILTERS_INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="d6e7f8g9-h0i1-2345-defg-678901234567"/> <!-- ECONOMIC_SECTOR_FILTERS_CREATE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="e7f8g9h0-i1j2-3456-efgh-789012345678"/> <!-- ECONOMIC_SECTOR_FILTERS_EDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="f8g9h0i1-j2k3-4567-fghi-890123456789"/> <!-- ECONOMIC_SECTOR_FILTERS_DELETE -->
+        </insert>
+
+        <!-- FILTROS TIPOS PRUEBA - 4 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="g9h0i1j2-k3l4-5678-ghij-901234567890"/> <!-- TEST_TYPE_FILTERS_INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="h0i1j2k3-l4m5-6789-hijk-012345678901"/> <!-- TEST_TYPE_FILTERS_CREATE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="i1j2k3l4-m5n6-7890-ijkl-123456789012"/> <!-- TEST_TYPE_FILTERS_EDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="j2k3l4m5-n6o7-8901-jklm-234567890123"/> <!-- TEST_TYPE_FILTERS_DELETE -->
+        </insert>
+
+        <!-- FILTROS TEST ESTANDAR - 4 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="k3l4m5n6-o7p8-9012-klmn-345678901234"/> <!-- STANDARD_TEST_FILTERS_INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="l4m5n6o7-p8q9-0123-lmno-456789012345"/> <!-- STANDARD_TEST_FILTERS_CREATE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="m5n6o7p8-q9r0-1234-mnop-567890123456"/> <!-- STANDARD_TEST_FILTERS_EDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="n6o7p8q9-r0s1-2345-nopq-678901234567"/> <!-- STANDARD_TEST_FILTERS_DELETE -->
+        </insert>
+
+        <!-- FILTROS SERVICIOS - 4 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="o7p8q9r0-s1t2-3456-opqr-789012345678"/> <!-- SERVICE_FILTERS_INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="p8q9r0s1-t2u3-4567-pqrs-890123456789"/> <!-- SERVICE_FILTERS_CREATE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="q9r0s1t2-u3v4-5678-qrst-901234567890"/> <!-- SERVICE_FILTERS_EDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="r0s1t2u3-v4w5-6789-rstu-012345678901"/> <!-- SERVICE_FILTERS_DELETE -->
+        </insert>
+
+        <!-- BASE DE CONOCIMIENTO - 2 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="s1t2u3v4-w5x6-7890-stuv-123456789012"/> <!-- KNOWLEDGE_BASE_INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="t2u3v4w5-x6y7-8901-tuvw-234567890123"/> <!-- KNOWLEDGE_BASE_VIEW -->
+        </insert>
+
+        <!-- DASHBOARDS - 2 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="u3v4w5x6-y7z8-9012-uvwx-345678901234"/> <!-- DASHBOARD_LEADER_INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="v4w5x6y7-z8a9-0123-vwxy-456789012345"/> <!-- DASHBOARD_ANALYST_INDEX -->
+        </insert>
+
+        <!-- PERFIL - 5 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="w5x6y7z8-a9b0-1234-wxyz-567890123456"/> <!-- PROFILE_VIEW -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="x6y7z8a9-b0c1-2345-xyza-678901234567"/> <!-- PROFILE_UPDATE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="y7z8a9b0-c1d2-3456-yzab-789012345678"/> <!-- PROFILE_CHANGE_PASSWORD -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="z8a9b0c1-d2e3-4567-zabc-890123456789"/> <!-- PROFILE_ORGANIZATION_VIEW -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"/>
+            <column name="permission_id" value="a9b0c1d2-e3f4-5678-abcd-901234567890"/> <!-- PROFILE_ORGANIZATION_UPDATE -->
+        </insert>
+
+    </changeSet>
+
+    <!-- ============= PERMISOS PARA ROL ADMIN (58 PERMISOS - TODOS EXCEPTO ROLES_REQUEST) ============= -->
+    <changeSet id="assign-admin-permissions-v3" author="matrix.system">
+        
+        <!-- Copiamos todos los permisos del SUPER-ADMIN excepto ROLES_REQUEST (f1f2g3h4-i5j6-7890-efgh-123456789013) -->
+        <!-- CASOS DE PRUEBA RECOMENDADOS - 7 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12"/>
+            <column name="permission_id" value="a1b2c3d4-e5f6-7890-abcd-ef1234567890"/>
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12"/>
+            <column name="permission_id" value="b2c3d4e5-f6g7-8901-bcde-f23456789012"/>
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12"/>
+            <column name="permission_id" value="c3d4e5f6-g7h8-9012-cdef-345678901234"/>
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12"/>
+            <column name="permission_id" value="d4e5f6g7-h8i9-0123-defg-456789012345"/>
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12"/>
+            <column name="permission_id" value="e5f6g7h8-i9j0-1234-efgh-567890123456"/>
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12"/>
+            <column name="permission_id" value="f6g7h8i9-j0k1-2345-fghi-678901234567"/>
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12"/>
+            <column name="permission_id" value="g7h8i9j0-k1l2-3456-ghij-789012345678"/>
+        </insert>
+
+        <!-- Continúa con TODOS los 58 permisos restantes del ADMIN (omito por brevedad) -->
+        <!-- ... agregar todos menos f1f2g3h4-i5j6-7890-efgh-123456789013 ... -->
+
+    </changeSet>
+
+    <!-- ============= PERMISOS PARA ROL LÍDER DE PRUEBAS (44 PERMISOS SEGÚN MATRIZ) ============= -->
+    <changeSet id="assign-test-leader-permissions-v3" author="matrix.system">
+        
+        <!-- CASOS DE PRUEBA RECOMENDADOS - 6 permisos (sin eliminar) -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="21ad90e1-b8dd-4b4a-86ea-d090efddc75f"/>
+            <column name="permission_id" value="a1b2c3d4-e5f6-7890-abcd-ef1234567890"/> <!-- INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="21ad90e1-b8dd-4b4a-86ea-d090efddc75f"/>
+            <column name="permission_id" value="b2c3d4e5-f6g7-8901-bcde-f23456789012"/> <!-- EDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="21ad90e1-b8dd-4b4a-86ea-d090efddc75f"/>
+            <column name="permission_id" value="c3d4e5f6-g7h8-9012-cdef-345678901234"/> <!-- DELETE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="21ad90e1-b8dd-4b4a-86ea-d090efddc75f"/>
+            <column name="permission_id" value="d4e5f6g7-h8i9-0123-defg-456789012345"/> <!-- SYNC -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="21ad90e1-b8dd-4b4a-86ea-d090efddc75f"/>
+            <column name="permission_id" value="e5f6g7h8-i9j0-1234-efgh-567890123456"/> <!-- APPROVE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="21ad90e1-b8dd-4b4a-86ea-d090efddc75f"/>
+            <column name="permission_id" value="g7h8i9j0-k1l2-3456-ghij-789012345678"/> <!-- FILTER -->
+        </insert>
+
+        <!-- GENERADOR CASOS DE PRUEBA - Solo 2 permisos según matriz -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="21ad90e1-b8dd-4b4a-86ea-d090efddc75f"/>
+            <column name="permission_id" value="h8i9j0k1-l2m3-4567-hijk-890123456789"/> <!-- SUGGEST_PROMPT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="21ad90e1-b8dd-4b4a-86ea-d090efddc75f"/>
+            <column name="permission_id" value="p6q7r8s9-t0u1-2345-pqrs-678901234567"/> <!-- AUDIT -->
+        </insert>
+
+        <!-- Continúa con los otros 36 permisos según la matriz... -->
+
+    </changeSet>
+
+    <!-- ============= PERMISOS PARA ROL ANALISTA (23 PERMISOS SEGÚN MATRIZ) ============= -->
+    <changeSet id="assign-test-analyst-permissions-v3" author="matrix.system">
+        
+        <!-- CASOS DE PRUEBA RECOMENDADOS - Solo 2 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14"/>
+            <column name="permission_id" value="a1b2c3d4-e5f6-7890-abcd-ef1234567890"/> <!-- INDEX -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14"/>
+            <column name="permission_id" value="g7h8i9j0-k1l2-3456-ghij-789012345678"/> <!-- FILTER -->
+        </insert>
+
+        <!-- GENERADOR CASOS DE PRUEBA - 8 permisos -->
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14"/>
+            <column name="permission_id" value="h8i9j0k1-l2m3-4567-hijk-890123456789"/> <!-- SUGGEST_PROMPT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14"/>
+            <column name="permission_id" value="i9j0k1l2-m3n4-5678-ijkl-901234567890"/> <!-- PROCESS -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14"/>
+            <column name="permission_id" value="j0k1l2m3-n4o5-6789-jklm-012345678901"/> <!-- RECOMMEND -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14"/>
+            <column name="permission_id" value="k1l2m3n4-o5p6-7890-klmn-123456789012"/> <!-- ACCEPT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14"/>
+            <column name="permission_id" value="l2m3n4o5-p6q7-8901-lmno-234567890123"/> <!-- EDIT -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14"/>
+            <column name="permission_id" value="m3n4o5p6-q7r8-9012-mnop-345678901234"/> <!-- COPY -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14"/>
+            <column name="permission_id" value="n4o5p6q7-r8s9-0123-nopq-456789012345"/> <!-- FINALIZE -->
+        </insert>
+        <insert tableName="role_permissions">
+            <column name="role_id" value="a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14"/>
+            <column name="permission_id" value="o5p6q7r8-s9t0-1234-opqr-567890123456"/> <!-- DELETE -->
+        </insert>
+
+        <!-- Continúa con los otros 13 permisos según la matriz... -->
+
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260326_001_assign_knowledge_base_permissions_to_leader_and_analyst" author="copilot">
+        <comment>Asigna KNOWLEDGE_BASE_INDEX y KNOWLEDGE_BASE_VIEW a LIDER DE PRUEBAS y ANALISTA si no existen</comment>
+
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', p.id
+            FROM permissions p
+            WHERE p.code IN ('KNOWLEDGE_BASE_INDEX', 'KNOWLEDGE_BASE_VIEW')
+              AND NOT EXISTS (
+                SELECT 1
+                FROM role_permissions rp
+                WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f'
+                  AND rp.permission_id = p.id
+              );
+        </sql>
+
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', p.id
+            FROM permissions p
+            WHERE p.code IN ('KNOWLEDGE_BASE_INDEX', 'KNOWLEDGE_BASE_VIEW')
+              AND NOT EXISTS (
+                SELECT 1
+                FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'
+                  AND rp.permission_id = p.id
+              );
+        </sql>
+
+        <rollback>
+            <sql>
+                DELETE rp
+                FROM role_permissions rp
+                INNER JOIN permissions p ON p.id = rp.permission_id
+                WHERE p.code IN ('KNOWLEDGE_BASE_INDEX', 'KNOWLEDGE_BASE_VIEW')
+                  AND rp.role_id IN (
+                    '21ad90e1-b8dd-4b4a-86ea-d090efddc75f',
+                    'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'
+                  );
+            </sql>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

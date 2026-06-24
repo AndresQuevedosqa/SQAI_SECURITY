@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- Fix FK para self_healing_event.execution_id tras migración de tabla -->
+    <changeSet id="20260410-000200-fix-she-event-fk-execution" author="copilot">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="self_healing_event"/>
+            <columnExists tableName="self_healing_event" columnName="execution_id"/>
+            <tableExists tableName="test_automations"/>
+        </preConditions>
+        <!-- Elimina FK antigua solo si existe -->
+        <sql>
+            SET @fk_exists := (
+                SELECT COUNT(*)
+                FROM information_schema.TABLE_CONSTRAINTS
+                WHERE CONSTRAINT_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'self_healing_event'
+                  AND CONSTRAINT_NAME = 'fk_she_execution'
+                  AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+            );
+            SET @drop_fk_sql := IF(
+                @fk_exists &gt; 0,
+                'ALTER TABLE self_healing_event DROP FOREIGN KEY fk_she_execution',
+                'SELECT 1'
+            );
+            PREPARE drop_fk_stmt FROM @drop_fk_sql;
+            EXECUTE drop_fk_stmt;
+            DEALLOCATE PREPARE drop_fk_stmt;
+        </sql>
+
+        <!-- Crea FK correcta solo si no existe -->
+        <sql>
+            SET @fk_exists_after := (
+                SELECT COUNT(*)
+                FROM information_schema.TABLE_CONSTRAINTS
+                WHERE CONSTRAINT_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'self_healing_event'
+                  AND CONSTRAINT_NAME = 'fk_she_execution'
+                  AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+            );
+            SET @add_fk_sql := IF(
+                @fk_exists_after = 0,
+                'ALTER TABLE self_healing_event ADD CONSTRAINT fk_she_execution FOREIGN KEY (execution_id) REFERENCES test_automations(id) ON DELETE CASCADE ON UPDATE NO ACTION',
+                'SELECT 1'
+            );
+            PREPARE add_fk_stmt FROM @add_fk_sql;
+            EXECUTE add_fk_stmt;
+            DEALLOCATE PREPARE add_fk_stmt;
+        </sql>
+    </changeSet>
+</databaseChangeLog>

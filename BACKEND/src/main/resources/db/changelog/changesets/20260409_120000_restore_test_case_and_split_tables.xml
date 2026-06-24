@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!--
+      Restablece separación de tablas:
+      - test_case: esquema del modelo TestCase
+      - test_automations: esquema del modelo TestAutomation
+      Mantiene datos existentes mediante renombres/copia previa.
+    -->
+
+    <changeSet id="20260409-120000-rename-legacy-test-automations-to-test-case" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automations"/>
+                <not>
+                    <tableExists tableName="test_case"/>
+                </not>
+                <columnExists tableName="test_automations" columnName="random_id"/>
+                <not>
+                    <columnExists tableName="test_automations" columnName="name"/>
+                </not>
+            </and>
+        </preConditions>
+        <renameTable oldTableName="test_automations" newTableName="test_case"/>
+    </changeSet>
+
+    <changeSet id="20260409-120001-rename-test-cases-to-test-case" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_case"/>
+                <not>
+                    <tableExists tableName="test_case"/>
+                </not>
+            </and>
+        </preConditions>
+        <renameTable oldTableName="test_cases" newTableName="test_case"/>
+    </changeSet>
+
+    <changeSet id="20260409-120002-create-test-case-if-missing" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <not>
+                <tableExists tableName="test_case"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="test_case">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="random_id" type="VARCHAR(100)"/>
+            <column name="attributes" type="JSON"/>
+            <column name="test_type_id" type="BIGINT"/>
+            <column name="test_standard_transversal_id" type="BIGINT"/>
+            <column name="business_sector_id" type="BIGINT"/>
+            <column name="service_id" type="BIGINT"/>
+            <column name="is_approved" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="approved_by" type="CHAR(36)"/>
+            <column name="is_synced" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="synced_at" type="TIMESTAMP"/>
+            <column name="created_by" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted_at" type="TIMESTAMP"/>
+            <column name="executed_at" type="DATETIME"/>
+            <column name="library_application_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="validation_status" type="VARCHAR(255)" defaultValue="PENDING_VALIDATION">
+                <constraints nullable="false"/>
+            </column>
+            <column name="steps" type="JSON" defaultValueComputed="(json_array())">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_ready" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_locked" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="module_type" type="VARCHAR(20)" defaultValue="TEST_GENERATOR">
+                <constraints nullable="false"/>
+            </column>
+            <column name="latest_export_id" type="CHAR(36)"/>
+            <column name="locked_at" type="DATETIME(3)"/>
+            <column name="unlocked_by" type="CHAR(36)"/>
+            <column name="unlock_reason" type="TEXT"/>
+            <column name="unlock_date" type="DATETIME(3)"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="test_case" baseColumnNames="test_type_id"
+                                 constraintName="fk_test_case_test_type"
+                                 referencedTableName="test_types" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="test_case" baseColumnNames="test_standard_transversal_id"
+                                 constraintName="fk_test_case_tst"
+                                 referencedTableName="test_standard_transversals" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="test_case" baseColumnNames="business_sector_id"
+                                 constraintName="fk_test_case_business_sector"
+                                 referencedTableName="business_sectors" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="test_case" baseColumnNames="service_id"
+                                 constraintName="fk_test_case_service"
+                                 referencedTableName="services" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="test_case" baseColumnNames="created_by"
+                                 constraintName="fk_test_case_created_by"
+                                 referencedTableName="users" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="test_case" baseColumnNames="approved_by"
+                                 constraintName="fk_test_case_approved_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="test_case" baseColumnNames="library_application_id"
+                                 constraintName="fk_test_case_library_application"
+                                 referencedTableName="library_applications" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="test_case" baseColumnNames="unlocked_by"
+                                 constraintName="fk_test_case_unlocked_by"
+                                 referencedTableName="users" referencedColumnNames="id"/>
+
+        <createIndex tableName="test_case" indexName="idx_test_case_deleted_at">
+            <column name="deleted_at"/>
+        </createIndex>
+        <createIndex tableName="test_case" indexName="idx_test_case_created_by">
+            <column name="created_by"/>
+        </createIndex>
+        <createIndex tableName="test_case" indexName="idx_test_case_module_type">
+            <column name="module_type"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20260409-120003-create-test-automations-if-missing" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <not>
+                <tableExists tableName="test_automations"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="test_automations">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="failed" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="passed" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="library_view_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="library_application_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="test_automations" baseColumnNames="created_by"
+                                 constraintName="fk_test_automations_created_by"
+                                 referencedTableName="users" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="test_automations" baseColumnNames="updated_by"
+                                 constraintName="fk_test_automations_updated_by"
+                                 referencedTableName="users" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="test_automations" baseColumnNames="library_view_id"
+                                 constraintName="fk_test_automations_library_view"
+                                 referencedTableName="library_views" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="test_automations" baseColumnNames="library_application_id"
+                                 constraintName="fk_test_automations_library_application"
+                                 referencedTableName="library_applications" referencedColumnNames="id"/>
+
+        <createIndex tableName="test_automations" indexName="idx_test_automations_deleted_at">
+            <column name="deleted_at"/>
+        </createIndex>
+        <createIndex tableName="test_automations" indexName="idx_test_automations_name">
+            <column name="name"/>
+        </createIndex>
+        <createIndex tableName="test_automations" indexName="idx_test_automations_created_by">
+            <column name="created_by"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20260409-120004-add-legacy-column-in-executions" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <not>
+                    <columnExists tableName="test_automation_executions" columnName="legacy_test_case_id"/>
+                </not>
+            </and>
+        </preConditions>
+        <addColumn tableName="test_automation_executions">
+            <column name="legacy_test_case_id" type="CHAR(36)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260409-120005a-fix-legacy-test-case-id-type" author="copilot">
+        <!-- Unificar precondiciones en un solo bloque al inicio -->
+        <preConditions onFail="CONTINUE" onError="CONTINUE">
+            <or>
+                <foreignKeyConstraintExists foreignKeyName="fk_execution_legacy_test_case_id"/>
+                <indexExists tableName="test_automation_executions" indexName="idx_legacy_test_case_id"/>
+            </or>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="test_automation_executions" constraintName="fk_execution_legacy_test_case_id"/>
+        <dropIndex tableName="test_automation_executions" indexName="idx_legacy_test_case_id"/>
+        <!-- Force type change with raw SQL for reliability -->
+        <sql>
+            ALTER TABLE test_automation_executions MODIFY legacy_test_case_id CHAR(36) NULL;
+        </sql>
+    </changeSet>
+
+    <changeSet id="20260409-120005aa-ensure-legacy-test-case-id-char" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <columnExists tableName="test_automation_executions" columnName="legacy_test_case_id"/>
+                <not>
+                    <sqlCheck expectedResult="char(36)">
+                        SELECT LOWER(COLUMN_TYPE)
+                        FROM information_schema.COLUMNS
+                        WHERE TABLE_SCHEMA = DATABASE()
+                          AND TABLE_NAME = 'test_automation_executions'
+                          AND COLUMN_NAME = 'legacy_test_case_id'
+                        LIMIT 1
+                    </sqlCheck>
+                </not>
+            </and>
+        </preConditions>
+        <sql>
+            ALTER TABLE test_automation_executions MODIFY legacy_test_case_id CHAR(36) NULL;
+        </sql>
+    </changeSet>
+
+    <changeSet id="20260409-120005b-copy-legacy-ids" author="copilot" runOnChange="false" runAlways="false">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <columnExists tableName="test_automation_executions" columnName="test_automation_id"/>
+                <columnExists tableName="test_automation_executions" columnName="legacy_test_case_id"/>
+            </and>
+        </preConditions>
+        <sql>
+            UPDATE test_automation_executions
+            SET legacy_test_case_id = LEFT(CAST(test_automation_id AS CHAR(255)), 36)
+            WHERE test_automation_id IS NOT NULL
+              AND legacy_test_case_id IS NULL;
+        </sql>
+    </changeSet>
+
+    <changeSet id="20260409-120006-drop-old-execution-fk" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_execution_test_case"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="test_automation_executions" constraintName="fk_execution_test_case"/>
+    </changeSet>
+
+    <changeSet id="20260409-120007-convert-execution-test-automation-id-to-char" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <columnExists tableName="test_automation_executions" columnName="test_automation_id"/>
+            </and>
+        </preConditions>
+        <modifyDataType tableName="test_automation_executions" columnName="test_automation_id" newDataType="CHAR(36)"/>
+    </changeSet>
+
+    <changeSet id="20260409-120008-null-orphan-execution-links" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <tableExists tableName="test_automations"/>
+                <columnExists tableName="test_automation_executions" columnName="test_automation_id"/>
+            </and>
+        </preConditions>
+        <sql>
+            UPDATE test_automation_executions e
+            LEFT JOIN test_automations ta ON ta.id = e.test_automation_id
+            SET e.test_automation_id = NULL
+            WHERE e.test_automation_id IS NOT NULL
+              AND ta.id IS NULL;
+        </sql>
+    </changeSet>
+
+    <changeSet id="20260409-120008b-align-execution-id-type-with-test-automations-id" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <tableExists tableName="test_automations"/>
+                <columnExists tableName="test_automation_executions" columnName="test_automation_id"/>
+                <columnExists tableName="test_automations" columnName="id"/>
+                                <!-- If parent id is BIGINT and child fk column is CHAR, align child to BIGINT. -->
+                                <sqlCheck expectedResult="1">
+                                        SELECT COUNT(*)
+                                        FROM information_schema.columns e
+                                        JOIN information_schema.columns t
+                                            ON t.table_schema = e.table_schema
+                                        WHERE e.table_schema = DATABASE()
+                                            AND e.table_name = 'test_automation_executions'
+                                            AND e.column_name = 'test_automation_id'
+                                            AND t.table_name = 'test_automations'
+                                            AND t.column_name = 'id'
+                                            AND LOWER(e.data_type) = 'char'
+                                            AND LOWER(t.data_type) = 'bigint'
+                                </sqlCheck>
+                        </and>
+        </preConditions>
+        <modifyDataType tableName="test_automation_executions" columnName="test_automation_id" newDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="20260409-120009-add-new-execution-fk" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <tableExists tableName="test_automations"/>
+                <columnExists tableName="test_automation_executions" columnName="test_automation_id"/>
+                <columnExists tableName="test_automations" columnName="id"/>
+                <sqlCheck expectedResult="1">
+                    SELECT COUNT(*)
+                    FROM information_schema.columns e
+                    JOIN information_schema.columns t
+                      ON t.table_schema = e.table_schema
+                    WHERE e.table_schema = DATABASE()
+                      AND e.table_name = 'test_automation_executions'
+                      AND e.column_name = 'test_automation_id'
+                      AND t.table_name = 'test_automations'
+                      AND t.column_name = 'id'
+                      AND LOWER(e.data_type) = LOWER(t.data_type)
+                </sqlCheck>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_execution_test_automation"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="test_automation_executions"
+                                 baseColumnNames="test_automation_id"
+                                 constraintName="fk_execution_test_automation"
+                                 referencedTableName="test_automations"
+                                 referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog>

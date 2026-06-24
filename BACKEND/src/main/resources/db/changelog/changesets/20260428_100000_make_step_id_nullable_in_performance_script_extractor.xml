@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20260428-100000-1-make-step-id-nullable" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_script_extractor"/>
+            <columnExists tableName="performance_script_extractor" columnName="step_id"/>
+        </preConditions>
+        <modifyDataType tableName="performance_script_extractor" columnName="step_id" newDataType="CHAR(36)"/>
+        <dropNotNullConstraint tableName="performance_script_extractor" columnName="step_id" columnDataType="CHAR(36)"/>
+    </changeSet>
+
+</databaseChangeLog>

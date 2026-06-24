@@ -1,0 +1,33 @@
+
+=== RESUMEN 4 EJECUCIONES ===
+
+[32;1mCaso             [0m[32;1m Http[0m[32;1m Segundos[0m[32;1m Source          [0m[32;1m ScopeLen[0m[32;1m PrimerRiesgo[0m
+[32;1m----             [0m [32;1m----[0m [32;1m--------[0m [32;1m------          [0m [32;1m--------[0m [32;1m------------         [0m
+CASE-1 FINTECH     200    52.80 langchain-openai      352 Riesgo de compromiso.
+CASE-2 E-LEARNING  200    59.20 langchain-openai      320 Suplantación de iden.
+CASE-3 IOT SALUD   200    65.90 langchain-openai      429 Fallas en autenticac.
+CASE-4 LOGISTICA   200    64.00 langchain-openai      270 Acceso no autorizado.
+
+
+=== ENTRADA VS SALIDA ===
+[CASE-1 FINTECH]
+  OUT source=langchain-openai http=200 t=52.8s hash=031AFCF7300E0DD8
+  OUT scope: Estrategia de pruebas para aplicación móvil fintech de microcréditos (Flutter) con backend Spring Bo
+  OUT riesgo1: Riesgo de compromiso de autenticación: bypass de MFA o spoofing biométrico
+[CASE-2 E-LEARNING]
+  OUT source=langchain-openai http=200 t=59.2s hash=30F5FE1AC8E01142
+  OUT scope: Estrategia de pruebas para plataforma e-learning web con exámenes proctoring, videostreaming en vivo
+  OUT riesgo1: Suplantación de identidad / autenticación débil (credential stuffing, sesión compartida)
+[CASE-3 IOT SALUD]
+  OUT source=langchain-openai http=200 t=65.9s hash=A3B883CFE2D1D683
+  OUT scope: Estrategia de pruebas del sistema IoT hospitalario para monitoreo remoto de signos vitales, alertas 
+  OUT riesgo1: Fallas en autenticación/autorización (tokens robados, escalación de privilegios).
+[CASE-4 LOGISTICA]
+  OUT source=langchain-openai http=200 t=64s hash=61C4D872E8EC84AF
+  OUT scope: Suite web de logística y rutas para última milla: optimización de recorridos, geocercas, telemetría 
+  OUT riesgo1: Acceso no autorizado / errores de RBAC
+
+=== VALIDACION NO-STUB ===
+UNIQUE_HASHES=4
+UNIQUE_SCOPE_PREVIEWS=4
+RESULT=SALIDAS_DIFERENTES_REALES

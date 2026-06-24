@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- ===== FEAT-03: Test Strategies core tables ===== -->
+
+    <changeSet id="20260401-190000-create-strategies-table" author="copilot">
+        <validCheckSum>8:b045f8ec40a4494cf48a1191b75f7072</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="strategies"/></not>
+        </preConditions>
+        <createTable tableName="strategies">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(50)" defaultValue="GENERATED">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="INT" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="org_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="input_text" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="system_type" type="VARCHAR(100)"/>
+            <column name="stack" type="VARCHAR(255)"/>
+            <column name="nfrs" type="TEXT"/>
+            <column name="constraints" type="TEXT"/>
+            <column name="output" type="LONGTEXT"/>
+            <column name="coverage_pct" type="INT"/>
+            <column name="review_overdue" type="BOOLEAN" defaultValueBoolean="false"/>
+            <column name="reviewed_at" type="DATETIME"/>
+            <column name="reviewed_by" type="VARCHAR(255)"/>
+            <column name="rejection_comment" type="TEXT"/>
+            <column name="created_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="strategies" indexName="idx_strategies_org_id">
+            <column name="org_id"/>
+        </createIndex>
+        <createIndex tableName="strategies" indexName="idx_strategies_created_by">
+            <column name="created_by"/>
+        </createIndex>
+        <createIndex tableName="strategies" indexName="idx_strategies_status">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ===== strategy_versions ===== -->
+
+    <changeSet id="20260401-190001-create-strategy-versions-table" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="strategy_versions"/></not>
+        </preConditions>
+        <createTable tableName="strategy_versions">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="strategy_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(50)"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="org_id" type="VARCHAR(100)"/>
+            <column name="input_text" type="TEXT"/>
+            <column name="system_type" type="VARCHAR(100)"/>
+            <column name="stack" type="VARCHAR(255)"/>
+            <column name="nfrs" type="TEXT"/>
+            <column name="constraints" type="TEXT"/>
+            <column name="output" type="LONGTEXT"/>
+            <column name="reviewed_at" type="DATETIME"/>
+            <column name="reviewed_by" type="VARCHAR(255)"/>
+            <column name="rejection_comment" type="TEXT"/>
+            <column name="archived" type="BOOLEAN" defaultValueBoolean="false"/>
+            <column name="created_at" type="DATETIME"/>
+            <column name="updated_at" type="DATETIME"/>
+        </createTable>
+
+        <addUniqueConstraint
+            tableName="strategy_versions"
+            columnNames="strategy_id, version"
+            constraintName="uq_strategy_versions_strategy_version"/>
+
+        <createIndex tableName="strategy_versions" indexName="idx_strategy_versions_strategy_id">
+            <column name="strategy_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ===== strategy_comments ===== -->
+
+    <changeSet id="20260401-190002-create-strategy-comments-table" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="strategy_comments"/></not>
+        </preConditions>
+        <createTable tableName="strategy_comments">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="strategy_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="author" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="org_id" type="VARCHAR(100)"/>
+            <column name="content" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="strategy_comments" indexName="idx_strategy_comments_strategy_id">
+            <column name="strategy_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ===== strategy_audit ===== -->
+
+    <changeSet id="20260401-190003-create-strategy-audit-table" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="strategy_audit"/></not>
+        </preConditions>
+        <createTable tableName="strategy_audit">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="strategy_id" type="BIGINT"/>
+            <column name="action" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="audit_user" type="VARCHAR(255)"/>
+            <column name="details" type="TEXT"/>
+            <column name="timestamp" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="strategy_audit" indexName="idx_strategy_audit_strategy_id">
+            <column name="strategy_id"/>
+        </createIndex>
+        <createIndex tableName="strategy_audit" indexName="idx_strategy_audit_action">
+            <column name="action"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ===== strategy_attachments ===== -->
+
+    <changeSet id="20260401-190004-create-strategy-attachments-table" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="strategy_attachments"/></not>
+        </preConditions>
+        <createTable tableName="strategy_attachments">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="strategy_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="file_name" type="VARCHAR(512)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="file_path" type="VARCHAR(1024)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content_type" type="VARCHAR(128)"/>
+            <column name="file_size" type="BIGINT"/>
+            <column name="uploaded_by" type="VARCHAR(255)"/>
+            <column name="uploaded_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="strategy_attachments" indexName="idx_strategy_attachments_strategy_id">
+            <column name="strategy_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

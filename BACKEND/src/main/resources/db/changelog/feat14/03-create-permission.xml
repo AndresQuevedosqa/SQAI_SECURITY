@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!--
+        FEAT-14: Permiso KRAKEN_ASSISTANT_USE
+        Roles destinatarios (Q-01 confirmado):
+          SUPER-ADMIN      a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11
+          ADMIN            a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12
+          LIDER DE PRUEBAS 21ad90e1-b8dd-4b4a-86ea-d090efddc75f
+          ANALISTA         a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14
+    -->
+
+    <changeSet id="feat14-03-01-add-kraken-assistant-use-permission" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM permissions WHERE code = 'KRAKEN_ASSISTANT_USE'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="KRAKEN_ASSISTANT_USE"/>
+            <column name="name" value="Usar el Asistente IA Kraken"/>
+            <column name="module" value="AUTOMATION"/>
+            <column name="description" value="Permite invocar el asistente IA de generación de scripts Kraken"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <!-- Assign to SUPER-ADMIN -->
+    <changeSet id="feat14-03-02-assign-kraken-assistant-use-superadmin" author="sqai-feat14">
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions
+            WHERE code = 'KRAKEN_ASSISTANT_USE'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
+                AND rp.permission_id = permissions.id
+            );
+        </sql>
+    </changeSet>
+
+    <!-- Assign to ADMIN -->
+    <changeSet id="feat14-03-03-assign-kraken-assistant-use-admin" author="sqai-feat14">
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions
+            WHERE code = 'KRAKEN_ASSISTANT_USE'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
+                AND rp.permission_id = permissions.id
+            );
+        </sql>
+    </changeSet>
+
+    <!-- Assign to LIDER DE PRUEBAS -->
+    <changeSet id="feat14-03-04-assign-kraken-assistant-use-lider" author="sqai-feat14">
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions
+            WHERE code = 'KRAKEN_ASSISTANT_USE'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f'
+                AND rp.permission_id = permissions.id
+            );
+        </sql>
+    </changeSet>
+
+    <!-- Assign to ANALISTA -->
+    <changeSet id="feat14-03-05-assign-kraken-assistant-use-analista" author="sqai-feat14">
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions
+            WHERE code = 'KRAKEN_ASSISTANT_USE'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'
+                AND rp.permission_id = permissions.id
+            );
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

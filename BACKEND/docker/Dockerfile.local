@@ -1,0 +1,12 @@
+# Stage único: Runtime con JAR precompilado localmente (imagen disponible localmente)
+FROM eclipse-temurin:17-jdk-alpine
+WORKDIR /app
+
+# Copiar el JAR compilado localmente (mvn clean package -DskipTests ya ejecutado)
+COPY target/kraken-hydra-*.jar app.jar
+
+# Puerto expuesto
+EXPOSE 8080
+
+# Comando de ejecución
+CMD ["java", "-jar", "app.jar"]

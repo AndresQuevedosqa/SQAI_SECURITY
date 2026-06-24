@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260403_230000_ensure_superadmin_default_application" author="copilot">
+        <comment>Ensure superadmin@sqasa.co has default application SALLY ecommerce in user_profiles.</comment>
+
+        <sql>
+            INSERT INTO user_profiles (id, user_id, library_application_id, updated_at)
+            SELECT
+                UUID(),
+                'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12',
+                'd8ac50a8-c2c6-462a-b652-db785f873318',
+                CURRENT_TIMESTAMP
+            WHERE EXISTS (
+                SELECT 1 FROM users u
+                WHERE u.id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12'
+                  AND u.email = 'superadmin@sqasa.co'
+            )
+              AND EXISTS (
+                SELECT 1 FROM library_applications la
+                WHERE la.id = 'd8ac50a8-c2c6-462a-b652-db785f873318'
+                  AND la.organization_id = '54a218dd-3f14-438a-b52c-e8a9568d2b78'
+            )
+              AND NOT EXISTS (
+                SELECT 1 FROM user_profiles up
+                WHERE up.user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12'
+            );
+        </sql>
+
+        <sql>
+            UPDATE user_profiles up
+            JOIN users u ON u.id = up.user_id
+            SET up.library_application_id = 'd8ac50a8-c2c6-462a-b652-db785f873318',
+                up.updated_at = CURRENT_TIMESTAMP
+            WHERE u.id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12'
+              AND u.email = 'superadmin@sqasa.co';
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!--
+        Corrige el schema de test_case_discard_history.
+        Las correcciones originales en 20260223_001_add_created_by_and_nullable_leader_action.xml
+        quedaron comentadas y nunca se aplicaron, provocando:
+          1. leader_action NOT NULL cuando el job de expiración no la setea.
+          2. organization_id BIGINT cuando el dominio maneja UUID (CHAR 36).
+        Ambas causas hacen que historyRepository.save() falle con DataIntegrityViolationException,
+        revirtiendo la transacción completa y dejando sin notificación al usuario.
+    -->
+
+    <changeSet id="20260416_001_fix_leader_action_nullable" author="system">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <columnExists tableName="test_case_discard_history" columnName="leader_action"/>
+        </preConditions>
+        <sql>
+            ALTER TABLE test_case_discard_history
+            MODIFY COLUMN leader_action VARCHAR(255) NULL;
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE test_case_discard_history
+                MODIFY COLUMN leader_action VARCHAR(100) NOT NULL;
+            </sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20260416_002_fix_organization_id_type" author="system">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <columnExists tableName="test_case_discard_history" columnName="organization_id"/>
+        </preConditions>
+        <sql>
+            ALTER TABLE test_case_discard_history
+            MODIFY COLUMN organization_id CHAR(36) NULL;
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE test_case_discard_history
+                MODIFY COLUMN organization_id BIGINT NOT NULL;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

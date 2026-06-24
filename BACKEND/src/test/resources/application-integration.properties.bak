@@ -1,0 +1,31 @@
+# Backup previo a limpieza por GitHub Copilot
+# Fecha: 2026-04-27
+
+# Configuración dedicada para integración real (docker-compose)
+spring.datasource.url=jdbc:mysql://mysql:3306/db_testing_kh?useSSL=false&serverTimezone=America/Bogota
+spring.datasource.username=admin
+spring.datasource.password=Colombia2025*
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+spring.liquibase.enabled=true
+spring.liquibase.user=admin
+spring.liquibase.password=Colombia2025*
+spring.liquibase.change-log=classpath:db/changelog/changelog-master.xml
+spring.liquibase.contexts=prod
+
+spring.jpa.hibernate.ddl-auto=none
+spring.jpa.show-sql=false
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQL8Dialect
+spring.jpa.properties.hibernate.jdbc.time_zone=America/Bogota
+
+server.port=0
+spring.security.require-ssl=false
+openai.api.key=test-key
+openai.organization.id=test-org
+openai.model=gpt-4
+
+AI_BACKEND_ENDPOINT=http://localhost:9999
+AI_BACKEND_API_KEY=test-api-key
+TEST_CASE_VECTOR_SYNC_ENDPOINT=http://localhost:9999
+INVEST_WEBHOOK_API_KEY=test-invest-key
+INVEST_WEBHOOK_API_KEY_HEADER_NAME=X-API-KEY

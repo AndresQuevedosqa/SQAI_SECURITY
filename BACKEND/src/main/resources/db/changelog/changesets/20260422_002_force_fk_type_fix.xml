@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260422-002-force-fk-type-fix" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <tableExists tableName="test_automations"/>
+            </and>
+        </preConditions>
+        <!-- Limpieza idempotente: elimina todas las FKs de la tabla si existen -->
+        <dropAllForeignKeyConstraints baseTableName="test_automation_executions"/>
+        <!-- Limpia la tabla para evitar conflictos de datos -->
+        <delete tableName="test_automation_executions"/>
+        <!-- Modifica ambos tipos a CHAR(36) -->
+        <modifyDataType tableName="test_automation_executions" columnName="test_automation_id" newDataType="CHAR(36)"/>
+        <modifyDataType tableName="test_automation_executions" columnName="id" newDataType="CHAR(36)"/>
+        <!-- Elimina autoincrement si existe -->
+        <dropDefaultValue tableName="test_automation_executions" columnName="id"/>
+        <!-- Vuelve a crear la FK principal -->
+        <addForeignKeyConstraint
+            baseTableName="test_automation_executions"
+            baseColumnNames="test_automation_id"
+            constraintName="fk_execution_test_automation"
+            referencedTableName="test_automations"
+            referencedColumnNames="id"
+            onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog>

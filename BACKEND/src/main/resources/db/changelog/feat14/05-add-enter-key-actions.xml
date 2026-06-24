@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- ================================================================
+         FEAT-14 — Agrega ACT-016 y ACT-017: Presionar tecla Enter
+         Depende de: 02-seed-catalog.xml (tabla ya existe con ACT-001..ACT-015)
+         Idempotente: se salta si ACT-016 ya existe.
+         ================================================================ -->
+
+    <changeSet id="feat14-05-01-add-enter-by-id" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-016'
+            </sqlCheck>
+        </preConditions>
+
+        <!-- ACT-016: Presionar tecla Enter — selector id -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-016"/>
+            <column name="action_label"       value="Presionar tecla Enter por id"/>
+            <column name="action_pattern"     value="Presionar la tecla Enter en el elemento con id {{element_id}}"/>
+            <column name="description"        value="Envía la tecla Enter al elemento identificado por id. Usar cuando el paso menciona 'id' o 'identificador'."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["element_id"],"properties":{"element_id":{"type":"string","description":"Id del elemento HTML"}}}'/>
+            <column name="semantic_keywords"  value="tecla,enter,intro,confirmar,enviar,submit,id,identificador"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-05-02-add-enter-by-xpath" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-017'
+            </sqlCheck>
+        </preConditions>
+
+        <!-- ACT-017: Presionar tecla Enter — selector xpath -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-017"/>
+            <column name="action_label"       value="Presionar tecla Enter por xpath"/>
+            <column name="action_pattern"     value="Presionar la tecla Enter en el elemento con xpath {{xpath}}"/>
+            <column name="description"        value="Envía la tecla Enter al elemento identificado por XPath. Usar cuando el paso menciona 'xpath'."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["xpath"],"properties":{"xpath":{"type":"string","description":"Expresión XPath del elemento"}}}'/>
+            <column name="semantic_keywords"  value="tecla,enter,intro,confirmar,enviar,submit,xpath"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

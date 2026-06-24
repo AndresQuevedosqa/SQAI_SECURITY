@@ -1,0 +1,52 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20250929-seed-business-sectors" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="business_sectors"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM business_sectors WHERE slug IN (
+                    'banca',
+                    'salud',
+                    'seguros',
+                    'retail',
+                    'telecomunicaciones',
+                    'otros'
+                )
+            </sqlCheck>
+        </preConditions>
+
+        <insert tableName="business_sectors">
+            <column name="slug" value="banca"/>
+            <column name="name" value="Banca"/>
+        </insert>
+        <insert tableName="business_sectors">
+            <column name="slug" value="salud"/>
+            <column name="name" value="Salud"/>
+        </insert>
+        <insert tableName="business_sectors">
+            <column name="slug" value="seguros"/>
+            <column name="name" value="Seguros"/>
+        </insert>
+        <insert tableName="business_sectors">
+            <column name="slug" value="retail"/>
+            <column name="name" value="Retail"/>
+        </insert>
+        <insert tableName="business_sectors">
+            <column name="slug" value="telecomunicaciones"/>
+            <column name="name" value="Telecomunicaciones"/>
+        </insert>
+        <insert tableName="business_sectors">
+            <column name="slug" value="otros"/>
+            <column name="name" value="Otros"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="business_sectors"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

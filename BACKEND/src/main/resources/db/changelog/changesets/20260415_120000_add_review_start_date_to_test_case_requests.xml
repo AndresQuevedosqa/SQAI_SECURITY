@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="add-review-start-date-to-test-case-requests" author="system">
+        <preConditions onFail="CONTINUE">
+            <not>
+                <columnExists tableName="test_case_requests" columnName="review_start_date"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="test_case_requests">
+            <column name="review_start_date" type="TIMESTAMP" remarks="Timestamp cuando el usuario comienza a revisar los casos (igual a created_at en la mayoría de casos)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="test_case_requests" columnName="review_start_date"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="backfill-review-start-date-from-created-at" author="system">
+        <preConditions onFail="CONTINUE">
+            <columnExists tableName="test_case_requests" columnName="review_start_date"/>
+            <columnExists tableName="test_case_requests" columnName="created_at"/>
+        </preConditions>
+        <sql>
+            UPDATE test_case_requests
+            SET review_start_date = created_at
+            WHERE review_start_date IS NULL;
+        </sql>
+        <rollback>
+            <!-- No es necesario, es una actualización de datos -->
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

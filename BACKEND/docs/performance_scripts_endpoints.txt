@@ -1,0 +1,677 @@
+PERFORMANCE SCRIPTS - ENDPOINTS, BODY Y RESPONSE
+Fecha: 2026-04-23
+Base URL: http://localhost:8081/api/v1/performance
+Auth: Authorization: Bearer <jwt>
+
+NOTAS GENERALES
+- En los endpoints simplificados, organizacion/usuario se toma del JWT.
+- En endpoints legacy aun se pide organizationId/currentUserId por query param.
+- Ejemplos de response son representativos (campos principales).
+
+==================================================
+1) POST /scripts
+Crear script.
+
+Body:
+{
+  "name": "Login script",
+  "description": "Script de autenticacion",
+  "scriptType": "api",
+  "testMode": false,
+  "environmentId": "opcional-se-ignora",
+  "collectionId": "opcional-se-ignora"
+}
+
+Response 201 (PerformanceScriptDto):
+{
+  "id": "script-uuid",
+  "name": "Login script",
+  "description": "Script de autenticacion",
+  "method": null,
+  "url": null,
+  "scriptType": "api",
+  "testMode": false,
+  "environmentId": null,
+  "collectionId": null,
+  "status": "DRAFT",
+  "version": 1,
+  "createdBy": "user-id",
+  "updatedBy": "user-id",
+  "createdAt": "2026-04-23T10:00:00",
+  "updatedAt": "2026-04-23T10:00:00",
+  "deletedAt": null,
+  "steps": null,
+  "variables": [],
+  "auth": null,
+  "proxy": null,
+  "httpConfig": null
+}
+
+==================================================
+2) GET /scripts?organizationId={orgId}&status={optional}&page=0&size=20
+Listar scripts por organizacion (paginado).
+
+Body: (sin body)
+
+Response 200 (Page<PerformanceScriptDto>):
+{
+  "content": [
+    {
+      "id": "script-uuid",
+      "name": "Login script",
+      "status": "DRAFT",
+      "scriptType": "api",
+      "createdAt": "2026-04-23T10:00:00"
+    }
+  ],
+  "number": 0,
+  "size": 20,
+  "totalElements": 1,
+  "totalPages": 1,
+  "first": true,
+  "last": true
+}
+
+==================================================
+3) GET /scripts/{id}?organizationId={orgId}
+Detalle de script (estructura jerarquica).
+
+Body: (sin body)
+
+Response 200 (PerformanceScriptDto):
+{
+  "id": "script-uuid",
+  "name": "Login script",
+  "steps": [
+    {
+      "id": "step-1",
+      "stepOrder": 1,
+      "name": "Login",
+      "method": "POST",
+      "url": "${url_base}/auth/login",
+      "path": "/auth/login",
+      "headers": {"Content-Type": "application/json"},
+      "params": null,
+      "queryParams": null,
+      "bodyType": "raw",
+      "body": "{\"username\":\"admin\"}",
+      "enabled": true,
+      "assertions": [],
+      "extractors": [],
+      "variables": [],
+      "stepAuth": null
+    }
+  ],
+  "variables": [],
+  "auth": null,
+  "proxy": null,
+  "httpConfig": null
+}
+
+==================================================
+4) PUT /scripts/{id}?organizationId={orgId}&currentUserId={userId}
+Editar script.
+
+Body (UpdateScriptDto):
+{
+  "name": "Login script v2",
+  "description": "Actualizado",
+  "method": "POST",
+  "url": "${url_base}/auth/login",
+  "scriptType": "api",
+  "testMode": false,
+  "environmentId": "env-uuid",
+  "collectionId": "col-uuid"
+}
+
+Response 200 (PerformanceScriptDto):
+{
+  "id": "script-uuid",
+  "name": "Login script v2",
+  "description": "Actualizado",
+  "updatedBy": "user-id",
+  "updatedAt": "2026-04-23T10:15:00"
+}
+
+==================================================
+5) DELETE /scripts/{id}?organizationId={orgId}&currentUserId={userId}
+Eliminar script.
+
+Body: (sin body)
+
+Response 204:
+(no content)
+
+==================================================
+6) DELETE /scripts?organizationId={orgId}&currentUserId={userId}
+Eliminacion masiva de scripts.
+
+Body (BulkDeleteScriptsRequestDto):
+{
+  "scriptIds": ["script-1", "script-2", "script-3"]
+}
+
+Response 204:
+(no content)
+
+==================================================
+7) POST /scripts/{id}/save
+Guardar snapshot del script.
+
+Body (SaveScriptRequestDto):
+{
+  "finalized": true,
+  "variables": {
+    "url_base": "https://api.example.com",
+    "token": "abc"
+  },
+  "notes": "Version aprobada por QA"
+}
+
+Response 201 (SavedScriptDto):
+{
+  "id": "saved-uuid",
+  "scriptId": "script-uuid",
+  "finalized": true,
+  "variablesJson": "{\"url_base\":\"https://api.example.com\",\"token\":\"abc\"}",
+  "notes": "Version aprobada por QA",
+  "createdAt": "2026-04-23T10:20:00",
+  "createdBy": "user-id"
+}
+
+==================================================
+8) GET /scripts/saved?organizationId={orgId}&page=0&size=20
+Listar snapshots guardados.
+
+Body: (sin body)
+
+Response 200 (Page<SavedScriptDto>):
+{
+  "content": [
+    {
+      "id": "saved-uuid",
+      "scriptId": "script-uuid",
+      "finalized": true,
+      "notes": "Version aprobada por QA",
+      "createdAt": "2026-04-23T10:20:00",
+      "createdBy": "user-id"
+    }
+  ],
+  "number": 0,
+  "size": 20,
+  "totalElements": 1,
+  "totalPages": 1
+}
+
+==================================================
+9) POST /scripts/{id}/variables
+Crear variable de script o de step.
+
+Body (CreateScriptVariableDto):
+{
+  "stepId": "step-uuid-opcional",
+  "key": "auth_token",
+  "value": "Bearer xyz",
+  "scope": "GLOBAL"
+}
+
+Response 201 (ScriptVariableDto):
+{
+  "id": "var-uuid",
+  "scriptId": "script-uuid",
+  "stepId": "step-uuid-opcional",
+  "key": "auth_token",
+  "value": "Bearer xyz",
+  "scope": "GLOBAL",
+  "createdAt": "2026-04-23T10:25:00",
+  "updatedAt": "2026-04-23T10:25:00"
+}
+
+==================================================
+10) GET /scripts/{id}/variables
+Listar variables de script.
+
+Body: (sin body)
+
+Response 200 (List<ScriptVariableDto>):
+[
+  {
+    "id": "var-1",
+    "scriptId": "script-uuid",
+    "stepId": null,
+    "key": "url_base",
+    "value": "https://api.example.com",
+    "scope": "GLOBAL",
+    "createdAt": "2026-04-23T10:25:00",
+    "updatedAt": "2026-04-23T10:25:00"
+  }
+]
+
+==================================================
+11) DELETE /variables/{variableId}
+Eliminar variable.
+
+Body: (sin body)
+
+Response 204:
+(no content)
+
+==================================================
+12) PATCH /scripts/{id}/status
+Cambiar estado del script.
+
+Body (UpdateScriptStatusRequestDto):
+{
+  "action": "ready",
+  "isLeader": true
+}
+
+Response 200 (PerformanceScriptDto):
+{
+  "id": "script-uuid",
+  "status": "READY",
+  "updatedBy": "user-id",
+  "updatedAt": "2026-04-23T10:30:00"
+}
+
+==================================================
+13) POST /scripts/import
+Parsear archivo (postman/swagger/curl) sin persistir.
+
+Body recomendado: multipart/form-data
+- file: archivo `.postman_collection.json`, `.json`, `.yaml` o `.yml`
+- format (opcional): POSTMAN | SWAGGER
+
+Body alterno JSON:
+{
+  "format": "postman",
+  "content": "{ ... json completo ... }"
+}
+
+Response 200 (ImportResultDto):
+{
+  "importedSteps": [
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/auth/login",
+      "headersJson": "{\"Content-Type\":\"application/json\"}",
+      "queryParamsJson": null,
+      "body": "{\"user\":\"admin\"}",
+      "bodyType": "raw",
+      "stepOrder": 1
+    }
+  ],
+  "warnings": [],
+  "omittedRequests": [],
+  "totalFound": 1,
+  "totalImported": 1,
+  "totalOmitted": 0
+}
+
+==================================================
+14) POST /scripts/{id}/import-and-attach
+Parsear y persistir steps + variables en el script.
+
+Body recomendado: multipart/form-data
+- file: archivo `.postman_collection.json`, `.json`, `.yaml` o `.yml`
+- format (opcional): POSTMAN | SWAGGER
+
+Body alterno JSON:
+{
+  "format": "postman",
+  "content": "{ ... json completo ... }"
+}
+
+Response 200 (PerformanceScriptDto):
+{
+  "id": "script-uuid",
+  "name": "Login script",
+  "steps": [
+    {
+      "id": "step-1",
+      "stepOrder": 1,
+      "name": "Login",
+      "method": "POST",
+      "path": "/auth/login",
+      "assertions": [],
+      "extractors": [],
+      "variables": [
+        {
+          "id": "var-uuid",
+          "scriptId": "script-uuid",
+          "stepId": "step-1",
+          "key": "auth_token",
+          "value": "",
+          "scope": "STEP"
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "var-global",
+      "scriptId": "script-uuid",
+      "stepId": null,
+      "key": "url_base",
+      "value": "https://api.example.com",
+      "scope": "GLOBAL"
+    }
+  ]
+}
+
+==================================================
+15) POST /scripts/{id}/execute
+Iniciar ejecucion del script.
+
+Body (InitiateExecutionDto):
+{
+  "executionMode": "SMOKE",
+  "environmentId": "env-uuid",
+  "label": "Ejecucion QA"
+}
+
+Response 201 (PerformanceExecutionDto):
+{
+  "id": "exec-uuid",
+  "scriptId": "script-uuid",
+  "organizationId": "org-uuid",
+  "environmentId": "env-uuid",
+  "status": "RUNNING",
+  "triggeredBy": "user-id",
+  "totalRequests": 0,
+  "totalErrors": 0,
+  "avgResponseTimeMs": 0,
+  "p95ResponseTimeMs": 0,
+  "p99ResponseTimeMs": 0,
+  "isSaved": false,
+  "label": "Ejecucion QA",
+  "executionStartedAt": "2026-04-23T10:40:00",
+  "executionEndedAt": null,
+  "createdAt": "2026-04-23T10:40:00"
+}
+
+==================================================
+16) POST /scripts/{id}/smoke-test
+Ejecutar smoke test rapido.
+
+Body: (sin body)
+
+Response 201 (PerformanceExecutionDto):
+{
+  "id": "exec-uuid",
+  "scriptId": "script-uuid",
+  "status": "RUNNING",
+  "label": "Smoke Test",
+  "createdAt": "2026-04-23T10:42:00"
+}
+
+==================================================
+17) GET /scripts/{id}/export/jmx
+Exportar script como JMX.
+
+Body: (sin body)
+
+Response 200:
+- Content-Type: application/xml
+- Content-Disposition: attachment; filename="performance-script-{id}.jmx"
+- Body: bytes del archivo JMX
+
+==================================================
+18) POST /scripts/{id}/auth?organizationId={orgId}&currentUserId={userId}
+Configurar autenticacion de script.
+
+Body (PerformanceScriptAuthDto):
+{
+  "authType": "BEARER",
+  "headerName": "Authorization",
+  "prefix": "Bearer"
+}
+
+Response 200 (PerformanceScriptAuthDto):
+{
+  "id": "auth-uuid",
+  "authType": "BEARER",
+  "headerName": "Authorization",
+  "prefix": "Bearer"
+}
+
+==================================================
+19) GET /scripts/{id}/auth?organizationId={orgId}
+Obtener autenticacion de script.
+
+Body: (sin body)
+
+Response 200 (PerformanceScriptAuthDto o null):
+{
+  "id": "auth-uuid",
+  "authType": "BEARER",
+  "headerName": "Authorization",
+  "prefix": "Bearer"
+}
+
+==================================================
+20) POST /scripts/{id}/proxy?organizationId={orgId}&currentUserId={userId}
+Configurar proxy de script.
+
+Body (PerformanceScriptProxyDto):
+{
+  "proxyHost": "proxy.company.local",
+  "proxyPort": 8080,
+  "protocol": "HTTP",
+  "username": "proxy-user"
+}
+
+Response 200 (PerformanceScriptProxyDto):
+{
+  "id": "proxy-uuid",
+  "proxyHost": "proxy.company.local",
+  "proxyPort": 8080,
+  "protocol": "HTTP",
+  "username": "proxy-user"
+}
+
+==================================================
+21) GET /scripts/{id}/proxy?organizationId={orgId}
+Obtener proxy de script.
+
+Body: (sin body)
+
+Response 200 (PerformanceScriptProxyDto o null):
+{
+  "id": "proxy-uuid",
+  "proxyHost": "proxy.company.local",
+  "proxyPort": 8080,
+  "protocol": "HTTP",
+  "username": "proxy-user"
+}
+
+==================================================
+22) POST /scripts/{id}/http-config?organizationId={orgId}&currentUserId={userId}
+Configurar parametros HTTP del script.
+
+Body (PerformanceScriptHttpConfigDto):
+{
+  "timeoutMs": 30000,
+  "followRedirects": true,
+  "sslVerify": false,
+  "keepAlive": true
+}
+
+Response 200 (PerformanceScriptHttpConfigDto):
+{
+  "id": "httpcfg-uuid",
+  "timeoutMs": 30000,
+  "followRedirects": true,
+  "sslVerify": false,
+  "keepAlive": true
+}
+
+==================================================
+23) GET /scripts/{id}/http-config?organizationId={orgId}
+Obtener parametros HTTP del script.
+
+Body: (sin body)
+
+Response 200 (PerformanceScriptHttpConfigDto o null):
+{
+  "id": "httpcfg-uuid",
+  "timeoutMs": 30000,
+  "followRedirects": true,
+  "sslVerify": false,
+  "keepAlive": true
+}
+
+==================================================
+24) POST /scripts/{id}/steps?organizationId={orgId}&currentUserId={userId}
+Agregar step al script.
+
+Body (CreateStepDto):
+{
+  "stepOrder": 1,
+  "name": "Login",
+  "description": "Paso de autenticacion",
+  "method": "POST",
+  "path": "/auth/login",
+  "headersJson": "{\"Content-Type\":\"application/json\"}",
+  "queryParamsJson": "{\"lang\":\"es\"}",
+  "bodyType": "raw",
+  "body": "{\"user\":\"admin\"}",
+  "enabled": true,
+  "preScript": "",
+  "postScript": ""
+}
+
+Response 201 (PerformanceScriptStep):
+{
+  "id": "step-uuid",
+  "scriptId": "script-uuid",
+  "organizationId": "org-uuid",
+  "stepOrder": 1,
+  "name": "Login",
+  "method": "POST",
+  "path": "/auth/login",
+  "headersJson": "{\"Content-Type\":\"application/json\"}",
+  "queryParamsJson": "{\"lang\":\"es\"}",
+  "bodyType": "raw",
+  "body": "{\"user\":\"admin\"}",
+  "enabled": true,
+  "createdAt": "2026-04-23T10:50:00",
+  "updatedAt": "2026-04-23T10:50:00",
+  "createdBy": "user-id",
+  "updatedBy": "user-id",
+  "deletedAt": null
+}
+
+==================================================
+25) GET /scripts/{id}/steps?organizationId={orgId}&currentUserId={userId}
+Listar steps del script.
+
+Body: (sin body)
+
+Response 200 (List<PerformanceScriptStep>):
+[
+  {
+    "id": "step-uuid",
+    "scriptId": "script-uuid",
+    "stepOrder": 1,
+    "name": "Login",
+    "method": "POST",
+    "path": "/auth/login"
+  }
+]
+
+==================================================
+26) POST /scripts/{id}/assertions?organizationId={orgId}&currentUserId={userId}
+Agregar assertion al script.
+
+Body (CreateAssertionDto):
+{
+  "name": "Status 200",
+  "description": "Validar codigo HTTP",
+  "assertionType": "STATUS_CODE",
+  "sourceStepId": "step-uuid",
+  "expression": "response.statusCode",
+  "expectedValue": "200"
+}
+
+Response 201 (PerformanceScriptAssertion):
+{
+  "id": "assert-uuid",
+  "scriptId": "script-uuid",
+  "organizationId": "org-uuid",
+  "name": "Status 200",
+  "description": "Validar codigo HTTP",
+  "assertionType": "STATUS_CODE",
+  "sourceStepId": "step-uuid",
+  "expression": "response.statusCode",
+  "expectedValue": "200",
+  "createdAt": "2026-04-23T10:55:00",
+  "updatedAt": "2026-04-23T10:55:00",
+  "deletedAt": null
+}
+
+==================================================
+27) GET /scripts/{id}/assertions?organizationId={orgId}&currentUserId={userId}
+Listar assertions del script.
+
+Body: (sin body)
+
+Response 200 (List<PerformanceScriptAssertion>):
+[
+  {
+    "id": "assert-uuid",
+    "name": "Status 200",
+    "assertionType": "STATUS_CODE",
+    "sourceStepId": "step-uuid"
+  }
+]
+
+==================================================
+28) POST /scripts/{id}/extractors?organizationId={orgId}&currentUserId={userId}
+Agregar extractor al script.
+
+Body (CreateExtractorDto):
+{
+  "name": "Extract token",
+  "description": "Extraer token de respuesta",
+  "extractorType": "JSON_PATH",
+  "sourceStepId": "step-uuid",
+  "expression": "$.token",
+  "targetVariableName": "auth_token"
+}
+
+Response 201 (PerformanceScriptExtractor):
+{
+  "id": "extract-uuid",
+  "scriptId": "script-uuid",
+  "organizationId": "org-uuid",
+  "name": "Extract token",
+  "description": "Extraer token de respuesta",
+  "extractorType": "JSON_PATH",
+  "sourceStepId": "step-uuid",
+  "expression": "$.token",
+  "targetVariableName": "auth_token",
+  "createdAt": "2026-04-23T11:00:00",
+  "updatedAt": "2026-04-23T11:00:00",
+  "deletedAt": null
+}
+
+==================================================
+29) GET /scripts/{id}/extractors?organizationId={orgId}&currentUserId={userId}
+Listar extractors del script.
+
+Body: (sin body)
+
+Response 200 (List<PerformanceScriptExtractor>):
+[
+  {
+    "id": "extract-uuid",
+    "name": "Extract token",
+    "extractorType": "JSON_PATH",
+    "sourceStepId": "step-uuid",
+    "targetVariableName": "auth_token"
+  }
+]
+
+FIN

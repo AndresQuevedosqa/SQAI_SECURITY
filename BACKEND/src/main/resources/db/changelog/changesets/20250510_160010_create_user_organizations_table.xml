@@ -1,0 +1,55 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="create-user-organizations-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="user_organizations"/>
+            </not>
+        </preConditions>
+        
+        <createTable tableName="user_organizations">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="CHAR(36)">
+                <constraints nullable="false" foreignKeyName="fk_user_org_user" 
+                             referencedTableName="users" referencedColumnNames="id"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false" foreignKeyName="fk_user_org_org" 
+                             referencedTableName="organizations" referencedColumnNames="id"/>
+            </column>
+            <column name="is_default" type="BOOLEAN" defaultValue="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </createTable>
+
+        <createIndex tableName="user_organizations" indexName="idx_user_org_user">
+            <column name="user_id"/>
+        </createIndex>
+
+        <createIndex tableName="user_organizations" indexName="idx_user_org_org">
+            <column name="organization_id"/>
+        </createIndex>
+
+        <createIndex tableName="user_organizations" indexName="idx_user_org_unique" unique="true">
+            <column name="user_id"/>
+            <column name="organization_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="user_organizations"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

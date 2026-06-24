@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <changeSet id="20260525-001-kb-rename-servicio-to-service" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <columnExists tableName="knowledge_base_records" columnName="servicio"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="service"/>
+            </not>
+        </preConditions>
+        <renameColumn tableName="knowledge_base_records" oldColumnName="servicio" newColumnName="service" columnDataType="VARCHAR(255)"/>
+    </changeSet>
+
+    <changeSet id="20260525-002-kb-rename-flujo-to-flow" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <columnExists tableName="knowledge_base_records" columnName="flujo_negocio"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="flow"/>
+            </not>
+        </preConditions>
+        <renameColumn tableName="knowledge_base_records" oldColumnName="flujo_negocio" newColumnName="flow" columnDataType="VARCHAR(500)"/>
+    </changeSet>
+
+    <changeSet id="20260525-003-kb-rename-titulo-to-title" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <columnExists tableName="knowledge_base_records" columnName="titulo"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="title"/>
+            </not>
+        </preConditions>
+        <renameColumn tableName="knowledge_base_records" oldColumnName="titulo" newColumnName="title" columnDataType="VARCHAR(500)"/>
+    </changeSet>
+
+    <changeSet id="20260525-004-kb-rename-resumen-to-description" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <columnExists tableName="knowledge_base_records" columnName="resumen_descripcion"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="description"/>
+            </not>
+        </preConditions>
+        <renameColumn tableName="knowledge_base_records" oldColumnName="resumen_descripcion" newColumnName="description" columnDataType="LONGTEXT"/>
+    </changeSet>
+
+    <changeSet id="20260525-005-kb-rename-is-aprovve-to-is-approve" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <columnExists tableName="knowledge_base_records" columnName="is_aprovve"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="is_approve"/>
+            </not>
+        </preConditions>
+        <renameColumn tableName="knowledge_base_records" oldColumnName="is_aprovve" newColumnName="is_approve" columnDataType="BOOLEAN"/>
+    </changeSet>
+
+    <changeSet id="20260525-006-kb-add-test-standard-transversal" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="test_standard_transversal"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="knowledge_base_records">
+            <column name="test_standard_transversal" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260525-007-kb-add-output-type-format" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="output_type_format"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="knowledge_base_records">
+            <column name="output_type_format" type="VARCHAR(100)" defaultValue="structured"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260525-008-kb-add-detail" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="detail"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="knowledge_base_records">
+            <column name="detail" type="LONGTEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260525-009-kb-add-test-type" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="test_type"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="knowledge_base_records">
+            <column name="test_type" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260525-010-kb-add-is-approve-if-missing" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="is_approve"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="knowledge_base_records">
+            <column name="is_approve" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260525-011-kb-backfill-detail" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <columnExists tableName="knowledge_base_records" columnName="detail"/>
+            <or>
+                <columnExists tableName="knowledge_base_records" columnName="precondiciones"/>
+                <columnExists tableName="knowledge_base_records" columnName="pasos_prueba"/>
+                <columnExists tableName="knowledge_base_records" columnName="resultado_esperado"/>
+            </or>
+        </preConditions>
+        <sql>
+            UPDATE knowledge_base_records
+            SET detail = TRIM(CONCAT_WS('\n\n',
+                CASE
+                    WHEN precondiciones IS NOT NULL AND TRIM(precondiciones) &lt;&gt; '' THEN CONCAT('Precondiciones:\n', TRIM(precondiciones))
+                    ELSE NULL
+                END,
+                CASE
+                    WHEN pasos_prueba IS NOT NULL AND TRIM(pasos_prueba) &lt;&gt; '' THEN CONCAT('Pasos:\n', TRIM(pasos_prueba))
+                    ELSE NULL
+                END,
+                CASE
+                    WHEN resultado_esperado IS NOT NULL AND TRIM(resultado_esperado) &lt;&gt; '' THEN CONCAT('Resultado esperado:\n', TRIM(resultado_esperado))
+                    ELSE NULL
+                END
+            ))
+            WHERE detail IS NULL OR TRIM(detail) = '';
+        </sql>
+    </changeSet>
+
+    <changeSet id="20260525-012-kb-backfill-detail-from-gherkin" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <columnExists tableName="knowledge_base_records" columnName="detail"/>
+            <columnExists tableName="knowledge_base_records" columnName="escenario_gherkin"/>
+        </preConditions>
+        <sql>
+            UPDATE knowledge_base_records
+            SET detail = escenario_gherkin
+            WHERE (detail IS NULL OR TRIM(detail) = '')
+              AND escenario_gherkin IS NOT NULL
+              AND TRIM(escenario_gherkin) &lt;&gt; '';
+        </sql>
+    </changeSet>
+
+    <changeSet id="20260525-013-kb-default-output-type-format" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <columnExists tableName="knowledge_base_records" columnName="output_type_format"/>
+        </preConditions>
+        <sql>
+            UPDATE knowledge_base_records
+            SET output_type_format = 'structured'
+            WHERE output_type_format IS NULL OR TRIM(output_type_format) = '';
+        </sql>
+    </changeSet>
+
+    <changeSet id="20260525-014-kb-drop-escenario-gherkin" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="knowledge_base_records" columnName="escenario_gherkin"/>
+        </preConditions>
+        <dropColumn tableName="knowledge_base_records" columnName="escenario_gherkin"/>
+    </changeSet>
+
+    <changeSet id="20260525-015-kb-drop-precondiciones" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="knowledge_base_records" columnName="precondiciones"/>
+        </preConditions>
+        <dropColumn tableName="knowledge_base_records" columnName="precondiciones"/>
+    </changeSet>
+
+    <changeSet id="20260525-016-kb-drop-pasos-prueba" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="knowledge_base_records" columnName="pasos_prueba"/>
+        </preConditions>
+        <dropColumn tableName="knowledge_base_records" columnName="pasos_prueba"/>
+    </changeSet>
+
+    <changeSet id="20260525-017-kb-drop-resultado-esperado" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="knowledge_base_records" columnName="resultado_esperado"/>
+        </preConditions>
+        <dropColumn tableName="knowledge_base_records" columnName="resultado_esperado"/>
+    </changeSet>
+
+</databaseChangeLog>

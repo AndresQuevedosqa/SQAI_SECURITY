@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20260426-090000-1-jmeter-export-add-export-format" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_execution_jmeter_export"/>
+            <not>
+                <columnExists tableName="performance_execution_jmeter_export" columnName="export_format"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_execution_jmeter_export">
+            <column name="export_format" type="VARCHAR(50)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260426-090000-2-jmeter-export-add-updated-at" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_execution_jmeter_export"/>
+            <not>
+                <columnExists tableName="performance_execution_jmeter_export" columnName="updated_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_execution_jmeter_export">
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

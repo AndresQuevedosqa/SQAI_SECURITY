@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260429_01_widen_test_automation_id" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="test_case" columnName="test_automation_id"/>
+        </preConditions>
+        <modifyDataType tableName="test_case" columnName="test_automation_id" newDataType="VARCHAR(100)"/>
+        <rollback>
+            <modifyDataType tableName="test_case" columnName="test_automation_id" newDataType="CHAR(36)"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

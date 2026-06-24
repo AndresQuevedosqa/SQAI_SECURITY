@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <changeSet id="20260512_200000_add_synced_fields_to_knowledge_base_records" author="system">
+        <comment>Add is_synced (boolean) and synced_at (datetime) fields to knowledge_base_records table for embedding synchronization tracking</comment>
+
+        <addColumn tableName="knowledge_base_records">
+            <column name="is_synced" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+
+        <addColumn tableName="knowledge_base_records">
+            <column name="synced_at" type="DATETIME">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+        <rollback>
+            <dropColumn tableName="knowledge_base_records" columnName="is_synced"/>
+            <dropColumn tableName="knowledge_base_records" columnName="synced_at"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

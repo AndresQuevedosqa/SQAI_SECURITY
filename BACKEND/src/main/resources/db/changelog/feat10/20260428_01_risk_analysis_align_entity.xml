@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <!--
+        Alinea la tabla risk_analysis con la entidad JPA de FEAT-10.
+        El changeset original usó VARCHAR(100) para IDs y omitió columnas
+        que el servicio necesita (context, created_at, result, error_message).
+    -->
+    <changeSet id="20260428-01-risk-analysis-align-entity" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="risk_analysis"/>
+            <not><columnExists tableName="risk_analysis" columnName="context"/></not>
+        </preConditions>
+
+        <!-- Convertir IDs de VARCHAR a BIGINT para alinearse con la entidad Long -->
+        <modifyDataType tableName="risk_analysis" columnName="org_id"     newDataType="BIGINT"/>
+        <modifyDataType tableName="risk_analysis" columnName="client_id"  newDataType="BIGINT"/>
+        <modifyDataType tableName="risk_analysis" columnName="product_id" newDataType="BIGINT"/>
+        <modifyDataType tableName="risk_analysis" columnName="module_id"  newDataType="BIGINT"/>
+
+        <!-- client_id y product_id son opcionales en la entidad -->
+        <dropNotNullConstraint tableName="risk_analysis" columnName="client_id"  columnDataType="BIGINT"/>
+        <dropNotNullConstraint tableName="risk_analysis" columnName="product_id" columnDataType="BIGINT"/>
+
+        <!-- input_hash no existe en la entidad JPA; eliminar NOT NULL para que INSERT funcione -->
+        <dropNotNullConstraint tableName="risk_analysis" columnName="input_hash" columnDataType="VARCHAR(64)"/>
+
+        <!-- Columnas requeridas por la entidad que no existen en la tabla original -->
+        <addColumn tableName="risk_analysis">
+            <column name="context"       type="VARCHAR(255)"/>
+            <column name="created_at"    type="TIMESTAMP"/>
+            <column name="result"        type="LONGTEXT"/>
+            <column name="error_message" type="LONGTEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <!--
+        Alinea risk_audit_log con la entidad JPA.
+        La migración original usó performed_by/performed_at; la entidad usa created_by/created_at.
+        org_id era VARCHAR(100); la entidad lo define como Long.
+    -->
+    <changeSet id="20260428-02-risk-audit-log-align-entity" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="risk_audit_log"/>
+            <not><columnExists tableName="risk_audit_log" columnName="created_at"/></not>
+        </preConditions>
+
+        <!-- Convertir org_id de VARCHAR a BIGINT -->
+        <modifyDataType tableName="risk_audit_log" columnName="org_id" newDataType="BIGINT"/>
+
+        <!-- performed_by no existe en la entidad; hacerlo nullable -->
+        <dropNotNullConstraint tableName="risk_audit_log" columnName="performed_by" columnDataType="BIGINT"/>
+
+        <!-- Agregar columnas que usa la entidad JPA -->
+        <addColumn tableName="risk_audit_log">
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="created_by" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

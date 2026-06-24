@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260422-001-fix-execution-id-type" author="copilot">
+        <validCheckSum>8:8e4cd7bcabc6f05d14147e407572abaf</validCheckSum>
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <columnExists tableName="test_automation_executions" columnName="id"/>
+            </and>
+        </preConditions>
+        <!-- Limpia la tabla para evitar conflictos de tipo y FK -->
+        <delete tableName="test_automation_executions"/>
+        <!-- Limpieza idempotente: elimina todas las FKs de la tabla si existen -->
+        <dropAllForeignKeyConstraints baseTableName="test_automation_executions"/>
+        <!-- Elimina (si existe) FK externa que referencia test_automation_executions.id -->
+        <sql>
+            SET @fk_exists := (
+                SELECT COUNT(*)
+                FROM information_schema.table_constraints
+                WHERE constraint_schema = DATABASE()
+                  AND table_name = 'self_healing_executions'
+                  AND constraint_name = 'fk_she_exec_test_automation_execution'
+                  AND constraint_type = 'FOREIGN KEY'
+            );
+            SET @drop_fk_sql := IF(
+                @fk_exists > 0,
+                'ALTER TABLE self_healing_executions DROP FOREIGN KEY fk_she_exec_test_automation_execution',
+                'SELECT 1'
+            );
+            PREPARE stmt_drop_fk FROM @drop_fk_sql;
+            EXECUTE stmt_drop_fk;
+            DEALLOCATE PREPARE stmt_drop_fk;
+        </sql>
+        <!-- Cambia el tipo de id a CHAR(36) -->
+        <modifyDataType tableName="test_automation_executions" columnName="id" newDataType="CHAR(36)"/>
+        <!-- Elimina el autoincrement si existe (MySQL) -->
+        <dropDefaultValue tableName="test_automation_executions" columnName="id"/>
+        <!-- Reagrega la FK solo si la tabla/columnas referenciadas ya existen -->
+        <sql>
+            SET @can_add_fk := (
+                SELECT CASE WHEN
+                    EXISTS (
+                        SELECT 1
+                        FROM information_schema.tables
+                        WHERE table_schema = DATABASE()
+                          AND table_name = 'test_automation_executions'
+                    )
+                    AND EXISTS (
+                        SELECT 1
+                        FROM information_schema.columns
+                        WHERE table_schema = DATABASE()
+                          AND table_name = 'test_automation_executions'
+                          AND column_name = 'test_automation_id'
+                    )
+                    AND EXISTS (
+                        SELECT 1
+                        FROM information_schema.tables
+                        WHERE table_schema = DATABASE()
+                          AND table_name = 'test_automations'
+                    )
+                    AND EXISTS (
+                        SELECT 1
+                        FROM information_schema.columns
+                        WHERE table_schema = DATABASE()
+                          AND table_name = 'test_automations'
+                          AND column_name = 'id'
+                    )
+                THEN 1 ELSE 0 END
+            );
+            SET @add_fk_sql := IF(
+                @can_add_fk = 1,
+                'ALTER TABLE test_automation_executions ADD CONSTRAINT fk_execution_test_automation FOREIGN KEY (test_automation_id) REFERENCES test_automations (id) ON DELETE CASCADE',
+                'SELECT 1'
+            );
+            PREPARE stmt_add_fk FROM @add_fk_sql;
+            EXECUTE stmt_add_fk;
+            DEALLOCATE PREPARE stmt_add_fk;
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

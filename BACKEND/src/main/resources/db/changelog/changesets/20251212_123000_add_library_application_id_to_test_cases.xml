@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20251212_123000_add_library_application_id_to_test_cases" author="system">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="test_cases"/>
+                <not><columnExists tableName="test_cases" columnName="library_application_id"/></not>
+            </and>
+        </preConditions>
+        <comment>Add library_application_id column to test_cases table</comment>
+
+        <!-- Agregar la columna library_application_id -->
+        <addColumn tableName="test_cases">
+            <column name="library_application_id" type="CHAR(36)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+        <!-- Agregar la llave foránea a library_applications -->
+        <addForeignKeyConstraint 
+            baseTableName="test_cases"
+            baseColumnNames="library_application_id"
+            referencedTableName="library_applications"
+            referencedColumnNames="id"
+            constraintName="fk_test_cases_library_application_id"
+            onDelete="CASCADE"/>
+        
+        <rollback>
+            <!-- Eliminar la llave foránea -->
+            <dropForeignKeyConstraint 
+                baseTableName="test_cases" 
+                constraintName="fk_test_cases_library_application_id"/>
+            <!-- Eliminar la columna -->
+            <dropColumn tableName="test_cases" columnName="library_application_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

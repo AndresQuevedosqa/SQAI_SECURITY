@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- Adds test_automation_id (UUID/CHAR(36)) alongside the existing test_case_id FK -->
+    <changeSet id="20260423-compatibilidad-dual-testcaseid" author="migration-bot">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="test_case_exports" columnName="test_automation_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="test_case_exports">
+            <column name="test_automation_id" type="CHAR(36)"/>
+        </addColumn>
+        <createIndex tableName="test_case_exports" indexName="idx_test_automation_id">
+            <column name="test_automation_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

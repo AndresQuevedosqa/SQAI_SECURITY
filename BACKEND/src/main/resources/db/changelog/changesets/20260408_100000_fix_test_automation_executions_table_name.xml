@@ -1,0 +1,50 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260408-100000-rename-test-case-executions" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="test_case_executions"/>
+                <not>
+                    <tableExists tableName="test_automation_executions"/>
+                </not>
+            </and>
+        </preConditions>
+
+        <renameTable oldTableName="test_case_executions" newTableName="test_automation_executions"/>
+
+        <rollback>
+            <renameTable oldTableName="test_automation_executions" newTableName="test_case_executions"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20260408-100001-rename-test-case-id-column" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <columnExists tableName="test_automation_executions" columnName="test_case_id"/>
+                <not>
+                    <columnExists tableName="test_automation_executions" columnName="test_automation_id"/>
+                </not>
+            </and>
+        </preConditions>
+
+        <renameColumn
+            tableName="test_automation_executions"
+            oldColumnName="test_case_id"
+            newColumnName="test_automation_id"
+            columnDataType="BIGINT"/>
+
+        <rollback>
+            <renameColumn
+                tableName="test_automation_executions"
+                oldColumnName="test_automation_id"
+                newColumnName="test_case_id"
+                columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

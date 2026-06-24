@@ -1,0 +1,20 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="modify-profile-picture-url-type" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="user_profiles"/>
+            <columnExists tableName="user_profiles" columnName="profile_picture_url"/>
+        </preConditions>
+        
+        <modifyDataType tableName="user_profiles" columnName="profile_picture_url" newDataType="LONGTEXT"/>
+        
+        <rollback>
+            <modifyDataType tableName="user_profiles" columnName="profile_picture_url" newDataType="TEXT"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

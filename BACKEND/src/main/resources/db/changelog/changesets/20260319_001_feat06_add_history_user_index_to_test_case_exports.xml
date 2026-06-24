@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- FEAT-06: index for history query filtered by organization and exported user -->
+    <changeSet id="feat06-b01-012-add-tce-org-user-date-index" author="feat06-team">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="test_case_exports"/>
+                <not>
+                    <indexExists tableName="test_case_exports" indexName="idx_tce_org_user_date"/>
+                </not>
+            </and>
+        </preConditions>
+
+        <createIndex tableName="test_case_exports" indexName="idx_tce_org_user_date">
+            <column name="organization_id"/>
+            <column name="exported_by"/>
+            <column name="export_date"/>
+        </createIndex>
+
+        <rollback>
+            <dropIndex tableName="test_case_exports" indexName="idx_tce_org_user_date"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

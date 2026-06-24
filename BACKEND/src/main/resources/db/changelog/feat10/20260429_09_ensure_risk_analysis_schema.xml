@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <!-- Ensures risk_analysis.context exists (required by JPA entity, NOT NULL) -->
+    <changeSet id="20260429-09-01-risk-analysis-context" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="risk_analysis"/>
+            <not><columnExists tableName="risk_analysis" columnName="context"/></not>
+        </preConditions>
+        <addColumn tableName="risk_analysis">
+            <column name="context" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- Ensures risk_analysis.created_at exists (required by JPA entity) -->
+    <changeSet id="20260429-09-02-risk-analysis-created-at" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="risk_analysis"/>
+            <not><columnExists tableName="risk_analysis" columnName="created_at"/></not>
+        </preConditions>
+        <addColumn tableName="risk_analysis">
+            <column name="created_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- Ensures risk_analysis.result exists -->
+    <changeSet id="20260429-09-03-risk-analysis-result" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="risk_analysis"/>
+            <not><columnExists tableName="risk_analysis" columnName="result"/></not>
+        </preConditions>
+        <addColumn tableName="risk_analysis">
+            <column name="result" type="LONGTEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- Ensures risk_analysis.error_message exists -->
+    <changeSet id="20260429-09-04-risk-analysis-error-message" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="risk_analysis"/>
+            <not><columnExists tableName="risk_analysis" columnName="error_message"/></not>
+        </preConditions>
+        <addColumn tableName="risk_analysis">
+            <column name="error_message" type="LONGTEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- Makes input_hash nullable so INSERT without it succeeds -->
+    <changeSet id="20260429-09-05-risk-analysis-input-hash-nullable" author="sqai" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="risk_analysis"/>
+            <columnExists tableName="risk_analysis" columnName="input_hash"/>
+            <sqlCheck expectedResult="NO">
+                SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'risk_analysis' AND COLUMN_NAME = 'input_hash'
+            </sqlCheck>
+        </preConditions>
+        <dropNotNullConstraint tableName="risk_analysis" columnName="input_hash" columnDataType="VARCHAR(64)"/>
+    </changeSet>
+
+    <!-- Makes client_id nullable (entity field is nullable Long) -->
+    <changeSet id="20260429-09-06-risk-analysis-client-id-nullable" author="sqai" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="risk_analysis"/>
+            <columnExists tableName="risk_analysis" columnName="client_id"/>
+            <sqlCheck expectedResult="NO">
+                SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'risk_analysis' AND COLUMN_NAME = 'client_id'
+            </sqlCheck>
+        </preConditions>
+        <dropNotNullConstraint tableName="risk_analysis" columnName="client_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <!-- Makes product_id nullable (entity field is nullable Long) -->
+    <changeSet id="20260429-09-07-risk-analysis-product-id-nullable" author="sqai" dbms="mysql">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="risk_analysis"/>
+            <columnExists tableName="risk_analysis" columnName="product_id"/>
+            <sqlCheck expectedResult="NO">
+                SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'risk_analysis' AND COLUMN_NAME = 'product_id'
+            </sqlCheck>
+        </preConditions>
+        <dropNotNullConstraint tableName="risk_analysis" columnName="product_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+</databaseChangeLog>

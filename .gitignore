@@ -1,0 +1,13 @@
+# Archivos comprimidos grandes
+*.zip
+*.tar
+*.tar.gz
+*.rar
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# VS Code
+.vscode/

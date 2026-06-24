@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <!--
+        Alinea knowledge_rules con la entidad JPA de FEAT-10 (B-24/B-25/B-26).
+        El changeset original usó VARCHAR(100) para IDs y omitió la columna 'context'
+        y 'rule' (existía como 'raw_content').
+    -->
+    <changeSet id="20260428-03-knowledge-rules-align-entity" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_rules"/>
+            <not><columnExists tableName="knowledge_rules" columnName="context"/></not>
+        </preConditions>
+
+        <!-- Convertir IDs de VARCHAR a BIGINT para alinearse con la entidad Long -->
+        <modifyDataType tableName="knowledge_rules" columnName="org_id"    newDataType="BIGINT"/>
+        <modifyDataType tableName="knowledge_rules" columnName="client_id"  newDataType="BIGINT"/>
+        <modifyDataType tableName="knowledge_rules" columnName="product_id" newDataType="BIGINT"/>
+        <modifyDataType tableName="knowledge_rules" columnName="module_id"  newDataType="BIGINT"/>
+
+        <!-- client_id, product_id, module_id son opcionales en la entidad -->
+        <dropNotNullConstraint tableName="knowledge_rules" columnName="client_id"  columnDataType="BIGINT"/>
+        <dropNotNullConstraint tableName="knowledge_rules" columnName="product_id" columnDataType="BIGINT"/>
+        <dropNotNullConstraint tableName="knowledge_rules" columnName="module_id"  columnDataType="BIGINT"/>
+
+        <!-- Columnas requeridas por la entidad que no existen en la tabla original -->
+        <addColumn tableName="knowledge_rules">
+            <column name="context" type="VARCHAR(255)" defaultValue="default">
+                <constraints nullable="false"/>
+            </column>
+            <column name="rule" type="LONGTEXT"/>
+        </addColumn>
+
+        <!-- raw_content no está en la entidad — hacerlo nullable para que INSERT no falle -->
+        <dropNotNullConstraint tableName="knowledge_rules" columnName="raw_content" columnDataType="TEXT"/>
+
+        <!-- chunk_ids en la entidad es TEXT, no JSON -->
+        <modifyDataType tableName="knowledge_rules" columnName="chunk_ids" newDataType="TEXT"/>
+    </changeSet>
+
+    <!-- Quitar el defaultValue de context ahora que ya existe y es VARCHAR, para que JPA la controle -->
+    <changeSet id="20260428-04-knowledge-rules-context-drop-default" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="knowledge_rules" columnName="context"/>
+        </preConditions>
+        <sql>ALTER TABLE knowledge_rules ALTER COLUMN context DROP DEFAULT</sql>
+    </changeSet>
+
+    <!-- detected_format no está en la entidad JPA — eliminamos el NOT NULL para que INSERT funcione -->
+    <changeSet id="20260428-05-knowledge-rules-detected-format-nullable" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="knowledge_rules" columnName="detected_format"/>
+        </preConditions>
+        <dropNotNullConstraint tableName="knowledge_rules" columnName="detected_format" columnDataType="VARCHAR(20)"/>
+    </changeSet>
+
+</databaseChangeLog>

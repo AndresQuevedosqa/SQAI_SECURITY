@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="20260422-01-create-strategy-v2" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="strategy_v2"/>
+            </not>
+        </preConditions>
+        <createTable tableName="strategy_v2">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="project_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="metodologia" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sprint_duracion" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha_creacion" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="documento_markdown" type="LONGTEXT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="20260422-02-create-strategy-v2-risks" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="strategy_v2_risks"/>
+            </not>
+        </preConditions>
+        <createTable tableName="strategy_v2_risks">
+            <column name="strategy_v2_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="riesgos" type="VARCHAR(255)"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="strategy_v2_risks"
+                                 baseColumnNames="strategy_v2_id"
+                                 referencedTableName="strategy_v2"
+                                 referencedColumnNames="id"
+                                 constraintName="fk_strategy_v2_risks_strategy_v2"/>
+    </changeSet>
+
+</databaseChangeLog>

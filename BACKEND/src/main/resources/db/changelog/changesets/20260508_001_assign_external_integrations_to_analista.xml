@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260508_001_assign_external_integrations_to_analista" author="sqai">
+        <comment>
+            BUG-FIX: El rol ANALISTA (a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14) no tenía el permiso
+            EXTERNAL_INTEGRATIONS_INDEX, lo que impedía exportar casos de prueba a Jira y Azure DevOps.
+            Los endpoints GET /export/history y GET /{id}/export-status del ExportController, así como
+            todos los endpoints del ConnectionController, requieren este permiso de forma exclusiva.
+        </comment>
+
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', p.id
+            FROM permissions p
+            WHERE p.code = 'EXTERNAL_INTEGRATIONS_INDEX'
+              AND NOT EXISTS (
+                SELECT 1
+                FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'
+                  AND rp.permission_id = p.id
+              );
+        </sql>
+
+        <rollback>
+            <sql>
+                DELETE rp
+                FROM role_permissions rp
+                INNER JOIN permissions p ON p.id = rp.permission_id
+                WHERE p.code = 'EXTERNAL_INTEGRATIONS_INDEX'
+                  AND rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14';
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="add-updated-at-to-roles-table" author="matrix.system">
+        <!-- Precondición: Solo ejecutar si la columna NO existe -->
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="roles" columnName="updated_at"/>
+            </not>
+        </preConditions>
+        
+        <addColumn tableName="roles">
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+        
+        <!-- Actualizar registros existentes solo si la columna fue creada -->
+        <update tableName="roles">
+            <column name="updated_at" valueComputed="created_at"/>
+            <where>updated_at IS NULL</where>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

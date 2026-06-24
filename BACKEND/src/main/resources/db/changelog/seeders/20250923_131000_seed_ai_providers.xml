@@ -1,0 +1,38 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20250923-seed-ai-providers" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="ai_providers"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM ai_providers WHERE name IN (
+                    'OpenAI',
+                    'Anthropic',
+                    'Gemini'
+                )
+            </sqlCheck>
+        </preConditions>
+
+        <insert tableName="ai_providers">
+            <column name="name" value="OpenAI"/>
+            <column name="description" value="OpenAI"/>
+            <column name="parameters" value='{"models":["o1-mini","o3","o3-mini","o4-mini"]}'/>
+        </insert>
+        <insert tableName="ai_providers">
+            <column name="name" value="Anthropic"/>
+            <column name="description" value="Anthropic"/>
+        </insert>
+        <insert tableName="ai_providers">
+            <column name="name" value="Gemini"/>
+            <column name="description" value="Google Gemini"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="ai_providers"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

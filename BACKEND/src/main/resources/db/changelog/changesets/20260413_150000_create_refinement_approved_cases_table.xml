@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260413-150000-create-refinement-approved-cases" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="refinement_approved_cases"/>
+            </not>
+        </preConditions>
+        <createTable tableName="refinement_approved_cases">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="organization_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="approved" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="approved_by" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="approved_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="exported" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="exported_by" type="VARCHAR(36)"/>
+            <column name="exported_at" type="DATETIME"/>
+            <column name="success" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="response_code" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_validations" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_passed" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_failed" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pass_rate" type="DECIMAL(5,2)"/>
+            <column name="user_input" type="TEXT"/>
+            <column name="refined_user_story" type="TEXT"/>
+            <column name="passed_json" type="LONGTEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="failed_json" type="LONGTEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="DATETIME" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="DATETIME" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_refinement_org_approved_at" tableName="refinement_approved_cases">
+            <column name="organization_id"/>
+            <column name="approved_at"/>
+        </createIndex>
+
+        <createIndex indexName="idx_refinement_org_exported" tableName="refinement_approved_cases">
+            <column name="organization_id"/>
+            <column name="exported"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

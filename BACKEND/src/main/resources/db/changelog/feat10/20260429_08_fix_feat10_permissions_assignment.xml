@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!--
+        Bugfix: el changeset 20260428-07 usaba UUID incorrecto para SUPER-ADMIN
+        (a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12 en lugar de …a11).
+        Este changeset asigna todos los permisos FEAT-10 a SUPER-ADMIN y ADMIN
+        usando lookup por nombre, para que funcione en cualquier entorno.
+        Idempotente: usa NOT EXISTS en cada insert.
+    -->
+
+    <!-- SUPER-ADMIN: todos los permisos FEAT-10 -->
+    <changeSet id="20260429-08-feat10-perms-superadmin" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="role_permissions"/>
+            <tableExists tableName="permissions"/>
+            <tableExists tableName="roles"/>
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM roles WHERE name = 'SUPER-ADMIN'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT r.id, p.id
+            FROM roles r
+            CROSS JOIN permissions p
+            WHERE r.name = 'SUPER-ADMIN'
+              AND p.code IN (
+                'RISK_FORECASTING_INDEX',
+                'RISK_ANALYSIS_EXECUTE', 'RISK_ANALYSIS_READ', 'RISK_ANALYSIS_VALIDATE',
+                'RISK_ITEMS_EDIT', 'SUGGESTED_CASES_VALIDATE',
+                'RISK_FORECAST_READ', 'RISK_FORECAST_WRITE', 'RISK_FORECAST_ADMIN',
+                'KNOWLEDGE_RULES_CREATE', 'KNOWLEDGE_RULES_READ',
+                'KNOWLEDGE_RULES_EDIT', 'KNOWLEDGE_RULES_DELETE',
+                'KNOWLEDGE_BASE_ADMIN_READ', 'KNOWLEDGE_BASE_INDEX', 'KNOWLEDGE_BASE_VIEW'
+              )
+              AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = r.id AND rp.permission_id = p.id
+              );
+        </sql>
+    </changeSet>
+
+    <!-- ADMIN: permisos FEAT-10 operacionales (sin ADMIN_READ ni VIEW que son exclusivos de SUPER-ADMIN) -->
+    <changeSet id="20260429-09-feat10-perms-admin" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="role_permissions"/>
+            <tableExists tableName="permissions"/>
+            <tableExists tableName="roles"/>
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM roles WHERE name = 'ADMIN'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT r.id, p.id
+            FROM roles r
+            CROSS JOIN permissions p
+            WHERE r.name = 'ADMIN'
+              AND p.code IN (
+                'RISK_FORECASTING_INDEX',
+                'RISK_ANALYSIS_EXECUTE', 'RISK_ANALYSIS_READ', 'RISK_ANALYSIS_VALIDATE',
+                'RISK_ITEMS_EDIT', 'SUGGESTED_CASES_VALIDATE',
+                'RISK_FORECAST_READ', 'RISK_FORECAST_WRITE',
+                'KNOWLEDGE_RULES_CREATE', 'KNOWLEDGE_RULES_READ',
+                'KNOWLEDGE_RULES_EDIT', 'KNOWLEDGE_RULES_DELETE',
+                'KNOWLEDGE_BASE_INDEX'
+              )
+              AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = r.id AND rp.permission_id = p.id
+              );
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

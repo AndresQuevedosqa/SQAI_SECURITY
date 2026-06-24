@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- ============================================================
+         ORGANIZATION AUDIT LOG - Permiso organization_log
+         Módulo: ORGANIZATIONS
+         Roles con acceso: ANALISTA, LIDER DE PRUEBAS, ADMIN, SUPER-ADMIN
+
+         Código generado:
+           ORGANIZATION_LOG → ver log de auditoría de organización
+         ============================================================ -->
+
+    <!-- 1. Insertar permiso en la tabla permissions -->
+    <changeSet id="20260513-add-organization-log-permission" author="system">
+        <comment>Insertar permiso ORGANIZATION_LOG para el módulo de auditoría de organizaciones</comment>
+        <sql>
+            INSERT IGNORE INTO permissions (code, name, description, module)
+            VALUES ('ORGANIZATION_LOG', 'Ver log de auditoría de organización',
+                    'Acceso al log de auditoría de acciones sobre organizaciones', 'ORGANIZATIONS');
+        </sql>
+        <rollback>
+            DELETE FROM permissions WHERE code = 'ORGANIZATION_LOG';
+        </rollback>
+    </changeSet>
+
+    <!-- 2. Asignar a SUPER-ADMIN (a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11) -->
+    <changeSet id="20260513-assign-organization-log-super-admin" author="system">
+        <comment>Asignar ORGANIZATION_LOG a SUPER-ADMIN</comment>
+        <sql>
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'ORGANIZATION_LOG';
+        </sql>
+        <rollback>
+            DELETE rp FROM role_permissions rp
+            JOIN permissions p ON rp.permission_id = p.id
+            WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11' AND p.code = 'ORGANIZATION_LOG';
+        </rollback>
+    </changeSet>
+
+    <!-- 3. Asignar a ADMIN (a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12) -->
+    <changeSet id="20260513-assign-organization-log-admin" author="system">
+        <comment>Asignar ORGANIZATION_LOG a ADMIN</comment>
+        <sql>
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'ORGANIZATION_LOG';
+        </sql>
+        <rollback>
+            DELETE rp FROM role_permissions rp
+            JOIN permissions p ON rp.permission_id = p.id
+            WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND p.code = 'ORGANIZATION_LOG';
+        </rollback>
+    </changeSet>
+
+    <!-- 4. Asignar a ANALISTA (a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14) -->
+    <changeSet id="20260513-assign-organization-log-analista" author="system">
+        <comment>Asignar ORGANIZATION_LOG a ANALISTA</comment>
+        <sql>
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'ORGANIZATION_LOG';
+        </sql>
+        <rollback>
+            DELETE rp FROM role_permissions rp
+            JOIN permissions p ON rp.permission_id = p.id
+            WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14' AND p.code = 'ORGANIZATION_LOG';
+        </rollback>
+    </changeSet>
+
+    <!-- 5. Asignar a LIDER DE PRUEBAS (21ad90e1-b8dd-4b4a-86ea-d090efddc75f) -->
+    <changeSet id="20260513-assign-organization-log-lider" author="system">
+        <comment>Asignar ORGANIZATION_LOG a LIDER DE PRUEBAS</comment>
+        <sql>
+            INSERT IGNORE INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'ORGANIZATION_LOG';
+        </sql>
+        <rollback>
+            DELETE rp FROM role_permissions rp
+            JOIN permissions p ON rp.permission_id = p.id
+            WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f' AND p.code = 'ORGANIZATION_LOG';
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- FEAT-06 B-01 complemento: tablas de exportación + campos de unlock -->
+
+    <changeSet id="feat06-b01-007-create-integration-connections" author="feat06-team">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="integration_connections"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="integration_connections">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="provider" type="ENUM('jira','azure_devops')">
+                <constraints nullable="false"/>
+            </column>
+            <column name="base_url" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="project" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="project_key" type="VARCHAR(50)"/>
+            <column name="environment" type="ENUM('dev','qa','prod')">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(255)"/>
+            <column name="credential_type" type="ENUM('api_token','pat')">
+                <constraints nullable="false"/>
+            </column>
+            <column name="encrypted_secret" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="iv" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="ENUM('enabled','disabled')" defaultValue="enabled">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="DATETIME(3)" defaultValueComputed="CURRENT_TIMESTAMP(3)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="DATETIME(3)" defaultValueComputed="CURRENT_TIMESTAMP(3)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <sql>
+            ALTER TABLE integration_connections
+            ADD COLUMN active_key VARCHAR(200)
+            GENERATED ALWAYS AS (
+                IF(status = 'enabled', CONCAT(organization_id, '_', provider, '_', environment), NULL)
+            ) STORED;
+        </sql>
+
+        <!-- <addUniqueConstraint tableName="integration_connections" columnNames="active_key" constraintName="uq_ic_active"/> -->
+
+        <addForeignKeyConstraint baseTableName="integration_connections" baseColumnNames="organization_id"
+                                 referencedTableName="organizations" referencedColumnNames="id"
+                                 constraintName="fk_ic_org"/>
+        <addForeignKeyConstraint baseTableName="integration_connections" baseColumnNames="created_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_ic_user"/>
+
+        <createIndex tableName="integration_connections" indexName="idx_ic_org_provider">
+            <column name="organization_id"/>
+            <column name="provider"/>
+        </createIndex>
+        <createIndex tableName="integration_connections" indexName="idx_ic_org_status">
+            <column name="organization_id"/>
+            <column name="status"/>
+        </createIndex>
+        <createIndex tableName="integration_connections" indexName="idx_ic_org_env">
+            <column name="organization_id"/>
+            <column name="environment"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="feat06-b01-008-create-test-case-exports" author="feat06-team">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="test_case_exports"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="test_case_exports">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="test_case_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="connection_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="external_id" type="VARCHAR(255)"/>
+            <column name="export_status" type="ENUM('EXPORTED','EXPORT_ERROR')">
+                <constraints nullable="false"/>
+            </column>
+            <column name="error_detail" type="TEXT"/>
+            <column name="export_date" type="DATETIME(3)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="exported_by" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="execution_batch_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sprint_or_folder" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="external_url" type="VARCHAR(500)"/>
+            <column name="created_at" type="DATETIME(3)" defaultValueComputed="CURRENT_TIMESTAMP(3)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="test_case_exports" baseColumnNames="test_case_id"
+                                 referencedTableName="test_cases" referencedColumnNames="id"
+                                 constraintName="fk_tce_tc"/>
+        <addForeignKeyConstraint baseTableName="test_case_exports" baseColumnNames="connection_id"
+                                 referencedTableName="integration_connections" referencedColumnNames="id"
+                                 constraintName="fk_tce_conn"/>
+        <addForeignKeyConstraint baseTableName="test_case_exports" baseColumnNames="exported_by"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_tce_user"/>
+        <addForeignKeyConstraint baseTableName="test_case_exports" baseColumnNames="organization_id"
+                                 referencedTableName="organizations" referencedColumnNames="id"
+                                 constraintName="fk_tce_org"/>
+
+        <createIndex tableName="test_case_exports" indexName="idx_tce_tc_id">
+            <column name="test_case_id"/>
+        </createIndex>
+        <createIndex tableName="test_case_exports" indexName="idx_tce_batch">
+            <column name="execution_batch_id"/>
+        </createIndex>
+        <createIndex tableName="test_case_exports" indexName="idx_tce_org_date">
+            <column name="organization_id"/>
+            <column name="export_date"/>
+        </createIndex>
+        <createIndex tableName="test_case_exports" indexName="idx_tce_status">
+            <column name="export_status"/>
+        </createIndex>
+        <createIndex tableName="test_case_exports" indexName="idx_tce_conn_org">
+            <column name="connection_id"/>
+            <column name="organization_id"/>
+        </createIndex>
+    </changeSet>
+
+
+
+    <changeSet id="feat06-b01-010-add-unlock-fields-to-test-cases" author="feat06-team">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="test_cases" columnName="locked_at"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="test_cases">
+                <column name="locked_at" type="DATETIME(3)"/>
+                <column name="unlocked_by" type="CHAR(36)"/>
+                <column name="unlock_reason" type="TEXT"/>
+                <column name="unlock_date" type="DATETIME(3)"/>
+        </addColumn>
+
+            <addForeignKeyConstraint baseTableName="test_cases" baseColumnNames="unlocked_by"
+                         referencedTableName="users" referencedColumnNames="id"
+                         constraintName="fk_tc_unlocked_by"/>
+
+            <createIndex tableName="test_cases" indexName="idx_tc_latest_export">
+            <column name="latest_export_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="feat06-b01-011-add-latest-export-fk" author="feat06-team">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="test_cases" columnName="latest_export_id"/>
+                <tableExists tableName="test_case_exports"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_tc_latest_export"/>
+                </not>
+            </and>
+        </preConditions>
+
+        <addForeignKeyConstraint baseTableName="test_cases" baseColumnNames="latest_export_id"
+                 referencedTableName="test_case_exports" referencedColumnNames="id"
+                 onDelete="SET NULL" constraintName="fk_tc_latest_export"/>
+    </changeSet>
+
+</databaseChangeLog>

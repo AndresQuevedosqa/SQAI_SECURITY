@@ -1,0 +1,40 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260318-seed-knowledge-base-records" author="github.copilot">
+        <!-- Checksum original antes del backfill de encoding (2026-05-08) -->
+        <validCheckSum>8:571fad860c993e2788b63b3d07fa172d</validCheckSum>
+        <!-- Checksum post-backfill: CSV regenerado con utf8mb4 correcto -->
+        <validCheckSum>8:4c26a820a4f2e33c6e595f276433b57b</validCheckSum>
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM knowledge_base_records</sqlCheck>
+        </preConditions>
+
+        <loadData
+            file="data/knowledge_base_records.csv"
+            relativeToChangelogFile="true"
+            tableName="knowledge_base_records"
+            separator="," 
+            quotchar="&quot;"
+            encoding="UTF-8">
+            <column name="sector" type="STRING"/>
+            <column name="escenario_gherkin" type="STRING"/>
+            <column name="servicio" type="STRING"/>
+            <column name="flujo_negocio" type="STRING"/>
+            <column name="titulo" type="STRING"/>
+            <column name="resumen_descripcion" type="STRING"/>
+            <column name="precondiciones" type="STRING"/>
+            <column name="pasos_prueba" type="STRING"/>
+            <column name="resultado_esperado" type="STRING"/>
+        </loadData>
+
+        <rollback>
+            <delete tableName="knowledge_base_records"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

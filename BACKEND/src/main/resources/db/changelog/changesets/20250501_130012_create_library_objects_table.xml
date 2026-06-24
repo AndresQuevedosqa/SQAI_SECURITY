@@ -1,0 +1,54 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="create-library-objects-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="library_objects"/>
+            </not>
+        </preConditions>
+        <createTable tableName="library_objects">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="value" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="library_view_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <sql dbms="mysql">
+            ALTER TABLE library_objects MODIFY COLUMN id CHAR(36) DEFAULT (UUID());
+        </sql>
+
+        <addForeignKeyConstraint 
+            constraintName="fk_library_objects_view"
+            baseTableName="library_objects"
+            baseColumnNames="library_view_id"
+            referencedTableName="library_views"
+            referencedColumnNames="id"
+            onDelete="NO ACTION"
+            onUpdate="NO ACTION"/>
+
+        <createIndex indexName="fk_library_objects_view"
+            tableName="library_objects">
+            <column name="library_view_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="library_objects"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

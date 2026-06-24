@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- Elimina definitivamente la FK de execution_id en self_healing_event -->
+    <changeSet id="20260413-000300-remove-fk-she-execution" author="copilot">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="self_healing_event"/>
+            <columnExists tableName="self_healing_event" columnName="execution_id"/>
+            <foreignKeyConstraintExists
+                foreignKeyTableName="self_healing_event"
+                foreignKeyName="fk_she_execution"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="self_healing_event" constraintName="fk_she_execution"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- KNOWLEDGE_BASE_INDEX -->
+    <changeSet id="add-permission-knowledge-base-index" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <sqlCheck expectedResult="1">SELECT COUNT(*) FROM permissions WHERE code = 'KNOWLEDGE_BASE_INDEX'</sqlCheck>
+            </not>
+        </preConditions>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="KNOWLEDGE_BASE_INDEX"/>
+            <column name="name" value="Ver índice de base de conocimiento"/>
+            <column name="description" value="Permite acceder al índice de la base de conocimiento"/>
+            <column name="module" value="KNOWLEDGE_BASE"/>
+            <column name="created_at" valueDate="now()"/>
+        </insert>
+    </changeSet>
+
+    <!-- KNOWLEDGE_BASE_VIEW -->
+    <changeSet id="add-permission-knowledge-base-view" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <sqlCheck expectedResult="1">SELECT COUNT(*) FROM permissions WHERE code = 'KNOWLEDGE_BASE_VIEW'</sqlCheck>
+            </not>
+        </preConditions>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="KNOWLEDGE_BASE_VIEW"/>
+            <column name="name" value="Ver base de conocimiento"/>
+            <column name="description" value="Permite visualizar contenido de la base de conocimiento"/>
+            <column name="module" value="KNOWLEDGE_BASE"/>
+            <column name="created_at" valueDate="now()"/>
+        </insert>
+    </changeSet>
+
+    <!-- TEST_CASE_DESIGN_INDEX -->
+    <changeSet id="add-permission-test-case-design-index" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <sqlCheck expectedResult="1">SELECT COUNT(*) FROM permissions WHERE code = 'TEST_CASE_DESIGN_INDEX'</sqlCheck>
+            </not>
+        </preConditions>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="TEST_CASE_DESIGN_INDEX"/>
+            <column name="name" value="Ver índice de diseño de casos de prueba"/>
+            <column name="description" value="Permite acceder al índice de diseño de casos de prueba"/>
+            <column name="module" value="TEST_CASES"/>
+            <column name="created_at" valueDate="now()"/>
+        </insert>
+    </changeSet>
+
+    <!-- TEST_CASE_GENERATOR_PRIORIZATION -->
+    <changeSet id="add-permission-test-case-generator-priorization" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <sqlCheck expectedResult="1">SELECT COUNT(*) FROM permissions WHERE code = 'TEST_CASE_GENERATOR_PRIORIZATION'</sqlCheck>
+            </not>
+        </preConditions>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="TEST_CASE_GENERATOR_PRIORIZATION"/>
+            <column name="name" value="Priorización de generador de casos de prueba"/>
+            <column name="description" value="Permite gestionar la priorización en el generador de casos de prueba"/>
+            <column name="module" value="TEST_CASES"/>
+            <column name="created_at" valueDate="now()"/>
+        </insert>
+    </changeSet>
+
+    <!-- TEST_CASE_GENERATOR_SIMILITUDE -->
+    <changeSet id="add-permission-test-case-generator-similitude" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <sqlCheck expectedResult="1">SELECT COUNT(*) FROM permissions WHERE code = 'TEST_CASE_GENERATOR_SIMILITUDE'</sqlCheck>
+            </not>
+        </preConditions>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="TEST_CASE_GENERATOR_SIMILITUDE"/>
+            <column name="name" value="Similitud de generador de casos de prueba"/>
+            <column name="description" value="Permite gestionar la similitud en el generador de casos de prueba"/>
+            <column name="module" value="TEST_CASES"/>
+            <column name="created_at" valueDate="now()"/>
+        </insert>
+    </changeSet>
+
+    <!-- AUDIT_INDEX -->
+    <changeSet id="add-permission-audit-index" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <sqlCheck expectedResult="1">SELECT COUNT(*) FROM permissions WHERE code = 'AUDIT_INDEX'</sqlCheck>
+            </not>
+        </preConditions>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="AUDIT_INDEX"/>
+            <column name="name" value="Ver índice de auditoría"/>
+            <column name="description" value="Permite acceder al índice de auditoría del sistema"/>
+            <column name="module" value="AUDIT"/>
+            <column name="created_at" valueDate="now()"/>
+        </insert>
+    </changeSet>
+
+    <!-- REFINEMENT_HU_INDEX -->
+    <changeSet id="add-permission-refinement-hu-index" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <sqlCheck expectedResult="1">SELECT COUNT(*) FROM permissions WHERE code = 'REFINEMENT_HU_INDEX'</sqlCheck>
+            </not>
+        </preConditions>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="REFINEMENT_HU_INDEX"/>
+            <column name="name" value="Ver índice de refinamiento de historias de usuario"/>
+            <column name="description" value="Permite acceder al índice de refinamiento de historias de usuario"/>
+            <column name="module" value="REFINEMENT"/>
+            <column name="created_at" valueDate="now()"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

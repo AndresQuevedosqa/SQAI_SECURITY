@@ -1,0 +1,35 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260420-001-drop-old-fk-execution-test-case" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_execution_test_case"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="test_automation_executions" constraintName="fk_execution_test_case"/>
+    </changeSet>
+
+    <changeSet id="20260420-002-align-test-automation-id-type" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <columnExists tableName="test_automation_executions" columnName="test_automation_id"/>
+        </preConditions>
+        <modifyDataType tableName="test_automation_executions" columnName="test_automation_id" newDataType="CHAR(36)"/>
+    </changeSet>
+
+    <changeSet id="20260420-003-recreate-fk-execution-test-case" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <columnExists tableName="test_automation_executions" columnName="test_automation_id"/>
+            <tableExists tableName="test_automations"/>
+        </preConditions>
+        <addForeignKeyConstraint 
+            baseTableName="test_automation_executions"
+            baseColumnNames="test_automation_id"
+            referencedTableName="test_automations"
+            referencedColumnNames="id"
+            constraintName="fk_execution_test_case"
+            onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog>

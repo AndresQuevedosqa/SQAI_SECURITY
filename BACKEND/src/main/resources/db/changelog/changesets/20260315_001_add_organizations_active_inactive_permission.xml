@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260315_001_add_organizations_active_inactive_permission" author="system">
+        <comment>Crear permiso ORGANIZATIONS_ACTIVE_INACTIVE para activar/desactivar organizaciones</comment>
+
+        <sql>
+            INSERT INTO permissions (id, code, name, description)
+            SELECT UUID(), 'ORGANIZATIONS_ACTIVE_INACTIVE', 'Activar/desactivar organización', 'Permite activar o desactivar el estado de una organización'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permissions WHERE code = 'ORGANIZATIONS_ACTIVE_INACTIVE'
+            );
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

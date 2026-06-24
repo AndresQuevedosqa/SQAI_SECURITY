@@ -1,0 +1,201 @@
+services:
+  selenium-hub:
+    image: selenium/hub:4.27.0
+    container_name: selenium-hub
+    ports:
+      - "4444:4444"
+    environment:
+      - SE_OPENTELEMETRY_ENABLED=false
+      - SE_OPENTELEMETRY_TRACES_EXPORTER=none
+      - OTEL_SDK_DISABLED=true
+      - JAVA_OPTS=-Dselenium.telemetry.enabled=false
+    networks:
+      - kh-net
+ 
+  chrome-node:
+    image: selenium/node-chrome:4.27.0
+    container_name: chrome-node
+    shm_size: "2gb"
+    depends_on:
+      - selenium-hub
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_OPENTELEMETRY_ENABLED=false
+      - SE_OPENTELEMETRY_TRACES_EXPORTER=none
+      - OTEL_SDK_DISABLED=true
+      - JAVA_OPTS=-Dselenium.telemetry.enabled=false
+    networks:
+      - kh-net
+  mysql-kh:
+    image: mysql:8.0
+    restart: unless-stopped
+    container_name: mysql-kh
+    environment:
+      MYSQL_ROOT_PASSWORD: "Colombia2025.*"
+      MYSQL_DATABASE: db_testing_kh
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: Colombia2025*
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - kh-net
+ 
+  healenium-db:
+    image: postgres:15.5-alpine
+    restart: unless-stopped
+    container_name: healenium-db
+    environment:
+      POSTGRES_DB: healenium
+      POSTGRES_USER: healenium_user
+      POSTGRES_PASSWORD: healenium_password
+    volumes:
+      - healenium_pg_data:/var/lib/postgresql/data
+      - ./db/sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - kh-net
+ 
+  healenium-backend:
+    image: healenium/hlm-backend:3.5.1
+    container_name: healenium-backend
+    depends_on:
+      healenium-db:
+        condition: service_healthy
+    environment:
+      - SPRING_POSTGRES_DB=healenium
+      - SPRING_POSTGRES_SCHEMA=healenium
+      - SPRING_POSTGRES_USER=healenium_user
+      - SPRING_POSTGRES_PASSWORD=healenium_password
+      - SPRING_POSTGRES_DB_HOST=healenium-db
+      - KEY_SELECTOR_URL=false
+      - COLLECT_METRICS=true
+      - HLM_LOG_LEVEL=info
+      - SERVER_PORT=7878
+    ports:
+      - "7878:7878"
+    networks:
+      - kh-net
+ 
+  backend:
+   container_name: kraken-hydra-backend-local
+   build:
+    context: ../
+    dockerfile: ./docker/Dockerfile.local
+   ports:
+    - "8080:8080"  # Mapeo de puertos
+    - "8081:8080"  # Alias para pruebas locales del dashboard
+   depends_on:
+    mysql-kh:
+      condition: service_healthy
+    selenium-hub:
+      condition: service_started
+    healenium-backend:
+      condition: service_started
+   volumes:
+    - ../logs:/app/logs
+    - ../screenshots:/app/screenshots
+    - ../uploads:/app/uploads
+    - ./features:/app/features
+   environment:
+    - SERVER_PORT=8080
+    - SERVER_ADDRESS=0.0.0.0
+    - FILE_UPLOAD_DIR=/app/uploads
+    # Configuración de base de datos
+    - SPRING_JPA_SHOW_SQL=true
+    - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-kh:3306/db_testing_kh
+    - SPRING_DATASOURCE_SCHEMA=db_testing_kh
+    - SPRING_MYSQL_ROOT_PASSWORD=Colombia2025.*
+    - SPRING_DATASOURCE_USERNAME=admin
+    - SPRING_DATASOURCE_PASSWORD=Colombia2025*
+    # Otras configuraciones necesarias
+    - OPENAI_API_KEY=YOUR_OPENAI_API_KEY_HERE
+    - OPENAI_ORGANIZATION_ID=org-YwL0Rw4MAuUau2M2W435MDe4
+    - OPENAI_MODEL=gpt-4
+    # Clave API para INVEST Webhook
+    - INVEST_WEBHOOK_API_KEY=51652c7f392b3a8f1b45b7af13b4fe4f1a66dfeda2352bb1aa1b90e3c19fb472
+    - INVEST_WEBHOOK_API_KEY_HEADER_NAME=X-API-KEY
+    - INVEST_WEBHOOK_DEV=https://workflows-dev.sqasa.co/webhook/dev/v1/user-stories/validate
+    - INVEST_WEBHOOK_QA=https://workflows-dev.sqasa.co/webhook/qa/v1/user-stories/validate
+    # Kraken Assistant IA — workflow N8N: Kraken Assistant Script Generator 20260505
+    - KRAKEN_ASSISTANT_AI_ENDPOINT=https://workflows-dev.sqasa.co/webhook/dev/v1/automations/kraken-script
+    - KRAKEN_ASSISTANT_AI_MOCK_ENABLED=false
+    # AI Backend Config
+    - AI_BACKEND_ENDPOINT=https://workflows-dev.sqasa.co/webhook/api/test-cases/generate
+    - STRATEGY_AI_BACKEND_ENDPOINT=https://workflows-dev.sqasa.co/webhook/dev/v1/
+    - AI_BACKEND_API_KEY=51652c7f392b3a8f1b45b7af13b4fe4f1a66dfeda2352bb1aa1b90e3c19fb472
+    - AI_BACKEND_API_KEY_HEADER_NAME=X-API-KEY
+    - AI_BACKEND_TIMEOUT_MS=1500000
+    # Test Case Vector Sync
+    - TEST_CASE_VECTOR_SYNC_ENDPOINT=https://workflows-dev.sqasa.co/webhook/api/sync-embeddings
+    # Test Case Prioritize
+    - TEST_CASE_PRIORITIZE_ENDPOINT=https://workflows-dev.sqasa.co/webhook/qa/v1/test-cases/prioritization
+    - TEST_CASE_PRIORITIZE_TIMEOUT_MS=1800000
+    # Test Case Similitude
+    - TEST_CASE_SIMILITUDE_ENDPOINT=https://workflows-dev.sqasa.co/webhook/qa/v1/test-cases/similar
+    - TEST_CASE_SIMILITUDE_TIMEOUT_MS=1500000
+    # Cifrado de credenciales de integraciones externas (AES-256-GCM)
+    - INTEGRATION_CREDENTIALS_SECRET=fusion-sqai-local-master-secret-2026!
+    # Supabase (embeddings / vector store)
+    - SUPABASE_URL=https://embeddings-dev.sqasa.co
+    - SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIiwiaXNzIjoic3VwYWJhc2UiLCJpYXQiOjE3Njk0MDM2MDAsImV4cCI6MTkyNzE3MDAwMH0.DMbov8_77oQRn3b1Gu9Dpa_XcekT5bXF4Nw4bWoQE54
+    - SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzY5NDAzNjAwLCJleHAiOjE5MjcxNzAwMDB9.LX34zTLA3zjMrlUATju9YxE29MRKsUAYEqy1ki84iOE
+    # Hibernate & Liquibase
+    - SPRING_JPA_HIBERNATE_DDL_AUTO=none
+    - SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.MySQLDialect
+    - SPRING_LIQUIBASE_LABEL_FILTER=
+    # Healenium
+    - HEALENIUM_ENABLED=true
+    - HEALENIUM_BACKEND_URL=http://healenium-backend:7878
+    - HEALENIUM_RECOVERY_TRIES=1
+    - HEALENIUM_SCORE_CAP=0.6
+    - HEALENIUM_HEAL_ENABLED=true
+    # Performance engine remoto (obligatorio para ejecucion real, no STUB)
+    - PERFORMANCE_ENGINE_REMOTE_ENABLED=false
+    - PERFORMANCE_ENGINE_REMOTE_BASE_URL=http://host.docker.internal:8089
+    - PERFORMANCE_ENGINE_REMOTE_HEALTH_PATH=/actuator/health
+   networks:
+    - kh-net
+   
+  frontend:
+    container_name: react-app
+    build:
+      context: ../../FRONT
+      dockerfile: Dockerfile.local
+      target: dev  # Usa la etapa de desarrollo
+    ports:
+      - "5173:5173"  # Puerto de Vite
+    volumes:
+      - ../../FRONT:/app  # Monta el código fuente para hot-reload
+      - /app/node_modules  # Excluye node_modules del volumen
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8080/api/v1
+      - VITE_API_PROXY_TARGET=http://backend:8080
+      - CHOKIDAR_USEPOLLING=true  # Necesario para detectar cambios en Docker
+    restart: unless-stopped
+    networks:
+      - kh-net
+    depends_on:
+      - backend
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+ 
+networks:
+  kh-net:
+    driver: bridge
+volumes:
+  mysql_data:
+  healenium_pg_data:

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- PROMPTS_MASTER -->
+    <changeSet id="add-permission-prompts-master" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <sqlCheck expectedResult="1">SELECT COUNT(*) FROM permissions WHERE code = 'PROMPTS_MASTER'</sqlCheck>
+            </not>
+        </preConditions>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="PROMPTS_MASTER"/>
+            <column name="name" value="Gestionar prompts maestros"/>
+            <column name="description" value="Permite crear y gestionar prompts maestros (Gherkin y Traditional)"/>
+            <column name="module" value="PROMPTS"/>
+            <column name="created_at" valueDate="now()"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

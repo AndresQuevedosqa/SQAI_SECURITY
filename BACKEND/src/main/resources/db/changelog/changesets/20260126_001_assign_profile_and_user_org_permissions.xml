@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+    <changeSet id="20260126_001_assign_profile_and_user_org_permissions" author="system">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM permissions WHERE code = 'PROFILE_CHANGE_PASSWORD'
+            </sqlCheck>
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM permissions WHERE code = 'USER_ORGANIZATION_ASSIGN'
+            </sqlCheck>
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM permissions WHERE code = 'USER_ORGANIZATION_GET'
+            </sqlCheck>
+        </preConditions>
+        <!-- Asigna los permisos a los roles indicados usando SQL nativo -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'PROFILE_CHANGE_PASSWORD'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'PROFILE_CHANGE_PASSWORD'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'PROFILE_CHANGE_PASSWORD'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'USER_ORGANIZATION_ASSIGN'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'USER_ORGANIZATION_ASSIGN'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'USER_ORGANIZATION_ASSIGN'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'USER_ORGANIZATION_GET'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'USER_ORGANIZATION_GET'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'USER_ORGANIZATION_GET'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f' AND rp.permission_id = permissions.id
+            );
+        </sql>
+    </changeSet>
+</databaseChangeLog>

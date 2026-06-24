@@ -1,0 +1,154 @@
+trigger:
+  - none
+
+stages:
+############################
+# 1) STAGE DE BUILD
+############################
+- stage: Build
+  displayName: "Etapa de compilación"
+  jobs:
+    - job: BuildJob
+      displayName: "Compilar en agente MS-hosted"
+      pool:
+        vmImage: 'ubuntu-latest'
+      steps:
+        - checkout: self
+
+        - task: Maven@3
+          displayName: "Compilar y pruebas con cobertura"
+          inputs:
+            mavenPomFile: 'pom.xml'
+            goals: 'clean verify'
+            publishJUnitResults: true
+            javaHomeOption: 'JDKVersion'
+            jdkVersionOption: '17'
+            mavenOptions: '-Xmx3072m'
+
+        - task: PublishCodeCoverageResults@1
+          displayName: 'Publicar cobertura JaCoCo'
+          inputs:
+            codeCoverageTool: 'JaCoCo'
+            summaryFileLocation: '$(System.DefaultWorkingDirectory)/target/site/jacoco/jacoco.xml'
+            reportDirectory: '$(System.DefaultWorkingDirectory)/target/site/jacoco'
+
+        - task: PublishBuildArtifacts@1
+          displayName: "Publicar artefacto (carpeta target)"
+          inputs:
+            PathtoPublish: 'target'
+            ArtifactName: 'drop'
+            publishLocation: 'Container'
+
+############################
+# 2) STAGE DE DEPLOY
+############################
+- stage: Deploy
+  displayName: "Etapa de despliegue"
+  dependsOn: Build
+  jobs:
+    - deployment: DeployJob
+      displayName: "Desplegar en KH-DB-STAGE"
+      environment:
+        name: 'STAGING'
+        resourceName: 'KH-DB-STAGE'
+      strategy:
+        runOnce:
+          deploy:
+            steps:
+              - checkout: self
+
+              - script: |
+                  echo ">>> Verificando si Docker está instalado..."
+                  if ! command -v docker &> /dev/null
+                  then
+                    echo "Docker no está instalado. Procediendo a instalar Docker..."
+                    sudo apt-get update -y
+                    sudo apt-get install -y ca-certificates curl gnupg lsb-release
+                    sudo mkdir -p /etc/apt/keyrings
+                    curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+                    echo \
+                      "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
+                      $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+                    sudo apt-get update -y
+                    sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+                    sudo usermod -aG docker $(whoami)
+                    echo "Docker instalado correctamente."
+                  else
+                    echo "Docker ya está instalado. Continúa el pipeline."
+                  fi
+                displayName: "Verificar/instalar Docker"
+
+              - task: DownloadBuildArtifacts@0
+                displayName: "Descargar artefactos compilados"
+                inputs:
+                  buildType: 'current'
+                  downloadType: 'single'
+                  artifactName: 'drop'
+                  downloadPath: '$(Pipeline.Workspace)/artifact'
+
+              - script: |
+                  echo ">>> Deteniendo contenedores anteriores (si existen) para liberar memoria..."
+                  docker compose down || echo "No había contenedores en ejecución previamente."
+                displayName: "Detener contenedores anteriores"
+
+              - script: |
+                  echo "📦 Respaldando archivos .feature antes del despliegue..."
+
+                  # Verificar e instalar zip si es necesario
+                  if ! command -v zip &> /dev/null; then
+                    echo "🔧 zip no está instalado. Instalando zip..."
+                    sudo apt-get update -y && sudo apt-get install -y zip
+                  fi
+
+                  # Buscar archivos .feature
+                  FEATURE_COUNT=$(find ./features -name "*.feature" | wc -l)
+
+                  if [ "$FEATURE_COUNT" -eq 0 ]; then
+                    echo "⚠️ No se encontraron archivos .feature para respaldar."
+                  else
+                    BACKUP_DIR="features-backup-$(date +%Y%m%d-%H%M%S)"
+                    mkdir -p "$BACKUP_DIR"
+                    cp ./features/*.feature "$BACKUP_DIR/" || echo "⚠️ Algunos archivos podrían no haberse copiado."
+
+                    echo "📦 Comprimiendo respaldo en $BACKUP_DIR.zip"
+                    zip -r "$BACKUP_DIR.zip" "$BACKUP_DIR"
+                  fi
+                displayName: "📂 Respaldar y comprimir casos de prueba"
+
+              - script: |
+                  echo "📁 Creando carpetas persistentes si no existen..."
+                  sudo mkdir -p /home/azureuser/test-features /home/azureuser/test-logs /home/azureuser/test-screenshots
+                  echo "🔐 Asignando permisos..."
+                  sudo chown -R $(id -u):$(id -g) /home/azureuser/test-features /home/azureuser/test-logs /home/azureuser/test-screenshots
+                  sudo chmod -R u+rw /home/azureuser/test-features /home/azureuser/test-logs /home/azureuser/test-screenshots
+                displayName: "🔒 Preparar directorios persistentes de features y logs"
+
+              - script: |
+                  echo ">>> Copiando el JAR al directorio 'target' (para que Docker lo use en el build)..."
+                  mkdir -p target
+                  cp "$(Pipeline.Workspace)/artifact/drop/kraken-hydra-1.0-SNAPSHOT.jar" target/
+
+                  echo ">>> Obteniendo UID/GID del agente y haciendo build..."
+                  export APP_UID=$(id -u)
+                  export APP_GID=$(id -g)
+                  echo "APP_UID=$APP_UID, APP_GID=$APP_GID"
+
+                  docker compose build --build-arg APP_UID=$APP_UID --build-arg APP_GID=$APP_GID
+
+                  echo ">>> Levantando contenedores con Docker Compose..."
+                  docker compose up -d
+                displayName: "Levantar contenedores con UID/GID del host"
+                env:
+                  SELENIUM_REMOTE_URL: $(SELENIUM_REMOTE_URL)
+
+              - script: |
+                  echo ">>> URLs de acceso:"
+                  echo "Frontend:   http://$(curl -s ifconfig.io):8080"
+                  echo "Backend:    http://$(curl -s ifconfig.io):8081"
+                  echo "Selenium:   http://$(curl -s ifconfig.io):4444"
+                displayName: "Imprimir URLs"
+
+              - script: |
+                  echo ">>> Limpieza completa de Docker: contenedores detenidos, imágenes, volúmenes, redes..."
+                  docker system prune -a --volumes -f || echo "Nada que limpiar."
+                displayName: "Limpieza profunda de Docker"

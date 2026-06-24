@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="20260428-04-add-incorporated-tc-random-id-to-suggested-case" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="suggested_case"/>
+            <not><columnExists tableName="suggested_case" columnName="incorporated_tc_random_id"/></not>
+        </preConditions>
+        <addColumn tableName="suggested_case">
+            <column name="incorporated_tc_random_id" type="VARCHAR(100)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

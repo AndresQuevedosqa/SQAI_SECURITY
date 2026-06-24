@@ -1,0 +1,129 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260330_001_create_self_healing_event_table" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="self_healing_event"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="self_healing_event">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="execution_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="script_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="script_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="locator_old" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="locator_new" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="score" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="strategy" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="event_status" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="organization_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="application_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- FIX 20260410: La tabla test_automation_executions fue migrada a test_automations. -->
+        <addForeignKeyConstraint
+            constraintName="fk_she_execution"
+            baseTableName="self_healing_event"
+            baseColumnNames="execution_id"
+            referencedTableName="test_automations"
+            referencedColumnNames="id"
+            onDelete="CASCADE"
+            onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint
+            constraintName="fk_she_script"
+            baseTableName="self_healing_event"
+            baseColumnNames="script_id"
+            referencedTableName="test_automations"
+            referencedColumnNames="id"
+            onDelete="NO ACTION"
+            onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint
+            constraintName="fk_she_organization"
+            baseTableName="self_healing_event"
+            baseColumnNames="organization_id"
+            referencedTableName="organizations"
+            referencedColumnNames="id"
+            onDelete="NO ACTION"
+            onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint
+            constraintName="fk_she_application"
+            baseTableName="self_healing_event"
+            baseColumnNames="application_id"
+            referencedTableName="library_applications"
+            referencedColumnNames="id"
+            onDelete="NO ACTION"
+            onUpdate="NO ACTION"/>
+
+        <addForeignKeyConstraint
+            constraintName="fk_she_user"
+            baseTableName="self_healing_event"
+            baseColumnNames="user_id"
+            referencedTableName="users"
+            referencedColumnNames="id"
+            onDelete="NO ACTION"
+            onUpdate="NO ACTION"/>
+
+        <createIndex tableName="self_healing_event" indexName="idx_she_organization_id">
+            <column name="organization_id"/>
+        </createIndex>
+
+        <createIndex tableName="self_healing_event" indexName="idx_she_script_id">
+            <column name="script_id"/>
+        </createIndex>
+
+        <createIndex tableName="self_healing_event" indexName="idx_she_created_at">
+            <column name="created_at"/>
+        </createIndex>
+
+        <createIndex tableName="self_healing_event" indexName="idx_she_execution_id">
+            <column name="execution_id"/>
+        </createIndex>
+
+        <sql dbms="mysql">
+            ALTER TABLE self_healing_event MODIFY COLUMN id CHAR(36) DEFAULT (UUID());
+        </sql>
+
+        <rollback>
+            <dropTable tableName="self_healing_event"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

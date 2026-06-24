@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- Desacoplar test_case_exports de test_cases: el front envía datos contextuales,
+         no se persisten test_cases reales para la exportación. -->
+
+    <changeSet id="feat06-decouple-exports-001" author="feat06-team">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_tce_tc"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="test_case_exports" constraintName="fk_tce_tc"/>
+    </changeSet>
+
+    <changeSet id="feat06-decouple-exports-002" author="feat06-team">
+        <dropNotNullConstraint tableName="test_case_exports" columnName="test_case_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+</databaseChangeLog>

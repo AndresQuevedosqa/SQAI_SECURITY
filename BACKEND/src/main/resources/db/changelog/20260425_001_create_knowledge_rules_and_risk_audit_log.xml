@@ -1,0 +1,51 @@
+-- Liquibase changeset for knowledge_rules and risk_audit_log (FEAT-10)
+-- Place this file in src/main/resources/db/changelog/20260425_001_create_knowledge_rules_and_risk_audit_log.xml
+
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="20260425-01-knowledge-rules" author="dmont">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="knowledge_rules"/>
+            </not>
+        </preConditions>
+        <createTable tableName="knowledge_rules">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="org_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="description" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="is_obsolete" type="BOOLEAN" defaultValueBoolean="false"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="20260425-02-risk-audit-log" author="dmont">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="risk_audit_log"/>
+            </not>
+        </preConditions>
+        <createTable tableName="risk_audit_log">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="org_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="CHAR(36)"/>
+            <column name="action" type="VARCHAR(128)"/>
+            <column name="details" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

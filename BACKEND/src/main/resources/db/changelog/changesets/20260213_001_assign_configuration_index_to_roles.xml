@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="20260213_001_assign_configuration_index_to_roles" author="system">
+        <!-- Asigna el permiso CONFIGURATION_INDEX existente a los roles especificados si no existe la relación -->
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <and>
+                    <sqlCheck expectedResult="1">
+                        SELECT COUNT(*) FROM role_permissions rp 
+                        JOIN permissions p ON rp.permission_id = p.id 
+                        WHERE p.code = 'CONFIGURATION_INDEX' 
+                        AND rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
+                    </sqlCheck>
+                    <sqlCheck expectedResult="1">
+                        SELECT COUNT(*) FROM role_permissions rp 
+                        JOIN permissions p ON rp.permission_id = p.id 
+                        WHERE p.code = 'CONFIGURATION_INDEX' 
+                        AND rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
+                    </sqlCheck>
+                </and>
+            </not>
+        </preConditions>
+        
+        <sql>
+            -- Asignar el permiso CONFIGURATION_INDEX existente a los roles si no existe la relación
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', p.id FROM permissions p WHERE p.code = 'CONFIGURATION_INDEX'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11' AND rp.permission_id = p.id
+            );
+            
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', p.id FROM permissions p WHERE p.code = 'CONFIGURATION_INDEX'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND rp.permission_id = p.id
+            );
+        </sql>
+    </changeSet>
+</databaseChangeLog>

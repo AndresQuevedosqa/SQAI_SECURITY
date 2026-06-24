@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+    <changeSet id="20260126_002_create_and_assign_permissions" author="system">
+        <!-- ROLES_INDEX_PERMISSIONS -->
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <sqlCheck expectedResult="1">
+                    SELECT COUNT(*) FROM permissions WHERE code = 'ROLES_INDEX_PERMISSIONS'
+                </sqlCheck>
+            </not>
+        </preConditions>
+        <insert tableName="permissions">
+            <column name="code" value="ROLES_INDEX_PERMISSIONS"/>
+            <column name="name" value="Ver permisos de roles"/>
+        </insert>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'ROLES_INDEX_PERMISSIONS'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'ROLES_INDEX_PERMISSIONS'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <!-- Permisos adicionales para el rol 21ad90e1-b8dd-4b4a-86ea-d090efddc75f -->
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'TEST_CASE_GENERATOR_PROCESS', 'Procesar casos de prueba'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'TEST_CASE_GENERATOR_PROCESS');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'AUTOMATIONS_INDEX', 'Ver automatizaciones'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'AUTOMATIONS_INDEX');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'PROMPTS_CREATE', 'Crear prompts'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'PROMPTS_CREATE');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'REPORTS_INDEX', 'Ver reportes'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'REPORTS_INDEX');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'QUALITY_REPORTS_INDEX', 'Ver reportes de calidad'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'QUALITY_REPORTS_INDEX');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'EFFECTIVENESS_REPORTS_INDEX', 'Ver reportes de efectividad'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'EFFECTIVENESS_REPORTS_INDEX');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'QUALITY_REPORTS_GENERATE', 'Generar reportes de calidad'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'QUALITY_REPORTS_GENERATE');
+        </sql>
+        <sql>
+            INSERT INTO permissions (code, name)
+            SELECT 'EFFECTIVENESS_REPORTS_GENERATE', 'Generar reportes de efectividad'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'EFFECTIVENESS_REPORTS_GENERATE');
+        </sql>
+        <!-- Asignar todos los permisos anteriores al rol 21ad90e1-b8dd-4b4a-86ea-d090efddc75f -->
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'TEST_CASE_GENERATOR_PROCESS'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'AUTOMATIONS_INDEX'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'PROMPTS_CREATE'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'REPORTS_INDEX'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'QUALITY_REPORTS_INDEX'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'EFFECTIVENESS_REPORTS_INDEX'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'QUALITY_REPORTS_GENERATE'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f' AND rp.permission_id = permissions.id
+            );
+        </sql>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'EFFECTIVENESS_REPORTS_GENERATE'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f' AND rp.permission_id = permissions.id
+            );
+        </sql>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <changeSet id="20260602-001-kb-backfill-is-approve-true" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <columnExists tableName="knowledge_base_records" columnName="is_approve"/>
+            <columnExists tableName="knowledge_base_records" columnName="approved_by"/>
+        </preConditions>
+
+        <comment>Backfill inicial: los registros existentes en knowledge_base_records quedan aprobados.</comment>
+
+        <sql>
+            UPDATE knowledge_base_records
+            SET is_approve = TRUE,
+                approved_by = CASE
+                    WHEN approved_by IS NULL OR approved_by = '' THEN 'system-backfill'
+                    ELSE approved_by
+                END
+            WHERE is_approve = FALSE;
+        </sql>
+
+        <rollback>
+            UPDATE knowledge_base_records
+            SET is_approve = FALSE,
+                approved_by = NULL
+            WHERE approved_by = 'system-backfill';
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

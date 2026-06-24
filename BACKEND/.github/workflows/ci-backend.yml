@@ -1,0 +1,30 @@
+name: CI Backend
+
+on:
+  push:
+    paths:
+      - 'BACKEND/**'
+  pull_request:
+    paths:
+      - 'BACKEND/**'
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: BACKEND
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Build, test and coverage (mock profile)
+        run: ./mvnw verify -Dspring.profiles.active=mock
+      - name: Upload JaCoCo coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: BACKEND/target/site/jacoco/

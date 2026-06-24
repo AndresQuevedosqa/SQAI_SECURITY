@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- Fix FK and type for test_automation_id in test_automation_executions -->
+    <changeSet id="20260422-000200-fix-fk-execution-test-automation-id" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <columnExists tableName="test_automation_executions" columnName="test_automation_id"/>
+                <tableExists tableName="test_automations"/>
+                <columnExists tableName="test_automations" columnName="id"/>
+                <foreignKeyConstraintExists foreignKeyName="fk_execution_test_automation"/>
+            </and>
+        </preConditions>
+        <dropForeignKeyConstraint
+            baseTableName="test_automation_executions"
+            constraintName="fk_execution_test_automation"/>
+    </changeSet>
+
+    <changeSet id="20260422-000201-align-executions-test-automation-id-type" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <columnExists tableName="test_automation_executions" columnName="test_automation_id"/>
+            </and>
+        </preConditions>
+        <modifyDataType tableName="test_automation_executions" columnName="test_automation_id" newDataType="CHAR(36)"/>
+    </changeSet>
+
+    <changeSet id="20260422-000202-add-fk-execution-test-automation-fixed" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <tableExists tableName="test_automations"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_execution_test_automation"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="test_automation_executions"
+            baseColumnNames="test_automation_id"
+            constraintName="fk_execution_test_automation"
+            referencedTableName="test_automations"
+            referencedColumnNames="id"
+            onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog>

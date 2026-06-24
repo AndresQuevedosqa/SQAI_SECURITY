@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!--
+      Indice para acelerar lookups por request_id en test_case_requests.
+      Sin este indice, findByRequestId(...) hace full scan (EXPLAIN type=ALL) y
+      findByRequestIdAndLibraryApplicationId(...) cae al indice FK de
+      library_application_id (baja cardinalidad: ~24 apps), escaneando TODAS las
+      filas del app del usuario (apps activos: 254/246 filas x ~24KB ~= 6MB por
+      accept/reject/modify) y filtrando request_id en memoria.
+      request_id es unico (2247/2247) -> con este indice el acceso pasa a 1 fila.
+    -->
+    <changeSet id="20260618-001-add-index-tcr-request-id" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="test_case_requests" indexName="idx_tcr_request_id_app"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="test_case_requests" indexName="idx_tcr_request_id_app">
+            <column name="request_id"/>
+            <column name="library_application_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="test_case_requests" indexName="idx_tcr_request_id_app"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

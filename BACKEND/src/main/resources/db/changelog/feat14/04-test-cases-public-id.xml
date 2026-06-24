@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- FEAT-14: Agrega public_id CHAR(36) como UUID público de test_case.
+         Permite el patrón D-T-J: la API expone UUID, el backend usa BIGINT interno.
+         Idempotente: si public_id ya existe el changeset se marca MARK_RAN. -->
+    <changeSet id="feat14-04-01-add-public-id-to-test-case" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="test_case"/>
+            <not>
+                <columnExists tableName="test_case" columnName="public_id"/>
+            </not>
+        </preConditions>
+
+        <!-- Paso 1: agregar columna nullable para poder hacer backfill en el paso siguiente -->
+        <addColumn tableName="test_case">
+            <column name="public_id" type="CHAR(36)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+        <!-- Paso 2: cada fila existente recibe un UUID único generado por MySQL -->
+        <update tableName="test_case">
+            <column name="public_id" valueComputed="UUID()"/>
+            <where>public_id IS NULL</where>
+        </update>
+
+        <!-- Paso 3: imponer NOT NULL ahora que todos los registros tienen valor -->
+        <addNotNullConstraint
+            tableName="test_case"
+            columnName="public_id"
+            columnDataType="CHAR(36)"/>
+
+        <!-- Paso 4: constraint UNIQUE — garantiza que no haya colisiones entre filas -->
+        <addUniqueConstraint
+            tableName="test_case"
+            columnNames="public_id"
+            constraintName="uq_test_case_public_id"/>
+    </changeSet>
+
+</databaseChangeLog>

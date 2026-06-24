@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- Agrega columna test_automation_id a test_case para compatibilidad dual-ID -->
+    <changeSet id="20260423_150000_add_test_automation_id_to_test_case" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="test_case"/>
+                <not>
+                    <columnExists tableName="test_case" columnName="test_automation_id"/>
+                </not>
+            </and>
+        </preConditions>
+        <addColumn tableName="test_case">
+            <column name="test_automation_id" type="CHAR(36)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+        <comment>
+            Permite sincronización dual entre random_id y test_automation_id.
+            Usado por la entidad Java y lógica de compatibilidad.
+        </comment>
+        <rollback>
+            <dropColumn tableName="test_case" columnName="test_automation_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- ================================================================
+         FEAT-14 — Catálogo inicial de acciones Kraken (V1 — 15 acciones)
+         Depende de: 01-create-tables.xml (kraken_action_catalog)
+         Idempotente: se salta si la tabla ya contiene filas.
+         created_by = 00000000-0000-0000-0000-000000000001 (seed system user)
+         ================================================================ -->
+
+    <changeSet id="feat14-02-01-seed-kraken-action-catalog" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM kraken_action_catalog</sqlCheck>
+        </preConditions>
+
+        <!-- ACT-001: Abrir navegador en URL -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-001"/>
+            <column name="action_label"       value="Abrir navegador en URL"/>
+            <column name="action_pattern"     value="Abrir el navegador en la URL {{url}}"/>
+            <column name="description"        value="Lanza el navegador y navega a la URL indicada. Primer paso de cualquier escenario."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["url"],"properties":{"url":{"type":"string","description":"URL de destino (absoluta)"}}}'/>
+            <column name="semantic_keywords"  value="abrir,navegador,url,browser,open,launch,navegar,acceder,dirigirse"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+        <!-- ACT-002: Click en elemento por localizador -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-002"/>
+            <column name="action_label"       value="Click en elemento"/>
+            <column name="action_pattern"     value="Hacer click en el elemento {{locator}}"/>
+            <column name="description"        value="Hace click sobre un elemento identificado por selector CSS o XPath."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["locator"],"properties":{"locator":{"type":"string","description":"Selector CSS o XPath del elemento"}}}'/>
+            <column name="semantic_keywords"  value="click,hacer,presionar,seleccionar,pulsar,boton,enlace,elemento,dar,tocar"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+        <!-- ACT-003: Ingresar texto en campo -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-003"/>
+            <column name="action_label"       value="Ingresar texto en campo"/>
+            <column name="action_pattern"     value="Ingresar el texto {{text}} en el campo {{locator}}"/>
+            <column name="description"        value="Escribe un valor en un campo de texto o área de texto."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["locator","text"],"properties":{"locator":{"type":"string"},"text":{"type":"string","description":"Texto a ingresar"}}}'/>
+            <column name="semantic_keywords"  value="ingresar,escribir,digitar,texto,campo,input,llenar,completar,tipear,colocar,poner,valor"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+        <!-- ACT-004: Verificar texto visible en página -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-004"/>
+            <column name="action_label"       value="Verificar texto en página"/>
+            <column name="action_pattern"     value="Verificar que el texto {{text}} está visible en la página"/>
+            <column name="description"        value="Valida que un texto específico aparezca en el DOM visible."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["text"],"properties":{"text":{"type":"string","description":"Texto esperado"}}}'/>
+            <column name="semantic_keywords"  value="verificar,texto,visible,ver,mostrar,contener,aparecer,existir,mensaje,titulo,label,mostrado"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+        <!-- ACT-005: Verificar URL actual -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-005"/>
+            <column name="action_label"       value="Verificar URL actual"/>
+            <column name="action_pattern"     value="Verificar que la URL actual es {{url}}"/>
+            <column name="description"        value="Confirma que el navegador se encuentra en la URL esperada."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["url"],"properties":{"url":{"type":"string","description":"URL esperada"}}}'/>
+            <column name="semantic_keywords"  value="verificar,url,direccion,pagina,redirigir,navegar,actual,ruta,destino"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+        <!-- ACT-006: Esperar que elemento sea visible -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-006"/>
+            <column name="action_label"       value="Esperar elemento visible"/>
+            <column name="action_pattern"     value="Esperar que el elemento {{locator}} sea visible (máximo {{timeout_ms}} ms)"/>
+            <column name="description"        value="Espera explícita hasta que el elemento esté presente y visible en el DOM."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["locator"],"properties":{"locator":{"type":"string"},"timeout_ms":{"type":"integer","default":5000,"description":"Timeout en ms"}}}'/>
+            <column name="semantic_keywords"  value="esperar,elemento,visible,aparecer,cargar,mostrar,wait,cargue,presente,disponible"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+        <!-- ACT-007: Seleccionar opción en dropdown -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-007"/>
+            <column name="action_label"       value="Seleccionar opción en dropdown"/>
+            <column name="action_pattern"     value="Seleccionar la opción {{option}} en el dropdown {{locator}}"/>
+            <column name="description"        value="Selecciona un valor en un elemento select/dropdown por texto visible."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["locator","option"],"properties":{"locator":{"type":"string"},"option":{"type":"string","description":"Texto visible de la opción"}}}'/>
+            <column name="semantic_keywords"  value="seleccionar,opcion,dropdown,lista,desplegable,elegir,combobox,select,escoger,combo"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+        <!-- ACT-008: Verificar que elemento está visible -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-008"/>
+            <column name="action_label"       value="Verificar elemento visible"/>
+            <column name="action_pattern"     value="Verificar que el elemento {{locator}} está visible"/>
+            <column name="description"        value="Afirma que el elemento identificado está presente y visible en la página."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["locator"],"properties":{"locator":{"type":"string"}}}'/>
+            <column name="semantic_keywords"  value="verificar,elemento,visible,existir,presente,mostrado,display,ver,encontrar"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+        <!-- ACT-009: Limpiar campo de texto -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-009"/>
+            <column name="action_label"       value="Limpiar campo de texto"/>
+            <column name="action_pattern"     value="Limpiar el contenido del campo {{locator}}"/>
+            <column name="description"        value="Borra el valor actual del campo de texto sin escribir uno nuevo."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["locator"],"properties":{"locator":{"type":"string"}}}'/>
+            <column name="semantic_keywords"  value="limpiar,borrar,campo,texto,vaciar,clear,input,eliminar,quitar,contenido"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+        <!-- ACT-010: Scroll hasta elemento -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-010"/>
+            <column name="action_label"       value="Scroll hasta elemento"/>
+            <column name="action_pattern"     value="Hacer scroll hasta el elemento {{locator}}"/>
+            <column name="description"        value="Desplaza la vista del navegador hasta que el elemento quede visible en el viewport."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["locator"],"properties":{"locator":{"type":"string"}}}'/>
+            <column name="semantic_keywords"  value="scroll,desplazar,bajar,subir,vista,viewport,elemento,deslizar,mover"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+        <!-- ACT-011: Tomar captura de pantalla -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-011"/>
+            <column name="action_label"       value="Tomar captura de pantalla"/>
+            <column name="action_pattern"     value="Tomar una captura de pantalla"/>
+            <column name="description"        value="Guarda una evidencia visual del estado actual del navegador."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{}}'/>
+            <column name="semantic_keywords"  value="captura,pantalla,screenshot,evidencia,imagen,foto,tomar,registrar"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+        <!-- ACT-012: Cerrar navegador -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-012"/>
+            <column name="action_label"       value="Cerrar navegador"/>
+            <column name="action_pattern"     value="Cerrar el navegador"/>
+            <column name="description"        value="Cierra todas las ventanas del navegador y termina la sesión WebDriver."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{}}'/>
+            <column name="semantic_keywords"  value="cerrar,navegador,browser,close,salir,terminar,finalizar,quit"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+        <!-- ACT-013: Verificar que campo está vacío -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-013"/>
+            <column name="action_label"       value="Verificar campo vacío"/>
+            <column name="action_pattern"     value="Verificar que el campo {{locator}} está vacío"/>
+            <column name="description"        value="Afirma que el campo no contiene ningún valor."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["locator"],"properties":{"locator":{"type":"string"}}}'/>
+            <column name="semantic_keywords"  value="verificar,campo,vacio,sin,texto,empty,blank,limpio,sin valor"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+        <!-- ACT-014: Click en elemento que contiene texto -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-014"/>
+            <column name="action_label"       value="Click en elemento por texto"/>
+            <column name="action_pattern"     value="Hacer click en el elemento que contiene el texto {{text}}"/>
+            <column name="description"        value="Localiza y hace click en el primer elemento visible que contenga el texto indicado."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["text"],"properties":{"text":{"type":"string","description":"Texto visible del elemento"}}}'/>
+            <column name="semantic_keywords"  value="click,texto,link,enlace,boton,elemento,contenido,encontrar,localizar,nombre"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+        <!-- ACT-015: Verificar que elemento NO es visible -->
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"          value="ACT-015"/>
+            <column name="action_label"       value="Verificar elemento no visible"/>
+            <column name="action_pattern"     value="Verificar que el elemento {{locator}} no está visible"/>
+            <column name="description"        value="Afirma que el elemento está ausente del DOM o tiene display:none / visibility:hidden."/>
+            <column name="parameters_schema"  value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["locator"],"properties":{"locator":{"type":"string"}}}'/>
+            <column name="semantic_keywords"  value="verificar,elemento,no,visible,oculto,hidden,ausente,desaparecer,eliminado,inexistente"/>
+            <column name="active"             valueBoolean="true"/>
+            <column name="created_by"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"         valueComputed="NOW(6)"/>
+        </insert>
+
+    </changeSet>
+
+</databaseChangeLog>

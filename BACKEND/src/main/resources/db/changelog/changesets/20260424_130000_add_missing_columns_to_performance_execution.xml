@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20260424-130000-1-execution-add-triggered-by" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_execution"/>
+            <not>
+                <columnExists tableName="performance_execution" columnName="triggered_by"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_execution">
+            <column name="triggered_by" type="CHAR(36)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260424-130000-2-execution-add-deleted-at" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="performance_execution"/>
+            <not>
+                <columnExists tableName="performance_execution" columnName="deleted_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="performance_execution">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

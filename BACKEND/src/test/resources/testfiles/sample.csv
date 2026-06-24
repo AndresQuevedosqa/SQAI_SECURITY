@@ -1,0 +1,4 @@
+caso,resultado,prioridad
+Login con credenciales validas,Acceso concedido,Alta
+Login con credenciales invalidas,Mensaje de error mostrado,Alta
+Recuperar contrasena,Email enviado,Media

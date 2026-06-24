@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- ============================================================
+         REPORTING DASHBOARD - Permisos del módulo
+         Módulo: REPORTING_DASHBOARD
+         Roles con acceso: ANALISTA, LIDER DE PRUEBAS, ADMIN, SUPER-ADMIN
+
+         Códigos generados:
+           REPORTING_DASHBOARD_INDEX        → acceso al módulo
+           REPORTING_DASHBOARD_CONSOLIDATED → apartado consolidado
+           REPORTING_DASHBOARD_FUNCTIONAL   → apartado funcional
+           REPORTING_DASHBOARD_AUTOMATION   → apartado automatización
+           REPORTING_DASHBOARD_PERFORMANCE  → apartado performance
+           REPORTING_DASHBOARD_SECURITY     → apartado seguridad
+           REPORTING_DASHBOARD_EXPORT_PDF   → exportar PDF
+           REPORTING_DASHBOARD_EXPORT_CSV   → exportar CSV
+         ============================================================ -->
+
+    <!-- 1. Insertar permisos en la tabla permissions -->
+    <changeSet id="20260511-add-reporting-dashboard-permissions" author="system">
+        <comment>Insertar permisos del módulo Reporting Dashboard</comment>
+        <sql>
+            INSERT IGNORE INTO permissions (code, name, description, module)
+            VALUES
+                ('REPORTING_DASHBOARD_INDEX',        'Ver módulo de reporting dashboard',        'Acceso al módulo de reporting dashboard',          'REPORTING_DASHBOARD'),
+                ('REPORTING_DASHBOARD_CONSOLIDATED', 'Ver consolidado del dashboard',             'Ver apartado consolidado del reporting dashboard',  'REPORTING_DASHBOARD'),
+                ('REPORTING_DASHBOARD_FUNCTIONAL',   'Ver apartado funcional del dashboard',      'Ver apartado funcional del reporting dashboard',    'REPORTING_DASHBOARD'),
+                ('REPORTING_DASHBOARD_AUTOMATION',   'Ver automatización del dashboard',          'Ver apartado de automatización del dashboard',      'REPORTING_DASHBOARD'),
+                ('REPORTING_DASHBOARD_PERFORMANCE',  'Ver performance del dashboard',             'Ver apartado de performance del dashboard',         'REPORTING_DASHBOARD'),
+                ('REPORTING_DASHBOARD_SECURITY',     'Ver seguridad del dashboard',               'Ver apartado de seguridad del dashboard',           'REPORTING_DASHBOARD'),
+                ('REPORTING_DASHBOARD_EXPORT_PDF',   'Exportar dashboard a PDF',                  'Exportar el reporting dashboard en formato PDF',    'REPORTING_DASHBOARD'),
+                ('REPORTING_DASHBOARD_EXPORT_CSV',   'Exportar dashboard a CSV',                  'Exportar el reporting dashboard en formato CSV',    'REPORTING_DASHBOARD');
+        </sql>
+        <rollback>
+            DELETE FROM permissions WHERE code IN (
+                'REPORTING_DASHBOARD_INDEX',
+                'REPORTING_DASHBOARD_CONSOLIDATED',
+                'REPORTING_DASHBOARD_FUNCTIONAL',
+                'REPORTING_DASHBOARD_AUTOMATION',
+                'REPORTING_DASHBOARD_PERFORMANCE',
+                'REPORTING_DASHBOARD_SECURITY',
+                'REPORTING_DASHBOARD_EXPORT_PDF',
+                'REPORTING_DASHBOARD_EXPORT_CSV'
+            );
+        </rollback>
+    </changeSet>
+
+    <!-- 2. Asignar permisos a SUPER-ADMIN (a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11) -->
+    <changeSet id="20260511-assign-reporting-dashboard-super-admin" author="system">
+        <comment>Asignar permisos de Reporting Dashboard a SUPER-ADMIN</comment>
+        <sql>
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_CONSOLIDATED';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_FUNCTIONAL';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_AUTOMATION';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_PERFORMANCE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_SECURITY';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_EXPORT_PDF';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_EXPORT_CSV';
+        </sql>
+        <rollback>
+            DELETE rp FROM role_permissions rp
+            JOIN permissions p ON rp.permission_id = p.id
+            WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
+            AND p.code LIKE 'REPORTING_DASHBOARD_%';
+        </rollback>
+    </changeSet>
+
+    <!-- 3. Asignar permisos a ADMIN (a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12) -->
+    <changeSet id="20260511-assign-reporting-dashboard-admin" author="system">
+        <comment>Asignar permisos de Reporting Dashboard a ADMIN</comment>
+        <sql>
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_CONSOLIDATED';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_FUNCTIONAL';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_AUTOMATION';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_PERFORMANCE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_SECURITY';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_EXPORT_PDF';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_EXPORT_CSV';
+        </sql>
+        <rollback>
+            DELETE rp FROM role_permissions rp
+            JOIN permissions p ON rp.permission_id = p.id
+            WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
+            AND p.code LIKE 'REPORTING_DASHBOARD_%';
+        </rollback>
+    </changeSet>
+
+    <!-- 4. Asignar permisos a ANALISTA (a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14) -->
+    <changeSet id="20260511-assign-reporting-dashboard-analista" author="system">
+        <comment>Asignar permisos de Reporting Dashboard a ANALISTA</comment>
+        <sql>
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_CONSOLIDATED';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_FUNCTIONAL';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_AUTOMATION';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_PERFORMANCE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_SECURITY';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_EXPORT_PDF';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_EXPORT_CSV';
+        </sql>
+        <rollback>
+            DELETE rp FROM role_permissions rp
+            JOIN permissions p ON rp.permission_id = p.id
+            WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'
+            AND p.code LIKE 'REPORTING_DASHBOARD_%';
+        </rollback>
+    </changeSet>
+
+    <!-- 5. Asignar permisos a LIDER DE PRUEBAS (21ad90e1-b8dd-4b4a-86ea-d090efddc75f) -->
+    <changeSet id="20260511-assign-reporting-dashboard-lider" author="system">
+        <comment>Asignar permisos de Reporting Dashboard a LIDER DE PRUEBAS</comment>
+        <sql>
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_INDEX';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_CONSOLIDATED';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_FUNCTIONAL';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_AUTOMATION';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_PERFORMANCE';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_SECURITY';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_EXPORT_PDF';
+            INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT '21ad90e1-b8dd-4b4a-86ea-d090efddc75f', id FROM permissions WHERE code = 'REPORTING_DASHBOARD_EXPORT_CSV';
+        </sql>
+        <rollback>
+            DELETE rp FROM role_permissions rp
+            JOIN permissions p ON rp.permission_id = p.id
+            WHERE rp.role_id = '21ad90e1-b8dd-4b4a-86ea-d090efddc75f'
+            AND p.code LIKE 'REPORTING_DASHBOARD_%';
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

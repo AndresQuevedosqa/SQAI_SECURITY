@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- Drop FK de execution_id → test_automation_executions y reapuntarlo a test_automations -->
+    <changeSet id="20260409-130000-drop-she-fk-execution" author="system">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="self_healing_executions"/>
+            <foreignKeyConstraintExists
+                foreignKeyName="fk_she_exec_test_automation_execution"
+                foreignKeyTableName="self_healing_executions"/>
+        </preConditions>
+        <dropForeignKeyConstraint
+            baseTableName="self_healing_executions"
+            constraintName="fk_she_exec_test_automation_execution"/>
+    </changeSet>
+
+    <changeSet id="20260409-130001-add-she-fk-test-automation" author="system">
+                <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="self_healing_executions"/>
+            <tableExists tableName="test_automations"/>
+                        <columnExists tableName="self_healing_executions" columnName="execution_id"/>
+                        <columnExists tableName="test_automations" columnName="id"/>
+                        <sqlCheck expectedResult="1">
+                                SELECT COUNT(*)
+                                FROM information_schema.columns she
+                                JOIN information_schema.columns ta
+                                    ON ta.table_schema = she.table_schema
+                                WHERE she.table_schema = DATABASE()
+                                    AND she.table_name = 'self_healing_executions'
+                                    AND she.column_name = 'execution_id'
+                                    AND ta.table_name = 'test_automations'
+                                    AND ta.column_name = 'id'
+                                    AND LOWER(she.data_type) = LOWER(ta.data_type)
+                        </sqlCheck>
+            <not>
+                <foreignKeyConstraintExists
+                    foreignKeyName="fk_she_exec_test_automation"
+                    foreignKeyTableName="self_healing_executions"/>
+            </not>
+        </preConditions>
+                <!-- Primero limpiar registros huérfanos: eliminar filas donde execution_id no existe en test_automations -->
+                <sql>
+                        DELETE FROM self_healing_executions
+                        WHERE execution_id IS NOT NULL
+                            AND execution_id NOT IN (SELECT id FROM test_automations);
+                </sql>
+                <addForeignKeyConstraint
+            constraintName="fk_she_exec_test_automation"
+            baseTableName="self_healing_executions"
+            baseColumnNames="execution_id"
+            referencedTableName="test_automations"
+            referencedColumnNames="id"
+            onDelete="CASCADE"
+            onUpdate="NO ACTION"/>
+    </changeSet>
+
+</databaseChangeLog>

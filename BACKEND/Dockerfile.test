@@ -1,0 +1,17 @@
+# Dockerfile para ejecutar tests de integración Spring Boot con Maven
+FROM maven:3.9.6-eclipse-temurin-17 AS test-runner
+
+WORKDIR /app
+
+# Copia el código fuente y archivos necesarios
+COPY BACKEND /app/BACKEND
+
+WORKDIR /app/BACKEND
+
+# Variables de entorno para conectar a MySQL por hostname de servicio Docker
+ENV TEST_DB_URL=jdbc:mysql://mysql:3306/db_testing_kh?useSSL=false&serverTimezone=America/Bogota
+ENV TEST_DB_USER=admin
+ENV TEST_DB_PASS=Colombia2025*
+
+# Ejecuta los tests
+CMD ["mvn", "test"]

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260604-001-add-permission-knowledge-base-sync-update" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <sqlCheck expectedResult="1">SELECT COUNT(*) FROM permissions WHERE code = 'KNOWLEDGE_BASE_SYNC_UPDATE'</sqlCheck>
+            </not>
+        </preConditions>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="KNOWLEDGE_BASE_SYNC_UPDATE"/>
+            <column name="name" value="Actualizar sincronización base de conocimiento"/>
+            <column name="description" value="Permite actualizar registros sincronizados de Knowledge Base en embeddings"/>
+            <column name="module" value="KNOWLEDGE_BASE"/>
+            <column name="created_at" valueDate="now()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="20260604-002-add-permission-knowledge-base-sync-delete" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <sqlCheck expectedResult="1">SELECT COUNT(*) FROM permissions WHERE code = 'KNOWLEDGE_BASE_SYNC_DELETE'</sqlCheck>
+            </not>
+        </preConditions>
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="KNOWLEDGE_BASE_SYNC_DELETE"/>
+            <column name="name" value="Eliminar sincronización base de conocimiento"/>
+            <column name="description" value="Permite eliminar registros desaprobados de Knowledge Base en embeddings"/>
+            <column name="module" value="KNOWLEDGE_BASE"/>
+            <column name="created_at" valueDate="now()"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="20260604-003-assign-knowledge-base-sync-update-delete-to-admin-roles" author="github.copilot">
+        <comment>Asigna permisos exclusivos de update/delete de sync SOLO a SUPER-ADMIN y ADMIN</comment>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id, created_at)
+            SELECT r.id, p.id, CURRENT_TIMESTAMP
+            FROM roles r
+            JOIN permissions p ON p.code IN ('KNOWLEDGE_BASE_SYNC_UPDATE', 'KNOWLEDGE_BASE_SYNC_DELETE')
+            WHERE r.name IN ('SUPER-ADMIN', 'ADMIN')
+              AND NOT EXISTS (
+                SELECT 1
+                FROM role_permissions rp
+                WHERE rp.role_id = r.id
+                  AND rp.permission_id = p.id
+              );
+        </sql>
+        <rollback>
+            <sql>
+                DELETE rp
+                FROM role_permissions rp
+                JOIN roles r ON r.id = rp.role_id
+                JOIN permissions p ON p.id = rp.permission_id
+                WHERE p.code IN ('KNOWLEDGE_BASE_SYNC_UPDATE', 'KNOWLEDGE_BASE_SYNC_DELETE')
+                  AND r.name IN ('SUPER-ADMIN', 'ADMIN');
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

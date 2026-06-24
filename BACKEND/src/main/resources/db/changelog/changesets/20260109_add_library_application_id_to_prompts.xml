@@ -1,0 +1,30 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260109_add_library_application_id_to_prompts" author="copilot">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="library_applications"/>
+                <columnExists tableName="library_applications" columnName="id"/>
+                <not><columnExists tableName="prompts" columnName="library_application_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="prompts">
+            <column name="library_application_id" type="CHAR(36)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+        <addForeignKeyConstraint 
+            baseTableName="prompts"
+            baseColumnNames="library_application_id"
+            constraintName="fk_prompts_library_application"
+            referencedTableName="library_applications"
+            referencedColumnNames="id"
+            deferrable="false"
+            initiallyDeferred="false"
+            onDelete="SET NULL"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,26 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260420-999-create-test-automation-executions-if-missing" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <not>
+                <tableExists tableName="test_automation_executions"/>
+            </not>
+        </preConditions>
+        <createTable tableName="test_automation_executions">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="test_automation_id" type="CHAR(36)"/>
+            <column name="created_by" type="CHAR(36)"/>
+            <column name="legacy_test_case_id" type="CHAR(36)"/>
+            <column name="created_at" type="DATETIME"/>
+            <column name="updated_at" type="DATETIME"/>
+            <!-- Agrega aquí otras columnas mínimas necesarias según el modelo -->
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

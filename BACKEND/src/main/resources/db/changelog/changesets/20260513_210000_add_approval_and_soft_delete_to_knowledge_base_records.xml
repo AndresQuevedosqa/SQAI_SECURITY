@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <changeSet id="20260513_210000_add_approval_and_soft_delete_to_knowledge_base_records" author="system">
+        <comment>Add is_aprovve, approved_by and deleted_at fields to knowledge_base_records table</comment>
+
+        <addColumn tableName="knowledge_base_records">
+            <column name="is_aprovve" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+
+        <addColumn tableName="knowledge_base_records">
+            <column name="approved_by" type="VARCHAR(36)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+        <addColumn tableName="knowledge_base_records">
+            <column name="deleted_at" type="DATETIME">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+        <rollback>
+            <dropColumn tableName="knowledge_base_records" columnName="is_aprovve"/>
+            <dropColumn tableName="knowledge_base_records" columnName="approved_by"/>
+            <dropColumn tableName="knowledge_base_records" columnName="deleted_at"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

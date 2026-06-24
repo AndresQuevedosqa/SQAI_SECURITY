@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <changeSet id="20260514_001_expand_output_to_mediumtext" author="system">
+        <comment>Expand output and file_text columns from TEXT to MEDIUMTEXT in test_case_requests to support large AI responses with many test cases</comment>
+
+        <modifyDataType
+            tableName="test_case_requests"
+            columnName="output"
+            newDataType="MEDIUMTEXT"/>
+
+        <modifyDataType
+            tableName="test_case_requests"
+            columnName="file_text"
+            newDataType="MEDIUMTEXT"/>
+
+        <rollback>
+            <modifyDataType
+                tableName="test_case_requests"
+                columnName="output"
+                newDataType="TEXT"/>
+            <modifyDataType
+                tableName="test_case_requests"
+                columnName="file_text"
+                newDataType="TEXT"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

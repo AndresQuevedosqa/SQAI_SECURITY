@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- Recreate test_automations to match TestAutomation.java exactly. -->
+
+    <changeSet id="20260410-000100-drop-fk-execution-test-automation" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <foreignKeyConstraintExists foreignKeyName="fk_execution_test_automation"/>
+            </and>
+        </preConditions>
+        <dropForeignKeyConstraint
+            baseTableName="test_automation_executions"
+            constraintName="fk_execution_test_automation"/>
+    </changeSet>
+
+    <changeSet id="20260410-000101-drop-fk-she-test-automation" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="self_healing_executions"/>
+                <foreignKeyConstraintExists foreignKeyName="fk_she_exec_test_automation"/>
+            </and>
+        </preConditions>
+        <dropForeignKeyConstraint
+            baseTableName="self_healing_executions"
+            constraintName="fk_she_exec_test_automation"/>
+    </changeSet>
+
+    <changeSet id="20260410-000102-backup-current-test-automations" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="test_automations"/>
+        </preConditions>
+
+        <sql>DROP TABLE IF EXISTS test_automations_legacy_20260410;</sql>
+        <renameTable oldTableName="test_automations" newTableName="test_automations_legacy_20260410"/>
+    </changeSet>
+
+    <changeSet id="20260410-000103-create-test-automations-from-model" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <not>
+                <tableExists tableName="test_automations"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="test_automations">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="failed" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="passed" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="library_view_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="library_application_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+            constraintName="fk_test_automations_created_by"
+            baseTableName="test_automations"
+            baseColumnNames="created_by"
+            referencedTableName="users"
+            referencedColumnNames="id"/>
+
+        <addForeignKeyConstraint
+            constraintName="fk_test_automations_updated_by"
+            baseTableName="test_automations"
+            baseColumnNames="updated_by"
+            referencedTableName="users"
+            referencedColumnNames="id"/>
+
+        <addForeignKeyConstraint
+            constraintName="fk_test_automations_library_view"
+            baseTableName="test_automations"
+            baseColumnNames="library_view_id"
+            referencedTableName="library_views"
+            referencedColumnNames="id"/>
+
+        <addForeignKeyConstraint
+            constraintName="fk_test_automations_library_application"
+            baseTableName="test_automations"
+            baseColumnNames="library_application_id"
+            referencedTableName="library_applications"
+            referencedColumnNames="id"/>
+
+        <createIndex tableName="test_automations" indexName="idx_test_automations_deleted_at">
+            <column name="deleted_at"/>
+        </createIndex>
+        <createIndex tableName="test_automations" indexName="idx_test_automations_name">
+            <column name="name"/>
+        </createIndex>
+        <createIndex tableName="test_automations" indexName="idx_test_automations_created_by">
+            <column name="created_by"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20260410-000104-migrate-compatible-data" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automations_legacy_20260410"/>
+                <columnExists tableName="test_automations_legacy_20260410" columnName="id"/>
+                <columnExists tableName="test_automations_legacy_20260410" columnName="name"/>
+                <columnExists tableName="test_automations_legacy_20260410" columnName="title"/>
+                <columnExists tableName="test_automations_legacy_20260410" columnName="created_by"/>
+                <columnExists tableName="test_automations_legacy_20260410" columnName="updated_by"/>
+                <columnExists tableName="test_automations_legacy_20260410" columnName="type"/>
+                <columnExists tableName="test_automations_legacy_20260410" columnName="library_view_id"/>
+                <columnExists tableName="test_automations_legacy_20260410" columnName="library_application_id"/>
+            </and>
+        </preConditions>
+
+        <sql>
+            INSERT INTO test_automations (
+                id, name, title, created_by, updated_by, failed, passed, total, type,
+                library_view_id, library_application_id, created_at, updated_at, deleted_at
+            )
+            SELECT
+                CAST(ta_old.id AS CHAR(36)),
+                ta_old.name,
+                ta_old.title,
+                ta_old.created_by,
+                COALESCE(ta_old.updated_by, ta_old.created_by),
+                COALESCE(ta_old.failed, 0),
+                COALESCE(ta_old.passed, 0),
+                COALESCE(ta_old.total, 0),
+                CASE
+                    WHEN ta_old.type IN ('WEB', 'API', 'MIXED') THEN ta_old.type
+                    ELSE 'WEB'
+                END,
+                ta_old.library_view_id,
+                ta_old.library_application_id,
+                COALESCE(ta_old.created_at, CURRENT_TIMESTAMP),
+                COALESCE(ta_old.updated_at, CURRENT_TIMESTAMP),
+                ta_old.deleted_at
+            FROM test_automations_legacy_20260410 ta_old
+            INNER JOIN users u_created ON u_created.id = ta_old.created_by
+            INNER JOIN users u_updated ON u_updated.id = COALESCE(ta_old.updated_by, ta_old.created_by)
+            INNER JOIN library_views lv ON lv.id = ta_old.library_view_id
+            INNER JOIN library_applications la ON la.id = ta_old.library_application_id;
+        </sql>
+    </changeSet>
+
+    <changeSet id="20260410-000105-align-executions-test-automation-id" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <columnExists tableName="test_automation_executions" columnName="test_automation_id"/>
+            </and>
+        </preConditions>
+        <modifyDataType tableName="test_automation_executions" columnName="test_automation_id" newDataType="CHAR(36)"/>
+    </changeSet>
+
+    <changeSet id="20260410-000106-align-self-healing-execution-id" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="self_healing_executions"/>
+                <columnExists tableName="self_healing_executions" columnName="execution_id"/>
+            </and>
+        </preConditions>
+        <modifyDataType tableName="self_healing_executions" columnName="execution_id" newDataType="CHAR(36)"/>
+    </changeSet>
+
+    <changeSet id="20260410-000107-delete-orphan-executions" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <tableExists tableName="test_automations"/>
+                <columnExists tableName="test_automation_executions" columnName="test_automation_id"/>
+            </and>
+        </preConditions>
+        <sql>
+            DELETE e
+            FROM test_automation_executions e
+            LEFT JOIN test_automations ta ON ta.id = e.test_automation_id
+            WHERE e.test_automation_id IS NOT NULL
+              AND ta.id IS NULL;
+        </sql>
+    </changeSet>
+
+    <changeSet id="20260410-000108-add-fk-execution-test-automation" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <tableExists tableName="test_automations"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_execution_test_automation"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="test_automation_executions"
+            baseColumnNames="test_automation_id"
+            constraintName="fk_execution_test_automation"
+            referencedTableName="test_automations"
+            referencedColumnNames="id"
+            onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="20260410-000109-delete-orphan-self-healing" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="self_healing_executions"/>
+                <tableExists tableName="test_automations"/>
+                <columnExists tableName="self_healing_executions" columnName="execution_id"/>
+            </and>
+        </preConditions>
+        <sql>
+            DELETE she
+            FROM self_healing_executions she
+            LEFT JOIN test_automations ta ON ta.id = she.execution_id
+            WHERE she.execution_id IS NOT NULL
+              AND ta.id IS NULL;
+        </sql>
+    </changeSet>
+
+    <changeSet id="20260410-000110-add-fk-self-healing-test-automation" author="copilot">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="self_healing_executions"/>
+                <tableExists tableName="test_automations"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_she_exec_test_automation"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint
+            constraintName="fk_she_exec_test_automation"
+            baseTableName="self_healing_executions"
+            baseColumnNames="execution_id"
+            referencedTableName="test_automations"
+            referencedColumnNames="id"
+            onDelete="CASCADE"
+            onUpdate="NO ACTION"/>
+    </changeSet>
+
+</databaseChangeLog>

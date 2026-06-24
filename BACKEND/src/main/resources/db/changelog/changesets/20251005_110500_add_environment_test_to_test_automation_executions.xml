@@ -1,0 +1,25 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20251005-110500-add-environment-test-to-test-automation-executions"
+               author="codex">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automation_executions"/>
+                <not><columnExists tableName="test_automation_executions" columnName="environment_test"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="test_automation_executions">
+            <column name="environment_test" type="VARCHAR(100)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+        <rollback>
+            <dropColumn tableName="test_automation_executions" columnName="environment_test"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

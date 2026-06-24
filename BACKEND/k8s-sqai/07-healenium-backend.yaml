@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: healenium-backend
+  namespace: sqai-backend
+spec:
+  selector:
+    app: healenium-backend
+  ports:
+    - name: http
+      port: 7878
+      targetPort: 7878
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: healenium-backend
+  namespace: sqai-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: healenium-backend
+  template:
+    metadata:
+      labels:
+        app: healenium-backend
+    spec:
+      containers:
+        - name: healenium-backend
+          image: healenium/hlm-backend:3.5.1
+          ports:
+            - containerPort: 7878
+          env:
+            - name: SERVER_PORT
+              value: "7878"
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:postgresql://postgres-healenium:5432/healenium_db"
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-healenium-secret
+                  key: POSTGRES_USER
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-healenium-secret
+                  key: POSTGRES_PASSWORD
+            - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+              value: "none"
+            - name: SPRING_LIQUIBASE_ENABLED
+              value: "false"
+            - name: SPRING_LIQUIBASE_DEFAULT_SCHEMA
+              value: "public"
+            - name: SPRING_JPA_PROPERTIES_HIBERNATE_DEFAULT_SCHEMA
+              value: "public"
+            - name: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
+              value: "org.hibernate.dialect.PostgreSQLDialect"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 7878
+            initialDelaySeconds: 45
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 7878
+            initialDelaySeconds: 90
+            periodSeconds: 15
+            timeoutSeconds: 2
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

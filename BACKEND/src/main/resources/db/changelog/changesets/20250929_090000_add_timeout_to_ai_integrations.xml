@@ -1,0 +1,26 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20250929-add-timeout-to-ai-integrations" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="ai_integrations" columnName="timeout"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="ai_integrations">
+            <column name="timeout" type="INT" defaultValueNumeric="120">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+
+        <rollback>
+            <dropColumn tableName="ai_integrations" columnName="timeout"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
+

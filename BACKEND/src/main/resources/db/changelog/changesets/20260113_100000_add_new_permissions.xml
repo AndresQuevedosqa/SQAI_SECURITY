@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260113_100000_add_new_permissions" author="system">
+        <comment>Add new permissions for Library Application, Library View, Notifications, Organizations, Test Case Vector Sync, Automations and User management</comment>
+
+        <!-- LIBRARY APPLICATION -->
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="LIBRARY_APPLICATION_INDEX"/>
+            <column name="name" value="Ver aplicaciones de biblioteca"/>
+            <column name="module" value="LIBRARY_APPLICATION"/>
+            <column name="description" value="Permiso para ver aplicaciones de biblioteca"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="LIBRARY_APPLICATION_VIEW"/>
+            <column name="name" value="Ver detalles de aplicación de biblioteca"/>
+            <column name="module" value="LIBRARY_APPLICATION"/>
+            <column name="description" value="Permiso para ver detalles de aplicación de biblioteca"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="LIBRARY_APPLICATION_CREATE"/>
+            <column name="name" value="Crear aplicación de biblioteca"/>
+            <column name="module" value="LIBRARY_APPLICATION"/>
+            <column name="description" value="Permiso para crear aplicación de biblioteca"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="LIBRARY_APPLICATION_EDIT"/>
+            <column name="name" value="Editar aplicación de biblioteca"/>
+            <column name="module" value="LIBRARY_APPLICATION"/>
+            <column name="description" value="Permiso para editar aplicación de biblioteca"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="LIBRARY_APPLICATION_DELETE"/>
+            <column name="name" value="Eliminar aplicación de biblioteca"/>
+            <column name="module" value="LIBRARY_APPLICATION"/>
+            <column name="description" value="Permiso para eliminar aplicación de biblioteca"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <!-- LIBRARY VIEW -->
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="LIBRARY_VIEW_INDEX"/>
+            <column name="name" value="Ver vistas de biblioteca"/>
+            <column name="module" value="LIBRARY_VIEW"/>
+            <column name="description" value="Permiso para ver vistas de biblioteca"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="LIBRARY_VIEW_VIEW"/>
+            <column name="name" value="Ver detalles de vista de biblioteca"/>
+            <column name="module" value="LIBRARY_VIEW"/>
+            <column name="description" value="Permiso para ver detalles de vista de biblioteca"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="LIBRARY_VIEW_CREATE"/>
+            <column name="name" value="Crear vista de biblioteca"/>
+            <column name="module" value="LIBRARY_VIEW"/>
+            <column name="description" value="Permiso para crear vista de biblioteca"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="LIBRARY_VIEW_EDIT"/>
+            <column name="name" value="Editar vista de biblioteca"/>
+            <column name="module" value="LIBRARY_VIEW"/>
+            <column name="description" value="Permiso para editar vista de biblioteca"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="LIBRARY_VIEW_DELETE"/>
+            <column name="name" value="Eliminar vista de biblioteca"/>
+            <column name="module" value="LIBRARY_VIEW"/>
+            <column name="description" value="Permiso para eliminar vista de biblioteca"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <!-- NOTIFICATIONS -->
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="NOTIFICATION_INDEX"/>
+            <column name="name" value="Ver notificaciones"/>
+            <column name="module" value="NOTIFICATION"/>
+            <column name="description" value="Permiso para ver notificaciones"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="NOTIFICATION_VIEW"/>
+            <column name="name" value="Ver detalles de notificación"/>
+            <column name="module" value="NOTIFICATION"/>
+            <column name="description" value="Permiso para ver detalles de notificación"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="NOTIFICATION_CREATE"/>
+            <column name="name" value="Crear notificación"/>
+            <column name="module" value="NOTIFICATION"/>
+            <column name="description" value="Permiso para crear notificación"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="NOTIFICATION_EDIT"/>
+            <column name="name" value="Editar notificación"/>
+            <column name="module" value="NOTIFICATION"/>
+            <column name="description" value="Permiso para editar notificación"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="NOTIFICATION_DELETE"/>
+            <column name="name" value="Eliminar notificación"/>
+            <column name="module" value="NOTIFICATION"/>
+            <column name="description" value="Permiso para eliminar notificación"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="NOTIFICATION_MARK_READ"/>
+            <column name="name" value="Marcar notificación como leída"/>
+            <column name="module" value="NOTIFICATION"/>
+            <column name="description" value="Permiso para marcar notificación como leída"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="NOTIFICATION_MARK_ALL_READ"/>
+            <column name="name" value="Marcar todas las notificaciones como leídas"/>
+            <column name="module" value="NOTIFICATION"/>
+            <column name="description" value="Permiso para marcar todas las notificaciones como leídas"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="NOTIFICATION_MARK_UNREAD"/>
+            <column name="name" value="Marcar notificación como no leída"/>
+            <column name="module" value="NOTIFICATION"/>
+            <column name="description" value="Permiso para marcar notificación como no leída"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <!-- ORGANIZATIONS (permisos adicionales) -->
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="ORGANIZATIONS_VIEW"/>
+            <column name="name" value="Ver detalles de organización"/>
+            <column name="module" value="ORGANIZATIONS"/>
+            <column name="description" value="Permiso para ver detalles de organización"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="ORGANIZATIONS_CREATE"/>
+            <column name="name" value="Crear organización"/>
+            <column name="module" value="ORGANIZATIONS"/>
+            <column name="description" value="Permiso para crear organización"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="ORGANIZATIONS_EDIT"/>
+            <column name="name" value="Editar organización"/>
+            <column name="module" value="ORGANIZATIONS"/>
+            <column name="description" value="Permiso para editar organización"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="ORGANIZATIONS_DELETE"/>
+            <column name="name" value="Eliminar organización"/>
+            <column name="module" value="ORGANIZATIONS"/>
+            <column name="description" value="Permiso para eliminar organización"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="ORGANIZATIONS_EDIT_SLUG"/>
+            <column name="name" value="Editar slug de organización"/>
+            <column name="module" value="ORGANIZATIONS"/>
+            <column name="description" value="Permiso para editar slug de organización"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <!-- TEST CASE VECTOR SYNC -->
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="TEST_CASE_VECTOR_SYNC_INDEX"/>
+            <column name="name" value="Ver sincronización de vectores de casos de prueba"/>
+            <column name="module" value="TEST_CASE_VECTOR_SYNC"/>
+            <column name="description" value="Permiso para ver sincronización de vectores de casos de prueba"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="TEST_CASE_VECTOR_SYNC_VIEW"/>
+            <column name="name" value="Ver detalles de sincronización de vectores"/>
+            <column name="module" value="TEST_CASE_VECTOR_SYNC"/>
+            <column name="description" value="Permiso para ver detalles de sincronización de vectores"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="TEST_CASE_VECTOR_SYNC_EXECUTE"/>
+            <column name="name" value="Ejecutar sincronización de vectores"/>
+            <column name="module" value="TEST_CASE_VECTOR_SYNC"/>
+            <column name="description" value="Permiso para ejecutar sincronización de vectores"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="TEST_CASE_VECTOR_SYNC_DELETE"/>
+            <column name="name" value="Eliminar sincronización de vectores"/>
+            <column name="module" value="TEST_CASE_VECTOR_SYNC"/>
+            <column name="description" value="Permiso para eliminar sincronización de vectores"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="TEST_CASE_VECTOR_SYNC_DELETE_DISAPPROVED"/>
+            <column name="name" value="Eliminar sincronizaciones desaprobadas"/>
+            <column name="module" value="TEST_CASE_VECTOR_SYNC"/>
+            <column name="description" value="Permiso para eliminar sincronizaciones desaprobadas"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="TEST_CASE_VECTOR_SYNC_DESAPROVE"/>
+            <column name="name" value="Desaprobar sincronización de vectores"/>
+            <column name="module" value="TEST_CASE_VECTOR_SYNC"/>
+            <column name="description" value="Permiso para desaprobar sincronización de vectores"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="TEST_CASE_VECTOR_SYNC_EDIT"/>
+            <column name="name" value="Editar sincronización de vectores"/>
+            <column name="module" value="TEST_CASE_VECTOR_SYNC"/>
+            <column name="description" value="Permiso para editar sincronización de vectores"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="TEST_CASE_VECTOR_SYNC_APROVE"/>
+            <column name="name" value="Aprobar sincronización de vectores"/>
+            <column name="module" value="TEST_CASE_VECTOR_SYNC"/>
+            <column name="description" value="Permiso para aprobar sincronización de vectores"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <!-- AUTOMATIONS (permisos adicionales) -->
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="AUTOMATIONS_REPORT"/>
+            <column name="name" value="Ejecutar automatizaciones en remoto"/>
+            <column name="module" value="AUTOMATIONS"/>
+            <column name="description" value="Permiso para ejecutar automatizaciones en remoto"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="AUTOMATIONS_SEARCH_BY_ID"/>
+            <column name="name" value="Buscar automatizaciones por ID"/>
+            <column name="module" value="AUTOMATIONS"/>
+            <column name="description" value="Permiso para buscar automatizaciones por ID"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="AUTOMATIONS_EXECUTESTEPS"/>
+            <column name="name" value="Ver pasos de ejecución de automatizaciones"/>
+            <column name="module" value="AUTOMATIONS"/>
+            <column name="description" value="Permiso para ver pasos de ejecución de automatizaciones"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <!-- USER ORGANIZATION -->
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="USER_ORGANIZATION_ASSIGN"/>
+            <column name="name" value="Asignar organización a usuario"/>
+            <column name="module" value="USERS"/>
+            <column name="description" value="Permiso para asignar organización a usuario"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="USER_ORGANIZATION_SYNC"/>
+            <column name="name" value="Sincronizar organizaciones de usuario"/>
+            <column name="module" value="USERS"/>
+            <column name="description" value="Permiso para sincronizar organizaciones de usuario"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="USER_ORGANIZATION_DEFAULT"/>
+            <column name="name" value="Establecer organización predeterminada de usuario"/>
+            <column name="module" value="USERS"/>
+            <column name="description" value="Permiso para establecer organización predeterminada de usuario"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="USER_ORGANIZATION_DELETE"/>
+            <column name="name" value="Eliminar organización de usuario"/>
+            <column name="module" value="USERS"/>
+            <column name="description" value="Permiso para eliminar organización de usuario"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="USER_ORGANIZATION_GET"/>
+            <column name="name" value="Ver organización del usuario"/>
+            <column name="module" value="USERS"/>
+            <column name="description" value="Permiso para ver organización del usuario"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="USER_APPLICATION_DEFAULT"/>
+            <column name="name" value="Aplicar configuración por defecto al usuario"/>
+            <column name="module" value="USERS"/>
+            <column name="description" value="Permiso para aplicar configuración por defecto al usuario"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="USER_ROLE_ASSIGN"/>
+            <column name="name" value="Asignar rol a usuario"/>
+            <column name="module" value="USERS"/>
+            <column name="description" value="Permiso para asignar rol a usuario"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <insert tableName="permissions">
+            <column name="id" valueComputed="UUID()"/>
+            <column name="code" value="USER_ROLE_REMOVE"/>
+            <column name="name" value="Remover rol de usuario"/>
+            <column name="module" value="USERS"/>
+            <column name="description" value="Permiso para remover rol de usuario"/>
+            <column name="created_at" valueDate="NOW()"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="permissions">
+                <where>code IN (
+                    'LIBRARY_APPLICATION_INDEX', 'LIBRARY_APPLICATION_VIEW', 'LIBRARY_APPLICATION_CREATE', 'LIBRARY_APPLICATION_EDIT', 'LIBRARY_APPLICATION_DELETE',
+                    'LIBRARY_VIEW_INDEX', 'LIBRARY_VIEW_VIEW', 'LIBRARY_VIEW_CREATE', 'LIBRARY_VIEW_EDIT', 'LIBRARY_VIEW_DELETE',
+                    'NOTIFICATION_INDEX', 'NOTIFICATION_VIEW', 'NOTIFICATION_CREATE', 'NOTIFICATION_EDIT', 'NOTIFICATION_DELETE', 'NOTIFICATION_MARK_READ', 'NOTIFICATION_MARK_UNREAD', 'NOTIFICATION_MARK_ALL_READ',
+                    'ORGANIZATIONS_VIEW', 'ORGANIZATIONS_CREATE', 'ORGANIZATIONS_EDIT', 'ORGANIZATIONS_DELETE', 'ORGANIZATIONS_EDIT_SLUG',
+                    'TEST_CASE_VECTOR_SYNC_INDEX', 'TEST_CASE_VECTOR_SYNC_VIEW', 'TEST_CASE_VECTOR_SYNC_EXECUTE', 'TEST_CASE_VECTOR_SYNC_DELETE', 'TEST_CASE_VECTOR_SYNC_DELETE_DISAPPROVED', 'TEST_CASE_VECTOR_SYNC_DESAPROVE', 'TEST_CASE_VECTOR_SYNC_EDIT', 'TEST_CASE_VECTOR_SYNC_APROVE',
+                    'AUTOMATIONS_REPORT', 'AUTOMATIONS_SEARCH_BY_ID', 'AUTOMATIONS_EXECUTESTEPS',
+                    'USER_ORGANIZATION_ASSIGN', 'USER_ORGANIZATION_SYNC', 'USER_ORGANIZATION_DEFAULT', 'USER_ORGANIZATION_DELETE', 'USER_ORGANIZATION_GET',
+                    'USER_APPLICATION_DEFAULT', 'USER_ROLE_ASSIGN', 'USER_ROLE_REMOVE'
+                )</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

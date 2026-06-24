@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="20260120-01-add-user-blocked-at" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="users" columnName="blocked_at"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="users">
+            <column name="blocked_at" type="timestamp"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260120-01-add-user-blocked-until" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="users" columnName="blocked_until"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="users">
+            <column name="blocked_until" type="timestamp"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260120-01-add-user-failed-attemps" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="users" columnName="failed_attemps"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="users">
+            <column name="failed_attemps" type="int" defaultValueNumeric="0"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

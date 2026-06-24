@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- FEAT-06: Sprint 1, Tarea B-01 — Agregar campos necesarios para exportación a Jira/Azure DevOps -->
+    <!-- Decisión DT-06: steps es JSON (array de {action, expected_result}) -->
+    <!-- Fecha: 2026-03-17 -->
+
+    <!-- Changeset 1: Agregar columna 'steps' (JSON) -->
+    <changeSet id="feat06-b01-001-add-steps-column" author="feat06-team">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="test_cases" columnName="steps"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="test_cases">
+            <column name="steps" type="JSON" defaultValueComputed="(JSON_ARRAY())">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <comment>
+            FEAT-06: Pasos del caso de prueba como array JSON.
+            Estructura esperada: [{"action": "...", "expected_result": "..."}]
+            Utilizado por: ExportService para transformar a Jira ADF y Azure DevOps XML TCM.
+        </comment>
+    </changeSet>
+
+    <!-- Changeset 2: Agregar columna 'is_ready' (BOOLEAN) -->
+    <changeSet id="feat06-b01-002-add-is-ready-column" author="feat06-team">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="test_cases" columnName="is_ready"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="test_cases">
+            <column name="is_ready" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <comment>
+            FEAT-06: Bandeja indicadora de caso listo para exportación.
+            Analista marca es_ready=true cuando el caso ha sido revisado y aprobado en el Generador.
+            Precondición: is_ready=true AND is_locked=false para poder exportar.
+        </comment>
+    </changeSet>
+
+    <!-- Changeset 3: Agregar columna 'is_locked' (BOOLEAN) -->
+    <changeSet id="feat06-b01-003-add-is-locked-column" author="feat06-team">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="test_cases" columnName="is_locked"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="test_cases">
+            <column name="is_locked" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <comment>
+            FEAT-06: Bloqueo post-exportación.
+            Cuando un caso se exporta exitosamente, is_locked=true (edición restringida en SQAi).
+            Solo el Administrador puede desbloquear con motivo registrado en auditoría.
+        </comment>
+    </changeSet>
+
+    <!-- Changeset 4: Agregar columna 'module_type' (ENUM) -->
+    <changeSet id="feat06-b01-004-add-module-type-column" author="feat06-team">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="test_cases" columnName="module_type"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="test_cases">
+            <column name="module_type" type="ENUM('TEST_GENERATOR','KRAKEN')" defaultValue="TEST_GENERATOR">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <comment>
+            FEAT-06: Tipo de módulo origen del caso.
+            TEST_GENERATOR = caso generado por IA (exportable a Jira/Azure).
+            KRAKEN = script de automatización Kraken (NO exportable, RN-13).
+            Filtro: ExportValidationService valida module_type='TEST_GENERATOR' (PC-E-08).
+        </comment>
+    </changeSet>
+
+    <!-- Changeset 5: Agregar columna 'latest_export_id' (UUID) para desnormalización -->
+    <changeSet id="feat06-b01-005-add-latest-export-id-column" author="feat06-team">
+            <preConditions onFail="MARK_RAN">
+                <not>
+                    <columnExists tableName="test_cases" columnName="latest_export_id"/>
+                </not>
+            </preConditions>
+        <addColumn tableName="test_cases">
+                <column name="latest_export_id" type="CHAR(36)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+        <comment>
+            FEAT-06: Desnormalización: vincula al registro más reciente en tabla test_case_exports.
+            Utilizado para: Mostrar etiqueta rápida en listado (proveedor + fecha más reciente).
+            Actualizado por: CaseLockService.lock(caseId, newExportId) tras exportación exitosa.
+        </comment>
+    </changeSet>
+
+    <!-- Changeset 6: Crear índices para performance en queries de filtrado -->
+    <changeSet id="feat06-b01-006-add-search-indexes" author="feat06-team">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <and>
+                    <indexExists indexName="idx_test_cases_is_ready" tableName="test_cases"/>
+                    <indexExists indexName="idx_test_cases_module_type" tableName="test_cases"/>
+                    <indexExists indexName="idx_test_cases_is_locked" tableName="test_cases"/>
+                </and>
+            </not>
+        </preConditions>
+        <createIndex indexName="idx_test_cases_is_ready" tableName="test_cases">
+            <column name="is_ready"/>
+        </createIndex>
+        <createIndex indexName="idx_test_cases_module_type" tableName="test_cases">
+            <column name="module_type"/>
+        </createIndex>
+        <createIndex indexName="idx_test_cases_is_locked" tableName="test_cases">
+            <column name="is_locked"/>
+        </createIndex>
+        <comment>
+            Índices para optimizar queries: 
+            - Listar casos ready para exportar
+            - Filtrar módulo (TEST_GENERATOR vs KRAKEN)
+            - Consultas de auditoría por casos bloqueados
+        </comment>
+    </changeSet>
+
+</databaseChangeLog>

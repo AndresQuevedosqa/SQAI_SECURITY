@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260519-001-kb-add-escenario-gherkin-if-missing" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="escenario_gherkin"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="knowledge_base_records">
+            <column name="escenario_gherkin" type="LONGTEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260519-002-kb-add-flujo-negocio-if-missing" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="flujo_negocio"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="knowledge_base_records">
+            <column name="flujo_negocio" type="VARCHAR(500)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260519-003-kb-add-resumen-descripcion-if-missing" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="resumen_descripcion"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="knowledge_base_records">
+            <column name="resumen_descripcion" type="LONGTEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260519-004-kb-add-precondiciones-if-missing" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="precondiciones"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="knowledge_base_records">
+            <column name="precondiciones" type="LONGTEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260519-005-kb-add-pasos-prueba-if-missing" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="pasos_prueba"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="knowledge_base_records">
+            <column name="pasos_prueba" type="LONGTEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260519-006-kb-add-resultado-esperado-if-missing" author="github.copilot">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="knowledge_base_records"/>
+            <not>
+                <columnExists tableName="knowledge_base_records" columnName="resultado_esperado"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="knowledge_base_records">
+            <column name="resultado_esperado" type="LONGTEXT"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

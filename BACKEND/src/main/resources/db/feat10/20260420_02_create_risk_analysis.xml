@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+		xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+		http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+	<changeSet id="20260420-02-risk-analysis" author="copilot">
+		<preConditions onFail="MARK_RAN" onError="MARK_RAN">
+			<not>
+				<tableExists tableName="risk_analysis"/>
+			</not>
+		</preConditions>
+		<createTable tableName="risk_analysis">
+			<column name="id" type="BIGINT" autoIncrement="true">
+				<constraints primaryKey="true" nullable="false"/>
+			</column>
+			<column name="org_id" type="VARCHAR(100)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="client_id" type="VARCHAR(100)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="product_id" type="VARCHAR(100)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="module_id" type="VARCHAR(100)"/>
+			<column name="industry" type="VARCHAR(100)"/>
+			<column name="input_hash" type="VARCHAR(64)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="input_summary" type="TEXT"/>
+			<column name="source_files" type="JSON"/>
+			<column name="input_documents" type="JSON"/>
+			<column name="status" type="VARCHAR(20)" defaultValue="EN_PROGRESO">
+				<constraints nullable="false"/>
+			</column>
+			<column name="global_score" type="TINYINT"/>
+			<column name="coverage_total" type="INT"/>
+			<column name="coverage_covered" type="INT"/>
+			<column name="knowledge_used" type="BOOLEAN" defaultValueBoolean="false">
+				<constraints nullable="false"/>
+			</column>
+			<column name="knowledge_alert" type="BOOLEAN" defaultValueBoolean="false">
+				<constraints nullable="false"/>
+			</column>
+			<column name="knowledge_alert_msg" type="TEXT"/>
+			<column name="fail_reason" type="VARCHAR(100)"/>
+			<column name="fail_message" type="TEXT"/>
+			<column name="started_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+				<constraints nullable="false"/>
+			</column>
+			<column name="completed_at" type="TIMESTAMP"/>
+			<column name="created_by" type="BIGINT">
+				<constraints nullable="false"/>
+			</column>
+			<column name="reviewed_by" type="BIGINT"/>
+			<column name="reviewed_at" type="TIMESTAMP"/>
+			<column name="is_current" type="BOOLEAN" defaultValueBoolean="true">
+				<constraints nullable="false"/>
+			</column>
+			<column name="superseded_by" type="BIGINT"/>
+		</createTable>
+		<addUniqueConstraint tableName="risk_analysis" columnNames="id" constraintName="pk_risk_analysis"/>
+		<createIndex tableName="risk_analysis" indexName="idx_ra_org_context">
+			<column name="org_id"/>
+			<column name="client_id"/>
+			<column name="product_id"/>
+			<column name="module_id"/>
+		</createIndex>
+		<createIndex tableName="risk_analysis" indexName="idx_ra_current">
+			<column name="org_id"/>
+			<column name="is_current"/>
+		</createIndex>
+		<createIndex tableName="risk_analysis" indexName="idx_ra_status_time">
+			<column name="status"/>
+			<column name="started_at"/>
+		</createIndex>
+		<createIndex tableName="risk_analysis" indexName="idx_ra_created_by">
+			<column name="created_by"/>
+		</createIndex>
+	</changeSet>
+</databaseChangeLog>

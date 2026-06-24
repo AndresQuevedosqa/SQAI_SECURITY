@@ -1,0 +1,635 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- ================================================================
+         FEAT-14 — Agrega ACT-018 a ACT-047: cobertura completa de los
+         43 pasos definidos en WebTest.java
+         Depende de: 05-add-enter-key-actions.xml (ACT-001..ACT-017 ya existen)
+         Idempotente: cada changeSet se salta si el ACT-XXX ya existe.
+         ================================================================ -->
+
+    <!-- ======================== GIVEN ======================== -->
+
+    <changeSet id="feat14-06-01-abrir-navegador-maximizado" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-018'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-018"/>
+            <column name="action_label"      value="Abrir navegador maximizado"/>
+            <column name="action_pattern"    value="Abrir el navegador en pantalla maximizada"/>
+            <column name="description"       value="Lanza el navegador en modo pantalla completa/maximizado. Usar cuando no se indica URL de inicio."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{}}'/>
+            <column name="semantic_keywords" value="abrir,navegador,maximizado,pantalla,completa,browser,fullscreen,maximizar,pantalla completa"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-02-configurar-espera-implicita" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-019'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-019"/>
+            <column name="action_label"      value="Configurar espera implícita"/>
+            <column name="action_pattern"    value="Configurar una espera implícita de {{seconds}} segundos"/>
+            <column name="description"       value="Establece el tiempo de espera implícita del WebDriver para localización de elementos."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["seconds"],"properties":{"seconds":{"type":"integer","description":"Segundos de espera implícita"}}}'/>
+            <column name="semantic_keywords" value="configurar,espera,implicita,timeout,segundos,wait,tiempo,implicit,driver"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <!-- ======================== WHEN — NAVEGACIÓN ======================== -->
+
+    <changeSet id="feat14-06-03-navegar-a-url" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-020'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-020"/>
+            <column name="action_label"      value="Navegar a URL"/>
+            <column name="action_pattern"    value="Navegar a la URL {{url}}"/>
+            <column name="description"       value="Navega a una URL sin cerrar el navegador. Diferente a abrir navegador: no inicia sesión WebDriver."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["url"],"properties":{"url":{"type":"string","description":"URL destino"}}}'/>
+            <column name="semantic_keywords" value="navegar,navego,ir,dirigirse,url,pagina,ruta,link,acceder,abrir,pagina"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-04-navegar-atras" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-021'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-021"/>
+            <column name="action_label"      value="Navegar hacia atrás"/>
+            <column name="action_pattern"    value="Navegar hacia atrás en el historial del navegador"/>
+            <column name="description"       value="Presiona el botón atrás del navegador (equivalente a driver.navigate().back())."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{}}'/>
+            <column name="semantic_keywords" value="navegar,atras,volver,regresar,historial,back,anterior,retroceder"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-05-navegar-adelante" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-022'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-022"/>
+            <column name="action_label"      value="Navegar hacia adelante"/>
+            <column name="action_pattern"    value="Navegar hacia adelante en el historial del navegador"/>
+            <column name="description"       value="Presiona el botón adelante del navegador (equivalente a driver.navigate().forward())."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{}}'/>
+            <column name="semantic_keywords" value="navegar,adelante,forward,siguiente,historial,avanzar"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-06-refrescar-pagina" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-023'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-023"/>
+            <column name="action_label"      value="Refrescar página"/>
+            <column name="action_pattern"    value="Refrescar la página actual"/>
+            <column name="description"       value="Recarga la página actual del navegador (equivalente a F5 o driver.navigate().refresh())."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{}}'/>
+            <column name="semantic_keywords" value="refrescar,recargar,reload,refresh,f5,actualizar,pagina"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <!-- ======================== WHEN — CLICK JS ======================== -->
+
+    <changeSet id="feat14-06-07-click-js-por-id" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-024'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-024"/>
+            <column name="action_label"      value="Click JavaScript por id"/>
+            <column name="action_pattern"    value="Hacer click por JavaScript en el elemento con id {{element_id}}"/>
+            <column name="description"       value="Ejecuta click via JavaScript en elemento identificado por id. Usar cuando el click normal falla por overlays o elementos no interactuables."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["element_id"],"properties":{"element_id":{"type":"string","description":"Id del elemento HTML"}}}'/>
+            <column name="semantic_keywords" value="click,javascript,js,id,elemento,forzar,ejecutar,script,doy click por javascript"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-08-click-js-por-xpath" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-025'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-025"/>
+            <column name="action_label"      value="Click JavaScript por xpath"/>
+            <column name="action_pattern"    value="Hacer click por JavaScript en el elemento con xpath {{xpath}}"/>
+            <column name="description"       value="Ejecuta click via JavaScript en elemento identificado por XPath. Usar cuando el click normal falla por overlays."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["xpath"],"properties":{"xpath":{"type":"string","description":"Expresión XPath del elemento"}}}'/>
+            <column name="semantic_keywords" value="click,javascript,js,xpath,elemento,forzar,ejecutar,script,doy click por javascript"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <!-- ======================== WHEN — ESCRITURA ======================== -->
+
+    <changeSet id="feat14-06-09-escribir-por-xpath" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-026'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-026"/>
+            <column name="action_label"      value="Escribir en campo por xpath"/>
+            <column name="action_pattern"    value="Ingresar el texto {{text}} en el campo con xpath {{xpath}}"/>
+            <column name="description"       value="Escribe un valor en un campo de texto identificado por XPath."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["xpath","text"],"properties":{"xpath":{"type":"string","description":"Expresión XPath del campo"},"text":{"type":"string","description":"Texto a ingresar"}}}'/>
+            <column name="semantic_keywords" value="escribir,ingresar,digitar,texto,campo,xpath,input,tipear,escribo,completar"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <!-- ======================== WHEN — DROPDOWN XPATH ======================== -->
+
+    <changeSet id="feat14-06-10-seleccionar-dropdown-xpath" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-027'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-027"/>
+            <column name="action_label"      value="Seleccionar dropdown por xpath"/>
+            <column name="action_pattern"    value="Seleccionar la opción {{option}} en el dropdown con xpath {{xpath}}"/>
+            <column name="description"       value="Selecciona un valor en un elemento select/dropdown identificado por XPath."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["xpath","option"],"properties":{"xpath":{"type":"string","description":"XPath del elemento select"},"option":{"type":"string","description":"Texto visible de la opción"}}}'/>
+            <column name="semantic_keywords" value="seleccionar,opcion,dropdown,lista,desplegable,xpath,elegir,combobox,select,escoger"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <!-- ======================== WHEN — SCROLL ======================== -->
+
+    <changeSet id="feat14-06-11-scroll-al-final" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-028'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-028"/>
+            <column name="action_label"      value="Scroll al final de página"/>
+            <column name="action_pattern"    value="Desplazarse al final de la página"/>
+            <column name="description"       value="Hace scroll hasta el final del documento (window.scrollTo(0, document.body.scrollHeight))."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{}}'/>
+            <column name="semantic_keywords" value="scroll,desplazar,final,abajo,bottom,pagina,bajar,deslizar,fin"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-12-scroll-al-inicio" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-029'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-029"/>
+            <column name="action_label"      value="Scroll al inicio de página"/>
+            <column name="action_pattern"    value="Desplazarse al inicio de la página"/>
+            <column name="description"       value="Hace scroll hasta el tope del documento (window.scrollTo(0, 0))."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{}}'/>
+            <column name="semantic_keywords" value="scroll,desplazar,inicio,arriba,top,pagina,subir,deslizar,principio"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-13-scroll-hasta-xpath" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-030'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-030"/>
+            <column name="action_label"      value="Scroll hasta elemento por xpath"/>
+            <column name="action_pattern"    value="Hacer scroll hasta el elemento con xpath {{xpath}}"/>
+            <column name="description"       value="Desplaza la vista hasta que el elemento identificado por XPath quede visible en el viewport."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["xpath"],"properties":{"xpath":{"type":"string","description":"XPath del elemento destino"}}}'/>
+            <column name="semantic_keywords" value="scroll,desplazar,xpath,elemento,vista,viewport,deslizar,mover,hacia"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-14-scroll-coordenadas" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-031'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-031"/>
+            <column name="action_label"      value="Scroll a coordenadas"/>
+            <column name="action_pattern"    value="Desplazarse a las coordenadas {{x}}, {{y}}"/>
+            <column name="description"       value="Hace scroll a una posición específica (x, y) en píxeles dentro de la página."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["x","y"],"properties":{"x":{"type":"integer","description":"Coordenada horizontal en píxeles"},"y":{"type":"integer","description":"Coordenada vertical en píxeles"}}}'/>
+            <column name="semantic_keywords" value="scroll,desplazar,coordenadas,posicion,pixels,x,y,mover"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <!-- ======================== WHEN — ALERTAS ======================== -->
+
+    <changeSet id="feat14-06-15-aceptar-alerta" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-032'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-032"/>
+            <column name="action_label"      value="Aceptar alerta"/>
+            <column name="action_pattern"    value="Aceptar la alerta del navegador"/>
+            <column name="description"       value="Acepta el diálogo de alerta/confirmación del navegador (driver.switchTo().alert().accept())."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{}}'/>
+            <column name="semantic_keywords" value="aceptar,alerta,alert,dialogo,confirmar,ok,popup,modal,acepto"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-16-cancelar-alerta" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-033'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-033"/>
+            <column name="action_label"      value="Cancelar alerta"/>
+            <column name="action_pattern"    value="Cancelar la alerta del navegador"/>
+            <column name="description"       value="Cancela/descarta el diálogo de alerta/confirmación del navegador (driver.switchTo().alert().dismiss())."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{}}'/>
+            <column name="semantic_keywords" value="cancelar,alerta,alert,dialogo,descartar,dismiss,cerrar,no,popup,cancelo"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <!-- ======================== WHEN — IFRAMES Y VENTANAS ======================== -->
+
+    <changeSet id="feat14-06-17-cambiar-iframe" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-034'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-034"/>
+            <column name="action_label"      value="Cambiar a iframe"/>
+            <column name="action_pattern"    value="Cambiar al iframe con id {{frame_id}}"/>
+            <column name="description"       value="Cambia el contexto del WebDriver al interior del iframe identificado por id."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["frame_id"],"properties":{"frame_id":{"type":"string","description":"Id del iframe"}}}'/>
+            <column name="semantic_keywords" value="iframe,frame,cambiar,contexto,id,entrar,dentro,cambio"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-18-contexto-principal" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-035'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-035"/>
+            <column name="action_label"      value="Regresar al contexto principal"/>
+            <column name="action_pattern"    value="Regresar al contexto principal de la página"/>
+            <column name="description"       value="Sale del iframe actual y vuelve al documento principal (driver.switchTo().defaultContent())."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{}}'/>
+            <column name="semantic_keywords" value="regresar,contexto,principal,salir,iframe,frame,default,documento,volver"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-19-nueva-ventana" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-036'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-036"/>
+            <column name="action_label"      value="Cambiar a nueva ventana"/>
+            <column name="action_pattern"    value="Cambiar a la nueva ventana o pestaña abierta"/>
+            <column name="description"       value="Transfiere el control del WebDriver a la ventana o pestaña más reciente."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{}}'/>
+            <column name="semantic_keywords" value="ventana,pestana,tab,nueva,cambiar,abrir,window,handle,cambio"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <!-- ======================== WHEN — ESPERAS ======================== -->
+
+    <changeSet id="feat14-06-20-esperar-xpath-visible" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-037'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-037"/>
+            <column name="action_label"      value="Esperar elemento xpath visible"/>
+            <column name="action_pattern"    value="Esperar hasta {{timeout}} segundos a que el elemento con xpath {{xpath}} sea visible"/>
+            <column name="description"       value="Espera explícita hasta que el elemento XPath esté presente y visible en el DOM."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["xpath","timeout"],"properties":{"xpath":{"type":"string","description":"XPath del elemento"},"timeout":{"type":"integer","description":"Tiempo máximo en segundos"}}}'/>
+            <column name="semantic_keywords" value="esperar,xpath,visible,aparecer,cargar,wait,elemento,presente,disponible,segundos"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-21-espera-estatica" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-038'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-038"/>
+            <column name="action_label"      value="Espera estática"/>
+            <column name="action_pattern"    value="Esperar estáticamente {{seconds}} segundos"/>
+            <column name="description"       value="Pausa la ejecución un número fijo de segundos sin condición (Thread.sleep). Usar con moderación."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["seconds"],"properties":{"seconds":{"type":"integer","description":"Segundos de pausa"}}}'/>
+            <column name="semantic_keywords" value="esperar,estatico,pausa,sleep,segundos,tiempo,fijo,estaticamente"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <!-- ======================== THEN — VERIFICACIONES ======================== -->
+
+    <changeSet id="feat14-06-22-verificar-titulo-pagina" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-039'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-039"/>
+            <column name="action_label"      value="Verificar título de página"/>
+            <column name="action_pattern"    value="Verificar que el título de la página contiene {{text}}"/>
+            <column name="description"       value="Afirma que el título del documento HTML (driver.getTitle()) contiene el texto indicado."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["text"],"properties":{"text":{"type":"string","description":"Texto esperado en el título"}}}'/>
+            <column name="semantic_keywords" value="verificar,titulo,pagina,title,contener,debe,pagina,head,nombre"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-23-verificar-texto-elemento-id" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-040'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-040"/>
+            <column name="action_label"      value="Verificar texto en elemento por id"/>
+            <column name="action_pattern"    value="Verificar que el elemento con id {{element_id}} contiene el texto {{text}}"/>
+            <column name="description"       value="Afirma que el texto visible del elemento identificado por id contiene el valor esperado."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["element_id","text"],"properties":{"element_id":{"type":"string","description":"Id del elemento"},"text":{"type":"string","description":"Texto esperado"}}}'/>
+            <column name="semantic_keywords" value="verificar,texto,elemento,id,contener,debe,contiene"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-24-verificar-existe-por-id" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-041'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-041"/>
+            <column name="action_label"      value="Verificar elemento existe por id"/>
+            <column name="action_pattern"    value="Verificar que el elemento con id {{element_id}} existe en la página"/>
+            <column name="description"       value="Afirma que el elemento identificado por id está presente en el DOM."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["element_id"],"properties":{"element_id":{"type":"string","description":"Id del elemento"}}}'/>
+            <column name="semantic_keywords" value="verificar,elemento,existe,id,presente,deberia,existir,encontrar"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-25-verificar-no-existe-por-id" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-042'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-042"/>
+            <column name="action_label"      value="Verificar elemento no existe por id"/>
+            <column name="action_pattern"    value="Verificar que el elemento con id {{element_id}} no existe en la página"/>
+            <column name="description"       value="Afirma que el elemento identificado por id NO está presente en el DOM."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["element_id"],"properties":{"element_id":{"type":"string","description":"Id del elemento"}}}'/>
+            <column name="semantic_keywords" value="verificar,elemento,no,existe,id,ausente,deberia,no existir,no deberia"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-26-verificar-texto-elemento-xpath" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-043'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-043"/>
+            <column name="action_label"      value="Verificar texto en elemento por xpath"/>
+            <column name="action_pattern"    value="Verificar que el elemento con xpath {{xpath}} contiene el texto {{text}}"/>
+            <column name="description"       value="Afirma que el texto visible del elemento identificado por XPath contiene el valor esperado."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["xpath","text"],"properties":{"xpath":{"type":"string","description":"XPath del elemento"},"text":{"type":"string","description":"Texto esperado"}}}'/>
+            <column name="semantic_keywords" value="verificar,texto,elemento,xpath,contener,debe,contiene"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-27-verificar-texto-parcial-xpath" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-044'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-044"/>
+            <column name="action_label"      value="Verificar texto parcial por xpath"/>
+            <column name="action_pattern"    value="Verificar que el elemento con xpath {{xpath}} contiene parcialmente el texto {{text}}"/>
+            <column name="description"       value="Afirma que el texto del elemento XPath contiene el valor como subcadena (contains())."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["xpath","text"],"properties":{"xpath":{"type":"string","description":"XPath del elemento"},"text":{"type":"string","description":"Subcadena esperada"}}}'/>
+            <column name="semantic_keywords" value="verificar,texto,parcial,xpath,contener,parcialmente,subcadena,parte"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-28-verificar-existe-xpath" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-045'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-045"/>
+            <column name="action_label"      value="Verificar elemento existe por xpath"/>
+            <column name="action_pattern"    value="Verificar que el elemento con xpath {{xpath}} existe en la página"/>
+            <column name="description"       value="Afirma que el elemento identificado por XPath está presente en el DOM."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["xpath"],"properties":{"xpath":{"type":"string","description":"XPath del elemento"}}}'/>
+            <column name="semantic_keywords" value="verificar,elemento,existe,xpath,presente,deberia,existir,encontrar"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-29-verificar-no-existe-xpath" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-046'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-046"/>
+            <column name="action_label"      value="Verificar elemento no existe por xpath"/>
+            <column name="action_pattern"    value="Verificar que el elemento con xpath {{xpath}} no existe en la página"/>
+            <column name="description"       value="Afirma que el elemento identificado por XPath NO está presente en el DOM."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["xpath"],"properties":{"xpath":{"type":"string","description":"XPath del elemento"}}}'/>
+            <column name="semantic_keywords" value="verificar,elemento,no,existe,xpath,ausente,deberia,no existir,no deberia"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="feat14-06-30-verificar-texto-alerta" author="sqai-feat14">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kraken_action_catalog"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM kraken_action_catalog WHERE action_id = 'ACT-047'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="kraken_action_catalog">
+            <column name="action_id"         value="ACT-047"/>
+            <column name="action_label"      value="Verificar texto de alerta"/>
+            <column name="action_pattern"    value="Verificar que el texto de la alerta es {{text}}"/>
+            <column name="description"       value="Afirma que el mensaje del diálogo de alerta del navegador contiene el texto esperado."/>
+            <column name="parameters_schema" value='{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["text"],"properties":{"text":{"type":"string","description":"Texto esperado en la alerta"}}}'/>
+            <column name="semantic_keywords" value="verificar,texto,alerta,alert,mensaje,dialogo,deberia,popup,contener"/>
+            <column name="active"            valueBoolean="true"/>
+            <column name="created_by"        value="00000000-0000-0000-0000-000000000001"/>
+            <column name="created_at"        valueComputed="NOW(6)"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

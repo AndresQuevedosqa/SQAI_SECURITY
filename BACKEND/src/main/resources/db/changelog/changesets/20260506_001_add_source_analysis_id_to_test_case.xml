@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260506-001-add-source-analysis-id-to-test-case" author="system">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="test_case"/>
+            <not>
+                <columnExists tableName="test_case" columnName="source_analysis_id"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="test_case">
+            <column name="source_analysis_id" type="BIGINT" defaultValueNumeric="NULL">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+        <rollback>
+            <dropColumn tableName="test_case" columnName="source_analysis_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260213_160000_add_validation_status_to_test_cases" author="system">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="test_cases" columnName="validation_status"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="test_cases">
+            <column name="validation_status" type="varchar(255)" defaultValue="PENDING_VALIDATION">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <update tableName="test_cases">
+            <column name="validation_status" value="PENDING_VALIDATION"/>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

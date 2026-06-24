@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="20260212_001_add_management_organizations_permission" author="system">
+        <!-- Agrega el permiso MANAGEMENT_ORGANIZATIONS a los roles especificados si no existe -->
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <and>
+                    <sqlCheck expectedResult="1">
+                        SELECT COUNT(*) FROM role_permissions rp 
+                        JOIN permissions p ON rp.permission_id = p.id 
+                        WHERE p.code = 'MANAGEMENT_ORGANIZATIONS' 
+                        AND rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
+                    </sqlCheck>
+                    <sqlCheck expectedResult="1">
+                        SELECT COUNT(*) FROM role_permissions rp 
+                        JOIN permissions p ON rp.permission_id = p.id 
+                        WHERE p.code = 'MANAGEMENT_ORGANIZATIONS' 
+                        AND rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
+                    </sqlCheck>
+                </and>
+            </not>
+        </preConditions>
+        <sql>
+            -- Insertar el permiso MANAGEMENT_ORGANIZATIONS si no existe
+            INSERT INTO permissions (id, code, name, description, created_at)
+            SELECT UUID(), 'MANAGEMENT_ORGANIZATIONS', 'Gestión general de organizaciones', 'Gestión de organizaciones', NOW()
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'MANAGEMENT_ORGANIZATIONS');
+            -- Asignar el permiso a los roles si no existe la relación
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', p.id FROM permissions p WHERE p.code = 'MANAGEMENT_ORGANIZATIONS'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11' AND rp.permission_id = p.id
+            );
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', p.id FROM permissions p WHERE p.code = 'MANAGEMENT_ORGANIZATIONS'
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND rp.permission_id = p.id
+            );
+        </sql>
+    </changeSet>
+</databaseChangeLog>

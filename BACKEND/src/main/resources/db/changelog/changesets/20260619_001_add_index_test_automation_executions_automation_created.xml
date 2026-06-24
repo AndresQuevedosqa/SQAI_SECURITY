@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!--
+      Reporting Dashboard — Fix A (BUG: dashboard no arroja informacion / ~43s + 500 SWA).
+      La query batch del dashboard filtra ejecuciones por
+        JOIN test_automations ta ON ta.id = e.test_automation_id
+        WHERE ta.library_application_id IN (:ids) AND e.created_at BETWEEN :from AND :to
+        ORDER BY e.created_at DESC
+      Indice compuesto (test_automation_id, created_at) cubre el JOIN por FK + el
+      rango de fechas + el orden, evitando full scan de test_automation_executions
+      (tabla que crece sin limite con cada ejecucion).
+    -->
+    <changeSet id="20260619-001-add-index-tae-automation-created" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="test_automation_executions" indexName="idx_tae_automation_created"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="test_automation_executions" indexName="idx_tae_automation_created">
+            <column name="test_automation_id"/>
+            <column name="created_at"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="test_automation_executions" indexName="idx_tae_automation_created"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

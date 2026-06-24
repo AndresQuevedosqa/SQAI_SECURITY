@@ -1,0 +1,25 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20250923-add-approved-to-prompts" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="prompts"/>
+                <not><columnExists tableName="prompts" columnName="approved"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="prompts">
+            <column name="approved" type="TINYINT(1)" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+
+        <rollback>
+            <dropColumn tableName="prompts" columnName="approved"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

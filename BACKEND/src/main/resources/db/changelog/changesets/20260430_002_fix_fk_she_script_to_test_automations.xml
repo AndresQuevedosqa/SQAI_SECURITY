@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!--
+        fk_she_script en self_healing_event quedó apuntando a test_automations_legacy_20260410
+        tras el RENAME TABLE del changeset 20260410-000102. MySQL redirige FKs automáticamente
+        al renombrar, pero el changeset 20260410-000200 solo corrigió fk_she_execution.
+        Este changeset redirige fk_she_script a la tabla activa test_automations.
+    -->
+    <changeSet id="20260430-002-fix-fk-she-script-to-test-automations" author="system">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <tableExists tableName="self_healing_event"/>
+            <tableExists tableName="test_automations"/>
+        </preConditions>
+
+        <!-- Elimina la FK que apunta a la tabla legacy -->
+        <sql>
+            SET @fk_exists := (
+                SELECT COUNT(*)
+                FROM information_schema.TABLE_CONSTRAINTS
+                WHERE CONSTRAINT_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'self_healing_event'
+                  AND CONSTRAINT_NAME = 'fk_she_script'
+                  AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+            );
+            SET @drop_sql := IF(
+                @fk_exists > 0,
+                'ALTER TABLE self_healing_event DROP FOREIGN KEY fk_she_script',
+                'SELECT 1'
+            );
+            PREPARE drop_stmt FROM @drop_sql;
+            EXECUTE drop_stmt;
+            DEALLOCATE PREPARE drop_stmt;
+        </sql>
+
+        <!-- Limpia huérfanos: script_ids que no existen en test_automations -->
+        <sql>
+            UPDATE self_healing_event she
+            LEFT JOIN test_automations ta ON ta.id = she.script_id
+            SET she.script_id = NULL
+            WHERE she.script_id IS NOT NULL
+              AND ta.id IS NULL;
+        </sql>
+
+        <!-- Recrea la FK apuntando a test_automations -->
+        <sql>
+            SET @fk_after := (
+                SELECT COUNT(*)
+                FROM information_schema.TABLE_CONSTRAINTS
+                WHERE CONSTRAINT_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'self_healing_event'
+                  AND CONSTRAINT_NAME = 'fk_she_script'
+                  AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+            );
+            SET @add_sql := IF(
+                @fk_after = 0,
+                'ALTER TABLE self_healing_event ADD CONSTRAINT fk_she_script FOREIGN KEY (script_id) REFERENCES test_automations(id) ON DELETE NO ACTION ON UPDATE NO ACTION',
+                'SELECT 1'
+            );
+            PREPARE add_stmt FROM @add_sql;
+            EXECUTE add_stmt;
+            DEALLOCATE PREPARE add_stmt;
+        </sql>
+
+        <rollback>
+            <sql>
+                ALTER TABLE self_healing_event DROP FOREIGN KEY fk_she_script;
+                ALTER TABLE self_healing_event ADD CONSTRAINT fk_she_script
+                    FOREIGN KEY (script_id) REFERENCES test_automations_legacy_20260410(id)
+                    ON DELETE NO ACTION ON UPDATE NO ACTION;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

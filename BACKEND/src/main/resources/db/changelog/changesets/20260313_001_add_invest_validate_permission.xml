@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260313_001_add_invest_validate_permission" author="system">
+        <comment>Crear permiso USER_STORY_INVEST_VALIDATE y asignarlo a SUPER-ADMIN y ADMIN</comment>
+
+        <sql>
+            INSERT INTO permissions (id, code, name, description)
+            SELECT UUID(), 'USER_STORY_INVEST_VALIDATE', 'Validar criterios INVEST en historias de usuario', 'Permite validar criterios INVEST desde backend'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permissions WHERE code = 'USER_STORY_INVEST_VALIDATE'
+            );
+        </sql>
+
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', p.id
+            FROM permissions p
+            WHERE p.code = 'USER_STORY_INVEST_VALIDATE'
+              AND NOT EXISTS (
+                SELECT 1
+                FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
+                  AND rp.permission_id = p.id
+              );
+        </sql>
+
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', p.id
+            FROM permissions p
+            WHERE p.code = 'USER_STORY_INVEST_VALIDATE'
+              AND NOT EXISTS (
+                SELECT 1
+                FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
+                  AND rp.permission_id = p.id
+              );
+        </sql>
+    </changeSet>
+</databaseChangeLog>

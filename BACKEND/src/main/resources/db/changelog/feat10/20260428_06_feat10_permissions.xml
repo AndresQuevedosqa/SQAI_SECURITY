@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!--
+        B-03 / B-35 — Permisos operacionales FEAT-10 (Risk Forecasting)
+        Inserta los 10 permisos operacionales en la tabla permissions y los asigna a SUPERADMIN.
+        RISK_FORECASTING_INDEX ya fue insertado en 20260422_001; este changeset cubre los demás.
+    -->
+    <changeSet id="20260428-06-feat10-permissions" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="permissions"/>
+        </preConditions>
+        <sql>
+            INSERT INTO permissions (code, name, description, module)
+            SELECT 'RISK_ANALYSIS_EXECUTE', 'Ejecutar análisis de riesgo', 'Lanzar pipeline de análisis automático', 'RISK_ANALYSIS'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'RISK_ANALYSIS_EXECUTE');
+
+            INSERT INTO permissions (code, name, description, module)
+            SELECT 'RISK_ANALYSIS_READ', 'Ver análisis de riesgo', 'Consultar estado y resultados de análisis', 'RISK_ANALYSIS'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'RISK_ANALYSIS_READ');
+
+            INSERT INTO permissions (code, name, description, module)
+            SELECT 'RISK_ANALYSIS_VALIDATE', 'Validar análisis de riesgo', 'Aceptar o rechazar análisis generados', 'RISK_ANALYSIS'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'RISK_ANALYSIS_VALIDATE');
+
+            INSERT INTO permissions (code, name, description, module)
+            SELECT 'RISK_ITEMS_EDIT', 'Editar ítems de riesgo', 'Editar o descartar riesgos identificados', 'RISK_ITEMS'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'RISK_ITEMS_EDIT');
+
+            INSERT INTO permissions (code, name, description, module)
+            SELECT 'SUGGESTED_CASES_VALIDATE', 'Validar casos sugeridos', 'Aprobar o rechazar casos sugeridos por IA (GOV-07)', 'SUGGESTED_CASES'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'SUGGESTED_CASES_VALIDATE');
+
+            INSERT INTO permissions (code, name, description, module)
+            SELECT 'KNOWLEDGE_RULES_CREATE', 'Crear reglas de conocimiento', 'Agregar nuevas reglas a la base de conocimiento', 'KNOWLEDGE_BASE'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'KNOWLEDGE_RULES_CREATE');
+
+            INSERT INTO permissions (code, name, description, module)
+            SELECT 'KNOWLEDGE_RULES_READ', 'Ver reglas de conocimiento', 'Listar y consultar reglas de conocimiento', 'KNOWLEDGE_BASE'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'KNOWLEDGE_RULES_READ');
+
+            INSERT INTO permissions (code, name, description, module)
+            SELECT 'KNOWLEDGE_RULES_EDIT', 'Editar reglas de conocimiento', 'Modificar contenido de reglas existentes', 'KNOWLEDGE_BASE'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'KNOWLEDGE_RULES_EDIT');
+
+            INSERT INTO permissions (code, name, description, module)
+            SELECT 'KNOWLEDGE_RULES_DELETE', 'Eliminar reglas de conocimiento', 'Marcar reglas como OBSOLETE (eliminación lógica)', 'KNOWLEDGE_BASE'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'KNOWLEDGE_RULES_DELETE');
+
+            INSERT INTO permissions (code, name, description, module)
+            SELECT 'KNOWLEDGE_BASE_ADMIN_READ', 'Vista admin base de conocimiento', 'Acceso a vista administrativa de chunks (SuperAdmin)', 'KNOWLEDGE_BASE'
+            WHERE NOT EXISTS (SELECT 1 FROM permissions WHERE code = 'KNOWLEDGE_BASE_ADMIN_READ');
+        </sql>
+    </changeSet>
+
+    <!-- Asignar todos los permisos FEAT-10 a SUPERADMIN -->
+    <changeSet id="20260428-07-feat10-permissions-assign-superadmin" author="sqai">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM roles WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO role_permissions (role_id, permission_id)
+            SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12', p.id
+            FROM permissions p
+            WHERE p.code IN (
+                'RISK_ANALYSIS_EXECUTE', 'RISK_ANALYSIS_READ', 'RISK_ANALYSIS_VALIDATE',
+                'RISK_ITEMS_EDIT', 'SUGGESTED_CASES_VALIDATE',
+                'KNOWLEDGE_RULES_CREATE', 'KNOWLEDGE_RULES_READ', 'KNOWLEDGE_RULES_EDIT',
+                'KNOWLEDGE_RULES_DELETE', 'KNOWLEDGE_BASE_ADMIN_READ'
+            )
+            AND NOT EXISTS (
+                SELECT 1 FROM role_permissions rp
+                WHERE rp.role_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380b12'
+                  AND rp.permission_id = p.id
+            );
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

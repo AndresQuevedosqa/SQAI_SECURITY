@@ -1,0 +1,115 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="create-test-case-table" author="ender.mendez@sqasa.co">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="test_case"/>
+            </not>
+        </preConditions>
+        <createTable tableName="test_case">
+            <column name="id" type="CHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="ENUM('API','WEB','MIXED')">
+                <constraints nullable="false"/>
+            </column>
+            <column name="failed" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="passed" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <!-- <checkConstraint
+                tableName="test_case"
+                constraintName="chk_test_case_type"
+                checkConstraint="type IN ('WEB','API','MIXED')"/> -->
+            <!-- <column name="user_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column> -->
+            <column name="library_view_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="library_application_id" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="CHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="CHAR(36)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted_at" type="TIMESTAMP">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+        <sql dbms="mysql">
+            ALTER TABLE test_case MODIFY COLUMN id CHAR(36) DEFAULT (UUID());
+        </sql>
+
+        <addForeignKeyConstraint
+                constraintName="fk_test_case_application"
+                baseTableName="test_case"
+                baseColumnNames="library_application_id"
+                referencedTableName="library_applications"
+                referencedColumnNames="id"
+                onDelete="NO ACTION"
+                onUpdate="NO ACTION"/>
+        <createIndex indexName="idx_test_case_application" tableName="test_case">
+            <column name="library_application_id"/>
+        </createIndex>
+        <addForeignKeyConstraint
+                constraintName="fk_test_case_user"
+                baseTableName="test_case"
+                baseColumnNames="created_by"
+                referencedTableName="users"
+                referencedColumnNames="id"
+                onDelete="NO ACTION"
+                onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint
+                constraintName="fk_test_case_library_view"
+                baseTableName="test_case"
+                baseColumnNames="library_view_id"
+                referencedTableName="library_views"
+                referencedColumnNames="id"
+                onDelete="NO ACTION"
+                onUpdate="NO ACTION"/>
+        <addForeignKeyConstraint
+            constraintName="fk_test_case_updated_by_user"
+            baseTableName="test_case"
+            baseColumnNames="updated_by"
+            referencedTableName="users"
+            referencedColumnNames="id"
+            onDelete="NO ACTION"
+            onUpdate="NO ACTION"/>
+        <createIndex indexName="idx_test_case_user" tableName="test_case">
+            <column name="created_by"/>
+        </createIndex>  
+        <createIndex indexName="idx_test_case_library_view" tableName="test_case">
+            <column name="library_view_id"/>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="test_case"/>
+        </rollback>
+
+        <sql>CREATE INDEX idx_test_case_deleted_at ON test_case(deleted_at);</sql>
+    </changeSet>
+</databaseChangeLog>

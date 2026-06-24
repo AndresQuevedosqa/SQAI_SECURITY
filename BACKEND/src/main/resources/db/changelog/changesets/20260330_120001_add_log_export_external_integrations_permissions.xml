@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="20260330-02-add-log-export-external-integrations-permissions" author="system">
+        <comment>Agrega permisos para exportación de logs de integraciones externas</comment>
+        <insert tableName="permissions">
+            <column name="code" value="LOG_EXPORT_EXTERNAL_INTEGRATIONS"/>
+            <column name="name" value="Exportar Logs de Integraciones Externas"/>
+            <column name="description" value="Permiso para exportar logs de integraciones externas"/>
+            <column name="module" value="Integraciones Externas"/>
+        </insert>
+        <insert tableName="permissions">
+            <column name="code" value="LOG_EXPORT_EXTERNAL_INTEGRATIONS_AUDIT"/>
+            <column name="name" value="Exportar Logs de Auditoría de Integraciones Externas"/>
+            <column name="description" value="Permiso para exportar logs de auditoría de integraciones externas"/>
+            <column name="module" value="Integraciones Externas"/>
+        </insert>
+        <insert tableName="permissions">
+            <column name="code" value="LOG_EXPORT_EXTERNAL_INTEGRATIONS_HISTORY"/>
+            <column name="name" value="Exportar Logs Históricos de Integraciones Externas"/>
+            <column name="description" value="Permiso para exportar logs históricos de integraciones externas"/>
+            <column name="module" value="Integraciones Externas"/>
+        </insert>
+        <insert tableName="permissions">
+            <column name="code" value="LOG_EXPORT_EXTERNAL_INTEGRATIONS_RETRY"/>
+            <column name="name" value="Reintentar Exportación de Logs de Integraciones Externas"/>
+            <column name="description" value="Permiso para reintentar exportación de logs de integraciones externas"/>
+            <column name="module" value="Integraciones Externas"/>
+        </insert>
+        <insert tableName="permissions">
+            <column name="code" value="EXPORT_EXTERNAL_INTEGRATIONS_INDEX"/>
+            <column name="name" value="Ver principal de Exportaciones de Integraciones Externas"/>
+            <column name="description" value="Permiso para ver pagina principal de exportaciones de integraciones externas"/>
+            <column name="module" value="Integraciones Externas"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

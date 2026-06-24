@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <!-- Add 'name' column required by TestAutomation JPA entity -->
+    <changeSet id="20260403-240000-add-name-to-test-automations" author="copilot">
+        <validCheckSum>8:1995b3549406b412d7e9e2e84e83accf</validCheckSum>
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automations"/>
+                <not>
+                    <columnExists tableName="test_automations" columnName="name"/>
+                </not>
+            </and>
+        </preConditions>
+        <addColumn tableName="test_automations">
+            <column name="name" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- Add 'title' column required by TestAutomation JPA entity -->
+    <changeSet id="20260403-240001-add-title-to-test-automations" author="copilot">
+        <validCheckSum>8:2b303baafe5e4af8cd843c7baf693f3d</validCheckSum>
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automations"/>
+                <not>
+                    <columnExists tableName="test_automations" columnName="title"/>
+                </not>
+            </and>
+        </preConditions>
+        <addColumn tableName="test_automations">
+            <column name="title" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- Add 'updated_by' FK column required by TestAutomation JPA entity -->
+    <changeSet id="20260403-240002-add-updated-by-to-test-automations" author="copilot">
+        <validCheckSum>8:dbcca3e3666896d8e634a6f427c7be0e</validCheckSum>
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automations"/>
+                <not>
+                    <columnExists tableName="test_automations" columnName="updated_by"/>
+                </not>
+            </and>
+        </preConditions>
+        <addColumn tableName="test_automations">
+            <column name="updated_by" type="CHAR(36)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- Add 'passed' column required by TestAutomation JPA entity and dashboard queries -->
+    <changeSet id="20260403-240003-add-passed-to-test-automations" author="copilot">
+        <validCheckSum>8:e17af68407f2e5d9c3be630a0e846eb9</validCheckSum>
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automations"/>
+                <not>
+                    <columnExists tableName="test_automations" columnName="passed"/>
+                </not>
+            </and>
+        </preConditions>
+        <addColumn tableName="test_automations">
+            <column name="passed" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <!-- Add 'failed' column required by TestAutomation JPA entity and dashboard queries -->
+    <changeSet id="20260403-240004-add-failed-to-test-automations" author="copilot">
+        <validCheckSum>8:8d328e570dc82ce5f1ff5cdce79295b1</validCheckSum>
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automations"/>
+                <not>
+                    <columnExists tableName="test_automations" columnName="failed"/>
+                </not>
+            </and>
+        </preConditions>
+        <addColumn tableName="test_automations">
+            <column name="failed" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <!-- Add 'total' column required by TestAutomation JPA entity -->
+    <changeSet id="20260403-240005-add-total-to-test-automations" author="copilot">
+        <validCheckSum>8:f56a596c207fe19b054f894ab35e66a0</validCheckSum>
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automations"/>
+                <not>
+                    <columnExists tableName="test_automations" columnName="total"/>
+                </not>
+            </and>
+        </preConditions>
+        <addColumn tableName="test_automations">
+            <column name="total" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <!-- Add 'type' column required by TestAutomation JPA entity and platform-stats native query -->
+    <changeSet id="20260403-240006-add-type-to-test-automations" author="copilot">
+        <validCheckSum>8:70910f508398385026a4463379c7b294</validCheckSum>
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automations"/>
+                <not>
+                    <columnExists tableName="test_automations" columnName="type"/>
+                </not>
+            </and>
+        </preConditions>
+        <addColumn tableName="test_automations">
+            <column name="type" type="VARCHAR(10)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- Add 'library_view_id' FK column required by TestAutomation JPA entity -->
+    <changeSet id="20260403-240007-add-library-view-id-to-test-automations" author="copilot">
+        <validCheckSum>8:100261a150720d6f7f8c6e83fa416364</validCheckSum>
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="test_automations"/>
+                <not>
+                    <columnExists tableName="test_automations" columnName="library_view_id"/>
+                </not>
+            </and>
+        </preConditions>
+        <addColumn tableName="test_automations">
+            <column name="library_view_id" type="CHAR(36)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>
